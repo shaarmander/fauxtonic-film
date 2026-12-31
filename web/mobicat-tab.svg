@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>MobiCat Studios</title>
+  <circle cx="16" cy="16" r="15.4" fill="#21192b" stroke="#deb9f7" stroke-width="1.2"/>
+  <g transform="rotate(14 16 16)">
+    <path fill="#e4c3fa" d="M5.6 14 6.3 6.4Q6.4 4.8 8 5.6l5.2 3a14 14 0 0 1 5.7 0l5.3-3q1.4-.7 1.5.8l.7 7.5c3.3 5.3-1.1 12-10.4 12S2.2 19.3 5.6 14Z"/>
+    <path fill="#21192b" d="m8 8.3 3.1 1.9-3.3 1.5zm16 0-3.1 1.9 3.3 1.5z"/>
+    <g fill="#21192b">
+      <ellipse cx="11.4" cy="15.4" rx="1.95" ry="2.3"/>
+      <ellipse cx="20.6" cy="15.4" rx="1.95" ry="2.3"/>
+      <path d="M14.1 17.7q0-1 1.9-1t1.9 1c0 .8-1.4 1.8-1.9 1.8s-1.9-1-1.9-1.8Z"/>
+    </g>
+    <g fill="none" stroke-linecap="round">
+      <path stroke="#21192b" stroke-width="1.35" d="M16 19c0 2.3-2.1 2.7-3.2 1.6M16 19c0 2.3 2.1 2.7 3.2 1.6"/>
+      <path stroke="#fff4ff" stroke-width="1.45" d="M1.7 16.7 8.8 18m-6 3.5 6.4-1.3m21.1-3.5L23.2 18m6 3.5-6.4-1.3"/>
+    </g>
+  </g>
+</svg>

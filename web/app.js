@@ -67,7 +67,7 @@ for(const b of $('views').children)b.onclick=()=>setView(+b.dataset.val);
 $('reset').onclick=()=>{settings=lab.frozen?{...settings,contrast:100,color:100,lift:0}:{...defaults};setView(0)};
 $('shuffle').onclick=()=>{settings.seed=1+Math.floor(Math.random()*999999);refresh();queue()};
 $('credits').textContent=ASSETS.credits;
-$('help').onclick=()=>$('about').showModal();
+$('studio').onclick=$('help').onclick=()=>$('about').showModal();
 for(let el of all('.close'))el.onclick=()=>el.closest('dialog').close();
 for(const d of all('dialog'))d.onclick=e=>{if(e.target===d&&e.clientX<d.getBoundingClientRect().left)d.close()};
 let viewport=[0,0,1,1],screenW=1,screenH=1;

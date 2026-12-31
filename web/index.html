@@ -4,13 +4,18 @@
 <meta http-equiv="Content-Security-Policy" content="connect-src blob:; img-src data: blob:; worker-src blob:; base-uri 'none'; object-src 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Expose a digital photo on virtual film. Develop, inspect and rescan the same crystals, all in your browser.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect fill='%2317191a' width='36' height='36' rx='8'/%3E%3Cpath stroke='%23ffb367' stroke-width='3' d='M4 24L14 6M6 30L20 6M14 30L28 6M22 30L32 12'/%3E%3C/svg%3E">
-<title>Fauxtonic Film by Mobicat</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="__CAT_TAB__">
+<title>Fauxtonic Film by MobiCat Studios</title>
 <style>/*STYLE*/</style></head>
 <body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+ <filter id="line-contrast" color-interpolation-filters="sRGB">
+  <feComponentTransfer><feFuncA type="table" tableValues="0 .35 .58 .73 .83 .9 .94 .97 .99 1 1"/></feComponentTransfer>
+ </filter>
+</defs></svg>
 <header>
- <div class="brand"><svg width="35" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="3.3"><path d="M3 24 14 5M6 31 21 5M14 31 29 5M22 31 33 12"/></g></svg>Fauxtonic Film</div>
- <span class="strap">by Mobicat</span>
+ <div class="brand"><button class="studio-mark" id="studio" aria-label="About Fauxtonic Film by MobiCat Studios" aria-haspopup="dialog" aria-controls="about"></button>Fauxtonic Film</div>
+ <span class="strap">by MobiCat Studios</span>
  <div class="spread"></div>
  <button id="help" title="About & keyboard shortcuts" aria-label="About and keyboard shortcuts" data-icon="info"></button>
  <button class="outline" data-icon="folder" id="open" title="Open a photo or a .silver negative">Open</button><input id="file" type="file" hidden accept="image/*,.silver,.arw,.dng,.cr2,.cr3,.raf,.rw2,.orf,.pef,.nef,.nrw,.srw">
@@ -103,7 +108,7 @@
  <div id="microStats"></div><p id="microDesc"></p>
  <div class="row"><button class="outline" id="pick" data-icon="target">Pick again</button><button class="accent" id="here">Zoom to silver</button></div>
 </dialog>
-<dialog id="about"><div class="head"><h2>Fauxtonic Film</h2><button class="close" data-icon="x" aria-label="Close"></button></div>
+<dialog id="about" aria-labelledby="about-title"><div class="head"><span class="studio-mark studio-large" aria-hidden="true"></span><div class="about-name"><h2 id="about-title">Fauxtonic Film</h2><strong>MobiCat Studios</strong></div><button class="close" data-icon="x" aria-label="Close"></button></div>
  <p>Open a JPEG, PNG, WebP or compatible camera RAW. Everything runs locally. Give a photo more light with Exposure, or extend development to grow more silver. The developer view maps the chemical bath left after ten steps.</p>
  <p>Hold <kbd>Space</kbd> for the original, use <kbd>C</kbd> for a movable split, <kbd>M</kbd> to sample crystals, or <kbd>0</kbd> to fit. Scroll over the photo to zoom and drag to pan. Double-click a slider label to reset it.</p>
  <h3>Inside the simulation</h3>
@@ -111,7 +116,7 @@
  <p>fgrain traces a reference patch to calibrate the four-hit response. Fauxtonic Film exposes individual crystals across the frame once and stores the results. Film-Sim supplies the spectral model, Halide the sampling tools and Filmulator the developer equations. At wide scales the scanner averages the stored deposits. Up close it resolves individual silver shapes and dye clouds.</p>
  <p>Exposure and development controls change the negative. Print adjustments only affect the print. Save negative writes a .silver file with the full frame, development field and comparison preview. Use Open to scan it later. Stocks and grain sizes are approximate.</p>
  <details><summary>Credits &amp; open-source licenses</summary>
- <p>Fauxtonic Film by Mobicat · GPL-3.0-or-later. <a href="https://github.com/shaarmander/fauxtonic-film" target="_blank" rel="noopener noreferrer">Source and build instructions</a>. RAW support uses LibRaw via libraw-wasm-nothread. SpaceX launch and NASA portrait of Eileen Collins via scikit-image, public domain.</p>
+ <p>Fauxtonic Film by MobiCat Studios · GPL-3.0-or-later. <a href="https://github.com/shaarmander/fauxtonic-film" target="_blank" rel="noopener noreferrer">Source and build instructions</a>. RAW support uses LibRaw via libraw-wasm-nothread. SpaceX launch and NASA portrait of Eileen Collins via scikit-image, public domain.</p>
  <pre id="credits"></pre></details>
 </dialog>
 <script>/*SCRIPT*/</script>

@@ -1,4 +1,4 @@
-# Mobicat’s Fauxtonic Film
+# Fauxtonic Film by MobiCat Studios
 
 Turn a digital photograph into a persistent virtual film negative. Change the light, develop the emulsion, then zoom from the whole frame to the individual crystals that formed it.
 

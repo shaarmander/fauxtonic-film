@@ -17,7 +17,12 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'docs/index.html').resolve().as_uri())
     page.wait_for_function('frameId>0 && !busy')
 
-    assert page.title() == 'Fauxtonic Film by Mobicat'
+    assert page.title() == 'Fauxtonic Film by MobiCat Studios'
+    assert page.locator('link[rel="icon"]').get_attribute('href').startswith('data:image/svg+xml;base64,')
+    page.click('#studio')
+    assert page.locator('#about').is_visible()
+    page.click('#about .close')
+    assert not page.locator('#about').is_visible()
     def run(js):
         before = page.evaluate('frameId')
         page.evaluate(js)
