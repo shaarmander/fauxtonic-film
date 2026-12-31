@@ -106,9 +106,11 @@ def build():
         assets[file.split('.')[0]]=enc(Path('web',file).read_bytes())
     code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'+jsfile('web/pipeline.js')+'\n'+jsfile('web/app.js')
     html=html.replace('/*STYLE*/',jsfile('web/style.css')).replace('/*SCRIPT*/',code)
-    # Embed both marks so the tab, header and credit panel work from file://.
-    html=html.replace('__CAT_ORIGINAL__','data:image/png;base64,'+enc(Path('web/mobicat.png').read_bytes()))
-    html=html.replace('__CAT_TAB__','data:image/svg+xml;base64,'+enc(Path('web/mobicat-tab.svg').read_bytes()))
+    # A single source for the desktop, mobile, About and offline tab artwork.
+    logo='data:image/png;base64,'+enc(Path('web/mobicat.png').read_bytes())
+    tab=jsfile('web/mobicat-tab.svg').replace('href="mobicat.png"',f'href="{logo}"')
+    html=html.replace('__CAT_ORIGINAL__',logo)
+    html=html.replace('__CAT_TAB__','data:image/svg+xml;base64,'+enc(tab.encode()))
     dest=Path(next((p for p in sys.argv[1:] if p.endswith('.html')),'docs/index.html'))
     dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_text(html,encoding='utf8')

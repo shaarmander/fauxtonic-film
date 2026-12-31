@@ -1,4 +1,5 @@
 """Run a local smoke test against a built Fauxtonic Film HTML file in Chrome."""
+import base64
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -18,7 +19,16 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.wait_for_function('frameId>0 && !busy')
 
     assert page.title() == 'Fauxtonic Film by MobiCat Studios'
-    assert page.locator('link[rel="icon"]').get_attribute('href').startswith('data:image/svg+xml;base64,')
+    logo = 'data:image/png;base64,' + base64.b64encode((Path(__file__).parent / 'web/mobicat.png').read_bytes()).decode()
+    icon = page.locator('link[rel="icon"]').get_attribute('href')
+    assert icon.startswith('data:image/svg+xml;base64,')
+    assert f'href="{logo}"' in base64.b64decode(icon.split(',', 1)[1]).decode()
+    viewport = page.viewport_size
+    for width in (320, 375, 735, 736, 1280):
+        page.set_viewport_size(dict(width=width, height=760))
+        assert page.locator('#studio').evaluate(
+            "(el, src) => getComputedStyle(el, '::before').backgroundImage.includes(src)", logo)
+    page.set_viewport_size(viewport)
     page.click('#studio')
     assert page.locator('#about').is_visible()
     page.click('#about .close')

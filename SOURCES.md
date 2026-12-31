@@ -26,4 +26,4 @@ The [SpaceX DSCOVR launch image](https://www.flickr.com/photos/spacexphotos/1651
 
 ## Studio artwork
 
-The MobiCat Studios emblem in `web/mobicat.png` is the original 2048 × 2048 transparent artwork. The compact SVG in `web/mobicat-tab.svg` uses the tilted cat face at tab and phone sizes. Both are embedded by `build.py`.
+The MobiCat Studios emblem in `web/mobicat.png` is the original 2048 × 2048 transparent artwork. All viewport sizes and the About dialog use this same asset. The browser icon in `web/mobicat-tab.svg` wraps it in a purple background with a white rim. `build.py` inlines the PNG in the tab icon to keep the offline file self-contained.
