@@ -1,0 +1,30 @@
+# Fauxtonic Film
+
+This is a static, offline-capable WebGL 2 app. Run commands from the repository root.
+
+## Use or deploy the current build
+
+- Open `docs/index.html` directly in a recent Chrome or Edge with GPU acceleration. The file contains the worker code, WASM modules, samples and spectral data.
+- For local HTTP preview run `python -m http.server 8000 --bind 127.0.0.1 --directory docs` and open http://127.0.0.1:8000/.
+- To deploy, serve **only the contents of docs/** from the target path as static files. Set the publish directory to `docs` and leave the build command empty. Serve `index.html` as UTF-8 HTML. The bundle supports a subdirectory and needs no backend, environment variables, remote APIs or database.
+- On GitHub Pages use **Settings → Pages → Deploy from a branch → main → /docs**. Keep `docs/.nojekyll`. See [GitHub’s publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+- A host that adds a restrictive content security policy can block the inline JavaScript, inline styles, WebAssembly, blob workers or data images. Test the deployed page with browser developer tools. Leave the in-page policy intact.
+- Verify the URL returns HTML and the sample exposes successfully. Press G, inspect a grain with M, export a PNG and save and reopen a negative. If the app cannot make a floating-point framebuffer, check browser GPU acceleration, WebGL 2 and EXT_color_buffer_float.
+
+## Modify and test
+
+- Edit the template in `web/index.html`, styles in `web/style.css`, interaction in `web/app.js`, GPU passes in `web/pipeline.js`, calibration in `trace/src` and stock inputs in `film_sim`. The generated HTML is overwritten during a build. Provenance and decoder rebuild instructions are in [SOURCES.md](SOURCES.md).
+- For a clean build use Python 3.11 or 3.12, Rust stable with the 2024 edition, Cargo, rustup, and an installed Chrome for smoke tests. Activate a Python virtual environment. Dependencies are needed only for development.
+
+```sh
+python -m pip install -r requirements-test.txt
+rustup target add wasm32-unknown-unknown
+cargo test --locked --manifest-path trace/Cargo.toml
+python build.py --rust
+python smoke.py docs/index.html
+```
+
+- Commit the regenerated `docs/index.html` with changes to the app. If only documentation changed, the existing bundle is sufficient. The test runs offline after opening the file. It checks exposure, persistence, zoom overlap, microscopic projection, controls, TIFF and PNG export and image import. To include a local RAW test, add its path after `docs/index.html`.
+- Keep `SILVER2`, the `.silver` extension, recipe version key and deterministic site addresses compatible. A saved negative contains the original preview and file name. Keep user photographs, negatives, temporary exports and build caches out of version control.
+- Include the source, license and upstream notices when redistributing. See [COPYING](COPYING) and [SOURCES.md](SOURCES.md).
+

@@ -1,0 +1,64 @@
+"""Rebuild the offline application with Python 3.11+, numpy and Rust/WASM."""
+from pathlib import Path
+import json, base64, subprocess, os, sys, re
+import numpy as np
+from film_sim.stocks import STOCKS
+from film_sim.spectral import build_spectral_model,SpectralConfig
+ROOT=Path(__file__).resolve().parent
+os.chdir(ROOT)
+def enc(b):return base64.b64encode(b).decode()
+def jsfile(name):return Path(name).read_text(encoding="utf8")
+def jsval(x):return json.dumps(x,separators=(',',':')).replace('</','<\\/')
+# Integrate Film-Sim's scanner on a grid of C/M/Y densities. Store optical density
+# instead of transmission for smooth interpolation near the dense end of the negative.
+def profiles():
+    bands={}
+    for name,stock in STOCKS.items():
+        m=build_spectral_model(stock,SpectralConfig())
+        d=m.direct_absorption[::-1]; b=m.halation_absorption[::-1]
+        norm=(d+b).sum(axis=1)[:,None]
+        bands[name]=dict(direct=(d/norm).T.ravel().tolist(),bounce=(b/norm).T.ravel().tolist(),
+            fog=stock.fog_fraction,blur=stock.layers[1].populations[1].cloud_sigma_um,
+            scatter=m.halation_sigma_per_channel_um.tolist())
+    n=33
+    # x = cyan, y = magenta, z = yellow. Each stock shares dye and support spectra.
+    coeff=m.scanner_response*m.weights_nm
+    def read(dyes):
+        return -np.log10(np.power(10.,-m.mask_density-dyes@m.dye_spectra)@coeff.T)
+    pts=np.indices((n,n,n)).reshape(3,-1).T*4/(n-1)
+    table=read(pts)
+    base=table[0]; mid=np.ones(3)
+    jac=(read(mid+np.eye(3)[::-1]*.01)-read(mid))/.01
+    neutral=read(np.ones((256,3))*np.linspace(0,4,256)[:,None])
+    inv=np.linalg.inv(jac/jac.sum(axis=0))
+    return {'bands':bands,'base':base.tolist(),'inverse':inv.ravel().tolist(),'neutral':neutral.tolist(),
+        'size':n,'volume':enc(table.astype('<f2').tobytes())}
+def build():
+    wasm=Path('trace/target/wasm32-unknown-unknown/release/silver_trace.wasm')
+    if not wasm.exists() or '--rust' in sys.argv:
+        env=os.environ.copy()
+        flags=env.get('CARGO_ENCODED_RUSTFLAGS','')
+        mapped=[f'--remap-path-prefix={ROOT}=.',f'--remap-path-prefix={Path.home()}=/home/builder']
+        env['CARGO_ENCODED_RUSTFLAGS']='\x1f'.join(([flags] if flags else [])+mapped)
+        subprocess.run(['cargo','build','--locked','--target','wasm32-unknown-unknown','--release'],cwd='trace',check=True,env=env)
+    html=jsfile('web/index.html')
+    halide=jsfile('web/halide.js')
+    # Original Halide RNG, sampling helpers, light metering, TIFF exporter.
+    rng=halide[halide.index('uint h('):halide.index('float dev(')]
+    helpers=halide[halide.index('export const toLin'):halide.index('export function meanD')]+halide[halide.index('// ---------- CPU helpers'):]
+    raw=jsfile('raw/libraw.js').replace('import.meta.url','self.location.href')
+    raw=re.sub(r'export\{(\w+) as default\};',r'const Module=\1;',raw)
+    worker=raw+'\n'+jsfile('web/decode.js')
+    credits='\n\n'.join(p.name+'\n'+jsfile(p) for p in sorted(Path('licenses').glob('*.txt')))
+    assets={'trace':enc(wasm.read_bytes()),'spectral':profiles(),'raw':enc(Path('raw/libraw.wasm').read_bytes()),
+        'worker':worker,'rng':rng,'credits':credits,'traceWorker':jsfile('web/traceWorker.js')}
+    for file in ['rocket.jpg','astronaut.png']:
+        assets[file.split('.')[0]]=enc(Path('web',file).read_bytes())
+    code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'+jsfile('web/pipeline.js')+'\n'+jsfile('web/app.js')
+    html=html.replace('/*STYLE*/',jsfile('web/style.css')).replace('/*SCRIPT*/',code)
+    dest=Path(next((p for p in sys.argv[1:] if p.endswith('.html')),'docs/index.html'))
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    dest.write_text(html,encoding='utf8')
+    print(dest,dest.stat().st_size)
+if __name__=='__main__':build()
+

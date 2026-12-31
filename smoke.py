@@ -1,0 +1,115 @@
+"""Run a local smoke test against a built Fauxtonic Film HTML file in Chrome."""
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import numpy as np
+from PIL import Image
+import tifffile
+from playwright.sync_api import sync_playwright
+
+with TemporaryDirectory() as tmp, sync_playwright() as pw:
+    browser = pw.chromium.launch(channel='chrome', headless=True, args=['--enable-unsafe-swiftshader'])
+    page = browser.new_page(accept_downloads=True)
+    page.set_default_timeout(60000)
+    errors = []
+    page.on('pageerror', lambda err: errors.append(str(err)))
+    page.context.set_offline(True)
+    page.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'docs/index.html').resolve().as_uri())
+    page.wait_for_function('frameId>0 && !busy')
+
+    assert page.title() == 'Fauxtonic Film by Mobicat'
+    def run(js):
+        before = page.evaluate('frameId')
+        page.evaluate(js)
+        page.wait_for_function(f'frameId>{before} && !busy')
+
+    def output(fmt, view=0):
+        page.click('#save')
+        page.select_option('#outputType', str(view))
+        page.select_option('#encoding', fmt)
+        with page.expect_download() as result:
+            page.click('#download')
+        file = Path(tmp)/('scan.' + fmt)
+        result.value.save_as(file)
+        page.wait_for_function('!busy')
+        if fmt == 'png':
+            with Image.open(file) as im:
+                return np.array(im.convert('RGB'))
+        return tifffile.imread(file)
+
+    page.click('#loupe')
+    page.click('#image')
+    page.wait_for_function('patch && patch.grains.length>100')
+    assert page.evaluate('patch.active>0 && patch.active<patch.grains.length')
+    # Confirm the locations reported by the microscope are on actual projected deposits.
+    active,misses,overlap = page.evaluate("""()=>{
+        const [x,y,w,h]=patch.rect;
+        lab.scan(settings,3,patch.rect,720,720);
+        const whole=lab.pixels('resolved',720,720);
+        const misses=patch.grains.filter(c=>c.on && whole[
+          4*(Math.floor(c.y*720)*720+Math.floor(c.x*720))+patch.channel]<.7).length;
+        lab.scan(settings,3,[x+w/4,y+h/4,w/2,h/2],360,360);
+        const crop=lab.pixels('resolved',360,360);
+        let err=0;
+        for(let j=0;j<360;j++)for(let i=0;i<360;i++)
+           err+=Math.abs(whole[((j+180)*720+i+180)*4]-crop[(j*360+i)*4]);
+        return [patch.active,misses,err/(360*360)]
+    }""")
+    print('Projected sites, misses, mean overlap error',active,misses,overlap)
+    assert misses==0 and overlap<.005
+    before=page.evaluate('[lab.exposures,lab.revisions]')
+    run("$('here').click()")
+    closeup=output('png',3)
+    ids=page.evaluate("lab.inspect(.5,.5,1,settings,50).grains.map(c=>[c.id,c.on,c.growth])")
+    run('changeZoom(zoom*2)')
+    run('changeZoom(zoom/2)')
+    assert np.array_equal(closeup,output('png',3))
+    assert page.evaluate('[lab.exposures,lab.revisions]')==before
+    with page.expect_download() as result:
+        page.click('#archive')
+    path=Path(tmp)/'saved.silver'
+    result.value.save_as(path)
+    run("load('astronaut')")
+    count=page.evaluate('lab.exposures')
+    page.set_input_files('#file',path)
+    page.wait_for_function('lab.frozen && !busy')
+    assert page.evaluate("lab.inspect(.5,.5,1,settings,50).grains.map(c=>[c.id,c.on,c.growth])")==ids
+    run("lab.layer=1;view=3;jump(...microPoint,lab.pitch*6)")
+    assert np.array_equal(closeup,output('png',3))
+    assert page.evaluate('lab.exposures')==count
+    print('Grain IDs and scan pixels identical on reopening',path.stat().st_size,'bytes')
+    run("setView(0)")
+    run("load('chart')")
+    base = output('png')
+    tiff = output('tiff')
+    assert tiff.dtype==np.float32 and np.isfinite(tiff).all()
+    assert np.max(np.abs(base-tiff*255))<=1.1
+    assert np.diff([base[650:740,x:x+60].mean() for x in range(525,1390,110)]).min()>0
+    for view in [1,2]:
+        assert np.mean(np.abs(base.astype(float)-output('png',view)))>10
+    for key,value in [('ev',1),('time',11),('diffusion',0),('agitation',100),('grain',0),('halo',300),('format',120),('seed',8692)]:
+        run(f'settings={{...defaults,{key}:{value}}};refresh();queue()')
+        assert np.any(base!=output('png')), key
+    run('settings={...defaults};refresh();queue()')
+    assert np.array_equal(base,output('png'))
+    for i in [1,2,3]:
+        run(f'settings.stock={i};refresh();queue()')
+        pic = output('png')
+        assert np.any(pic!=base)
+        if i==3:
+            assert np.array_equal(pic[:,:,0],pic[:,:,2])
+    test_file = Path(tmp)/'input.png'
+    Image.fromarray(base).save(test_file)
+    page.set_input_files('#file',test_file)
+    page.wait_for_function("source.name==='input' && !busy")
+    if len(sys.argv)>2:
+        page.set_input_files('#file',Path(sys.argv[2]).resolve())
+        page.wait_for_function('!!source.raw && !busy')
+        dims=page.evaluate('scaled(source,8192)')
+        photo=output('png')
+        assert photo.shape[:2]==(dims[1],dims[0]) and photo.std()>5
+        print('RAW scan',dims)
+    assert not errors,errors
+    print('Offline simulation, optical views, controls, microscope, repeatability, imports and exports passed.')
+    browser.close()
+

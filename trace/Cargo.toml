@@ -1,0 +1,16 @@
+[package]
+name = "silver_trace"
+version = "1.0.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+[lib]
+crate-type = ["cdylib"]
+[dependencies]
+nalgebra = { version = "0.33", features = ["rand"] }
+rand = "0.8"
+rand_distr = "0.4"
+getrandom = {version = "0.2", features=["custom"]}
+[profile.release]
+lto = true
+opt-level = 3
+strip = true

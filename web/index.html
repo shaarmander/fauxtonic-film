@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src blob:; img-src data: blob:; worker-src blob:; base-uri 'none'; object-src 'none'">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Expose a digital photo on virtual film. Develop, inspect and rescan the same crystals, all in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect fill='%2317191a' width='36' height='36' rx='8'/%3E%3Cpath stroke='%23ffb367' stroke-width='3' d='M4 24L14 6M6 30L20 6M14 30L28 6M22 30L32 12'/%3E%3C/svg%3E">
+<title>Fauxtonic Film by Mobicat</title>
+<style>/*STYLE*/</style></head>
+<body>
+<header>
+ <div class="brand"><svg width="35" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="3.3"><path d="M3 24 14 5M6 31 21 5M14 31 29 5M22 31 33 12"/></g></svg>Fauxtonic Film</div>
+ <span class="strap">by Mobicat</span>
+ <div class="spread"></div>
+ <button id="help" title="About & keyboard shortcuts" aria-label="About and keyboard shortcuts" data-icon="info"></button>
+ <button class="outline" data-icon="folder" id="open" title="Open a photo or a .silver negative">Open</button><input id="file" type="file" hidden accept="image/*,.silver,.arw,.dng,.cr2,.cr3,.raf,.rw2,.orf,.pef,.nef,.nrw,.srw">
+ <button class="outline" id="archive" title="Save the whole developed frame as a .silver file">Save negative</button>
+ <button class="accent" id="save" data-icon="download">Export</button>
+</header>
+<main>
+ <article>
+  <div class="toolbar">
+   <div class="segments" id="views"><button data-val="0" class="on">Print</button><button data-val="1">Negative</button><button data-val="3" title="Developed silver before bleaching">Silver</button><button data-val="2">Developer</button></div>
+   <div class="spread"></div>
+   <button id="compare" data-icon="split" title="Compare with original (C)">Compare</button>
+   <button id="loupe" data-icon="loupe" title="Inspect crystals (M)">Microscope</button>
+  </div>
+  <div id="stage">
+   <div id="frame">
+    <canvas id="image"></canvas>
+    <canvas id="original"></canvas>
+    <div id="line"><i>‹ ›</i></div><span id="before">Original</span>
+   </div>
+   <div id="message" role="status">Preparing emulsion…</div>
+   <div id="ruler"></div>
+   <select id="silverLayer" hidden aria-label="Silver projection"><option value="-1">All silver layers</option><option value="0">Red-sensitive silver</option><option value="1">Green-sensitive silver</option><option value="2">Blue-sensitive silver</option></select>
+   <div class="legend">Depleted <i></i> Fresh</div>
+  </div>
+  <div class="under">
+   <span id="fileName">Blue hour</span><span id="size"></span>
+   <div class="spread"></div>
+   <button id="grainZoom" title="Jump to crystal scale (G)">Grain zoom</button>
+   <button id="out" title="Zoom out" aria-label="Zoom out" data-icon="minus"></button>
+   <button id="fit" title="Fit photo (0)">Fit</button>
+   <button id="in" title="Zoom in" aria-label="Zoom in" data-icon="plus"></button>
+   <button data-icon="target" id="actual" title="Actual size" aria-label="Actual size"></button>
+  </div>
+  <footer>
+   <span class="caps">Samples</span>
+   <button class="thumb on" id="rocket" title="Blue hour"><span>Blue hour</span></button>
+   <button class="thumb" id="astronaut" title="Portrait"><span>Portrait</span></button>
+   <button class="thumb" id="chart" title="Step wedge"><span>Step wedge</span></button>
+   <div class="spread"></div>
+   <small id="dropHint">Drop a photo or .silver file</small>
+  </footer>
+ </article>
+ <aside>
+  <div class="head"><h2>Darkroom</h2><div class="spread"></div><button data-icon="reset" id="reset">Reset</button></div>
+  <div id="scroll">
+   <p id="lockedNote" hidden>Saved negative · Exposure and development are fixed. You can still adjust the print or scan any area.</p>
+   <div class="hist"><canvas id="hist" width="580" height="112"></canvas></div>
+   <div class="stockbox">
+    <span class="caps">Film stock</span>
+    <div class="stock"><i id="chip"></i><select id="stock" aria-label="Film stock"></select></div>
+    <small id="desc"></small>
+   </div>
+   <section>
+    <h3 data-icon="sun">Exposure</h3>
+    <div class="row"><span>Film format</span><div class="segments" id="formats"><button data-val="36">35 mm</button><button data-val="56">120</button><button data-val="120">4×5</button></div></div>
+    <div id="exposure"></div>
+   </section>
+   <section>
+    <h3 data-icon="bath">Development</h3>
+    <div id="chemistry"></div>
+   </section>
+   <section>
+    <h3 data-icon="sliders">Print</h3>
+    <div id="printing"></div>
+   </section>
+   <section>
+    <h3 data-icon="film">Emulsion</h3>
+    <div id="seedline"><span>Grain seed</span><code id="seed"></code><button id="shuffle" data-icon="shuffle" title="New grain pattern">Reseed</button></div>
+    <p id="traceInfo"></p>
+    <div class="row"><button id="recipe" class="outline">Save recipe</button><button class="outline" id="restore">Load recipe</button></div>
+    <input type="file" accept=".json" hidden id="recipefile">
+   </section>
+  </div>
+ </aside>
+</main>
+<dialog id="exportDialog"><div class="head"><h2>Export scan</h2><button class="close" data-icon="x" aria-label="Close"></button></div>
+ <label>Image<select id="outputType"><option value="0">Print</option><option value="1">Negative</option><option value="3">Silver</option><option value="2">Developer map</option></select></label>
+ <label>Area<select id="area"><option value="full">Entire negative</option><option value="crop">Visible area</option></select></label>
+ <label>File format<select id="encoding"><option value="png">PNG · 8-bit</option><option value="tiff">TIFF · 32-bit float</option></select></label>
+ <label>Resolution<select id="quality"></select></label>
+ <p>All scans use the same developed grains. Scan up to 8,192 pixels on the long edge and 36 MP. TIFF stores displayed tones as floating-point RGB.</p>
+ <button class="accent" id="download" data-icon="download">Save image</button>
+</dialog>
+<dialog id="micro"><div class="head"><h2>Crystal microscope</h2><button class="close" data-icon="x" aria-label="Close"></button></div>
+ <div class="row"><select id="layer" aria-label="Light-sensitive layer"><option value="0">Red-sensitive layer</option><option value="1" selected>Green-sensitive layer</option><option value="2">Blue-sensitive layer</option></select>
+ <select id="phase" aria-label="Microscope stage"><option value="0">Emulsion</option><option value="1">Latent</option><option value="2" selected>Developed</option></select></div>
+ <canvas id="patch" width="720" height="720"></canvas>
+ <div class="param depth"><label for="focus">Focus depth</label><output id="depthValue"></output><input id="focus" type="range" min="0" max="101" value="101"></div>
+ <div id="microStats"></div><p id="microDesc"></p>
+ <div class="row"><button class="outline" id="pick" data-icon="target">Pick again</button><button class="accent" id="here">Zoom to silver</button></div>
+</dialog>
+<dialog id="about"><div class="head"><h2>Fauxtonic Film</h2><button class="close" data-icon="x" aria-label="Close"></button></div>
+ <p>Open a JPEG, PNG, WebP or compatible camera RAW. Everything runs locally. Give a photo more light with Exposure, or extend development to grow more silver. The developer view maps the chemical bath left after ten steps.</p>
+ <p>Hold <kbd>Space</kbd> for the original, use <kbd>C</kbd> for a movable split, <kbd>M</kbd> to sample crystals, or <kbd>0</kbd> to fit. Scroll over the photo to zoom and drag to pan. Double-click a slider label to reset it.</p>
+ <h3>Inside the simulation</h3>
+ <p>Press <kbd>G</kbd> for grain zoom. Silver shows the metal deposits before bleaching. In the microscope, move over a grain to read its permanent identifier. The right end of Focus depth shows every depth in the selected layer.</p>
+ <p>fgrain traces a reference patch to calibrate the four-hit response. Fauxtonic Film exposes individual crystals across the frame once and stores the results. Film-Sim supplies the spectral model, Halide the sampling tools and Filmulator the developer equations. At wide scales the scanner averages the stored deposits. Up close it resolves individual silver shapes and dye clouds.</p>
+ <p>Exposure and development controls change the negative. Print adjustments only affect the print. Save negative writes a .silver file with the full frame, development field and comparison preview. Use Open to scan it later. Stocks and grain sizes are approximate.</p>
+ <details><summary>Credits &amp; open-source licenses</summary>
+ <p>Fauxtonic Film by Mobicat · GPL-3.0-or-later. <a href="https://github.com/shaarmander/fauxtonic-film" target="_blank" rel="noopener noreferrer">Source and build instructions</a>. RAW support uses LibRaw via libraw-wasm-nothread. SpaceX launch and NASA portrait of Eileen Collins via scikit-image, public domain.</p>
+ <pre id="credits"></pre></details>
+</dialog>
+<script>/*SCRIPT*/</script>
+</body></html>

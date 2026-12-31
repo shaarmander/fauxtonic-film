@@ -1,0 +1,25 @@
+# Credits and source notes
+
+The integrated Fauxtonic Film application is made available under GPL-3.0-or-later. The bundled portions retain their original author notices and applicable licenses. See COPYING and licenses/. The generated HTML includes license text in its information dialog.
+
+## Film engines
+
+* [fgrain](https://github.com/GuyNguyen/fgrain/tree/48a133d4871f9b610ee9914843523b5fd45724a6), Guy Nguyen-Phuoc, MIT. Source modules in trace/src. Fauxtonic Film replaces Rayon scheduling with one worker, sorts intersections by depth before attenuation, adjusts the bounding box for rotated cubes, clips against octahedron faces, adds a geometry test and exposes a reference calibration API in lib.rs. The film presets provide model geometry only. The original CLI and image compositing pipeline are excluded.
+* [Film-Sim](https://github.com/polnareff45/film-sim/tree/c9ccecd15586745bd4a10a702ff0f1d4ab6a7c67), Aditya Patel and Mayank, MIT. Unmodified config, stocks and spectral Python modules in film_sim/. build.py generates normalized absorption matrices and the scanner volume. The integrated GPU pipeline replaces upstream per-image processing.
+* [Filmulator](https://github.com/CarVac/filmulator-gui/tree/57fbaec57555432d86d3aa632990cd8fa09114ad), Omer Mano and Carlo Vaccari, GPL-3.0-or-later. Fauxtonic Film adapts the development equations from filmulator-gui/core/develop.cpp (copyright 2013 Omer Mano and Carlo Vaccari) in web/pipeline.js. The numerical approximations and WebGL implementation are specific to this integration.
+* [Halide Film Camera](https://github.com/xavier-joao/halide-film-camera/tree/9a046bf7d1cb882a96eb83def4070e4e6b7f4be0), João Xavier, MIT. web/halide.js is the original engine.js. The HTML build extracts selected GLSL functions and JS helpers. The exposure, developer, scanner, timing, interface, settings, import, export workflow and microscope controller are integrated in web/pipeline.js, web/traceWorker.js and web/app.js.
+
+## Camera RAW
+
+The independent RAW decoder in raw/ is [libraw-wasm-nothread](https://github.com/garbarok/libraw-wasm-nothread/tree/d03be9f0eb0efda42e807a87045b4ac18ad8ca98), npm 1.6.0-nothread.1, ISC wrapper by ybouane, contributors and Oscar Gallego Ruiz. The build adapts its ES module export for a local blob worker. The original WASM is unmodified. The worker passes the decoder an in-memory file and returns demosaiced pixels. LibRaw 0.22.1 is included under LGPL-2.1. Little CMS 2.19.1 is MIT. These components may be replaced or rebuilt independently. Reverse engineering for debugging modifications to the library is permitted.
+
+raw/wrapper-source.zip contains the wrapper source and build script. raw/LibRaw-0.22.1.zip includes the corresponding LibRaw source. raw/LittleCMS-2.19.1.zip contains the Little CMS library sources. Upstream full trees are [LibRaw](https://github.com/LibRaw/LibRaw/tree/0.22.1) and [Little CMS](https://github.com/mm2/Little-CMS/tree/lcms2.19.1).
+
+To rebuild the decoder, extract the wrapper into a fresh separate build directory. Use the wrapper's pinned Emscripten 5.0.7 environment with Bash, autotools, Git, Make, Node and npm. Run `npm ci` and `bash compileLibraw.sh` there. This script checks out the library versions above, uses Emscripten ports for codecs and links libraw_wrapper.cpp. To use a modified LibRaw tree, substitute it for the LibRaw clone step inside the script. Copy dist/libraw.js and dist/libraw.wasm back into raw/ and rerun build.py. Its export adapter expects the wrapper's default ES module export. The included files are the published binaries.
+
+The program includes image decoding software based in part on the work of the Independent JPEG Group. Rust crate versions are pinned in trace/Cargo.lock. Notices are reproduced in licenses/Rust-dependencies.txt.
+
+## Built-in images
+
+The [SpaceX DSCOVR launch image](https://www.flickr.com/photos/spacexphotos/16511594820/in/photostream/) and [NASA Eileen Collins photograph](https://flic.kr/p/r9qvLn) are public-domain image samples from scikit-image. The step wedge and colour patches are generated in the page for visual checks and are not a measured calibration target.
+

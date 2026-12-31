@@ -1,0 +1,493 @@
+// Silverroom • GPL-3.0-or-later. GPU full-frame simulation.
+// Camera rows start at texture y=0. Flip only in the final display pass.
+const stockList=[
+ {name:'Daylight 400', band:'generic400', habit:1, density:4.8, sat:1.10, bal:[1.045,1,.94], hue:'#efaa54', desc:'Warm daylight · octahedral grain'},
+ {name:'Fine 100', band:'finegrain100', habit:0, density:10.4, sat:1.04, bal:[1,1,1], hue:'#7dcbbb', desc:'Neutral daylight · tabular grain'},
+ {name:'Night 800T', band:'remjetfree800', habit:2, density:2.1, sat:1.04, bal:[.79,1,1.28], hue:'#85aafa', desc:'Tungsten · reduced backing · cubic grain'},
+ {name:'Silver 400', band:'generic400', habit:2, density:2.9, sat:0, bal:[1,1,1], mono:1,hue:'#d9d9d8',desc:'Panchromatic · cubic silver grain'}
+];
+const spectral=ASSETS.spectral;
+function unpack(s){let b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);return u}
+function makeWorker(code){
+ const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+ const w=new Worker(url);URL.revokeObjectURL(url);return w;
+}
+const traceWorker=makeWorker(ASSETS.traceWorker);
+let jobNo=0, jobs=new Map(), traced={};
+traceWorker.onmessage=({data:p})=>{
+ const j=jobs.get(p.id);jobs.delete(p.id);if(!j)return;
+ if(p.error)j.reject(Error(p.error)); else j.resolve(p);
+};
+traceWorker.onerror=()=>{for(const j of jobs.values())j.reject(Error('Photon tracer failed to start.'));jobs.clear()};
+function runTrace(m){
+ return new Promise((resolve,reject)=>{
+   if(!jobNo)m.wasm=unpack(ASSETS.trace);
+   m.id=++jobNo;jobs.set(m.id,{resolve,reject});traceWorker.postMessage(m);
+ });
+}
+function calibration(habit){return traced[habit]??=runTrace({habit})}
+// Normalized back reflection. Film-Sim's wavelength-dependent width shapes
+// the core, Halide's wide return approximates scatter in the support.
+function backing(field,sp,format){
+ const {lin,w,h}=field;
+ const out=new Float32Array(w*h*3),data=new Float32Array(w*h);
+ for(let c=0;c<3;c++){
+   for(let i=0;i<w*h;i++)data[i]=lin[3*i+c];
+   const px=Math.max(w,h)/(format*1000);
+   const core=gblur(data,w,h,sp.scatter[c]*px);
+   const halo=gblur(data,w,h,220*px),tail=gblur(data,w,h,660*px);
+   for(let i=0;i<w*h;i++)out[i*3+c]=.4*core[i]+.6*(.65*halo[i]+.35*tail[i]);
+ }
+ return out;
+}
+const vert=`#version 300 es
+out vec2 uv;
+void main(){vec2 a=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=a;gl_Position=vec4(a*2.-1.,0.,1.);}`;
+const frag=`#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+precision highp sampler3D;
+in vec2 uv;
+out vec4 o;
+uniform sampler2D img,halo,curve,latent,tank,cal,scan;
+uniform sampler3D spectrum;
+uniform mat3 direct,bounce,unmix;
+uniform vec3 gain;
+uniform vec2 pixel;
+uniform float count,seed,fog,mono,amount,stepSize,diffuse,stir,radius,cloud,mode,contrast,sat,offset,inspect;
+uniform vec2 center,field;
+vec3 light(vec2 p){
+ vec3 exposed=gain*(direct*texture(img,p).rgb+amount*(bounce*texture(halo,p).rgb));
+ return mono>0.?vec3(dot(exposed,vec3(.27,.63,.10))):exposed;
+}
+`;
+// A negative is a fixed lattice of jittered sites. One texel contains the
+// developed flags of 16 individually exposed crystals per emulsion layer.
+// Both the renderer and microscope use the same integer addresses, regardless
+// of viewport, resolution, source size or scan order.
+const geometry=ASSETS.rng.split('float rnd')[0]+`
+uint key(ivec2 c, int k, int ch){
+ uint tile=uint(c.x)+uint(c.y)*8192u;
+ return h((tile*64u+uint(16*ch+k))^h(uint(seed)));
+}
+vec2 pointInCell(uint id,int k){
+ vec2 jitter=(vec2(id&65535u,id>>16)+.5)/65536.;
+ return (vec2(k&3,k>>2)+jitter)*.25;
+}
+`;
+const exposeShader=frag.replace('out vec4 o;','layout(location=0) out highp uvec4 o;')+geometry+`
+uniform vec2 grid;
+void main(){
+ ivec2 cell=ivec2(gl_FragCoord.xy);
+ uvec3 flags=uvec3(0u);
+ // fgrain's area-weighted four-hit CDF is sampled ONCE at each site.
+ // No stochastic draws are made by the scanner.
+ for(int ch=0;ch<3;ch++){
+   if(ch>0 && mono>.5)break;
+   uint mask=0u;
+   for(int k=0;k<16;k++){
+     uint id=key(cell,k,ch);
+     vec2 at=(vec2(cell)+pointInCell(id,k))/grid;
+     float dose=light(at)[ch];
+     float t=clamp((log2(max(dose,.00003052))+15.)/21.,0.,1.);
+     float p=mix(fog,1.,textureLod(curve,vec2((t*511.+.5)/512.,.5),0.).r);
+     // A keyed permutation assigns each of 16 sites one threshold stratum.
+     // Jitter broadens the distribution without correlating repeated scans.
+     uint perm=key(cell,13,ch)^0x51e32945u;
+     uint rank=(uint(k)^(perm>>16u))&15u;
+     rank=((rank*(perm|1u)+(perm>>8u))&15u);
+     rank^=rank>>2u;
+     float u=fract((float(rank)+float(h(id^0x3bd39e10u)>>8)/16777216.)/16.+
+          (float(h(id^0xfb15b6d1u)>>8)/16777216.-.5)*cloud);
+     if(u<p)mask|=1u<<uint(k);
+   }
+   flags[ch]=mask;
+ }
+ if(mono>.5)flags=flags.rrr;
+ o=uvec4(flags,0u);
+}`;
+const packed=frag+`
+uniform highp usampler2D sites;
+uniform vec2 grid;
+// SWAR population count for three packed uint16 layers on WebGL 2.
+vec3 counts(ivec2 p){
+ uvec3 a=texelFetch(sites,p,0).rgb;
+ a-=((a>>1u)&0x5555u);
+ a=(a&0x3333u)+((a>>2u)&0x3333u);
+ a=(a+(a>>4u))&0x0f0fu;
+ return vec3((a+(a>>8u))&31u);
+}
+`;
+const countShader=packed+`
+void main(){
+ ivec2 q=ivec2(gl_FragCoord.xy)*2;
+ vec3 n=counts(q)+counts(q+ivec2(0,1))+counts(q+ivec2(1,0))+counts(q+ivec2(1,1));
+ o=vec4(n/64.,1.);
+}`;
+
+// Port of Filmulator develop.cpp. State = three grain radii plus common bath
+// concentration. Reconstruct remaining silver salt from integrated r^2 dr.
+// A normalized eight-direction stencil diffuses the developer between steps.
+const chemistryShader=frag+`
+void main(){
+ vec3 a=texture(latent,uv).rgb;
+ vec4 old=texture(tank,uv);
+ vec2 h=pixel*radius;
+ float neighbours=0.;
+ for(int i=0;i<8;i++){
+   float t=float(i)*.78539816+offset;
+   neighbours+=texture(tank,uv+h*vec2(cos(t),sin(t))).a;
+ }
+ float bath=mix(old.a,neighbours*.125,diffuse);
+ bath=mix(bath,1.,stir);
+ vec3 r=old.rgb;
+ vec3 salt=max(vec3(0.),1.-.42*a*(r*r*r-.027));
+ vec3 dr=stepSize*bath*salt;
+ vec3 volume=dr*r*r*a;
+ o=vec4(r+dr,max(0.,bath-3.6*dot(volume,vec3(.3333333))));
+}`;
+// An integrated cell carries exactly the total optical mass of its active
+// sites. Its mip chain is an acceleration structure, never a new exposure.
+const densityShader=packed+`
+void main(){
+ ivec2 c=ivec2(gl_FragCoord.xy);
+ vec4 fieldValue=texelFetch(tank,c/2,0);
+ vec3 r=fieldValue.rgb;
+ o=vec4(counts(c)*r*r*(2.46/16.),fieldValue.a);
+}`;
+// The high-magnification scanner reconstructs the actual developed grains.
+// Each radial kernel integrates to one. Aperture broadening conserves mass.
+// Coordinates are measured in cells. Kernels can cross cell boundaries.
+const rescanShader=packed+geometry+`
+uniform vec2 origin,span;
+uniform float footprint,widthFactor,habit;
+void main(){
+ vec2 q=origin+uv*span;
+ vec2 p=q/grid;
+ vec4 integrated=textureLod(scan,p,max(0.,log2(footprint)));
+ if(footprint>=1.2||mode==2.){o=integrated;return;}
+ vec3 sum=vec3(0.);
+ ivec2 middle=ivec2(floor(q));
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+    ivec2 cell=middle+ivec2(x,y);
+    // Reflect at film edges to avoid a spurious clear line.
+    ivec2 safe=clamp(cell,ivec2(0),ivec2(grid)-1);
+    vec2 here=q-vec2(cell);
+    if(cell.x!=safe.x)here.x=1.-here.x;
+    if(cell.y!=safe.y)here.y=1.-here.y;
+    vec2 nearEdge=here-clamp(here,0.,1.);
+    if(dot(nearEdge,nearEdge)>.99)continue;
+    uvec3 flags=texelFetch(sites,safe,0).rgb;
+    vec3 growth=texelFetch(tank,safe/2,0).rgb;
+    for(int ch=0;ch<3;ch++){
+      if(ch>0 && mono>.5)break;
+      uint bits=flags[ch];
+      if(bits==0u)continue;
+      float r=growth[ch];
+      float support=widthFactor*(.67+.33*r);
+      float w2=min(.96,support*support+footprint*footprint*.55);
+      if(dot(nearEdge,nearEdge)>w2)continue;
+      float density=0.;
+      for(int k=0;k<16;k++){
+        if((bits & (1u<<uint(k)))==0u)continue;
+        uint id=key(safe,k,ch);
+        vec2 d=here-pointInCell(id,k);
+        float b=max(0.,1.-dot(d,d)/w2);
+        // Split the unit optical mass between diffuse dye and faceted
+        // silver. The projected silver is independently oriented at each site.
+        float mixCore=(mono>.5 || mode==3.)?.93:.16;
+        mixCore*=1.-smoothstep(.06,.65,footprint);
+        float coreWidth=.102+.069*float(h(id^0x28eb730au)>>8)/16777216.;
+        coreWidth*=.67+.33*r;
+        float angle=6.2831853*float(h(id^0x5de78b7au)>>8)/16777216.;
+        vec2 axis=vec2(cos(angle),sin(angle));
+        // Orthographic faceted silhouette. Clip opposite corners and
+        // stretch along a local axis, preserving the footprint's area.
+        uint facets=h(id^0x86f00231u);
+        float stretch=.72+.56*float(facets&65535u)/65536.;
+        float cut=(habit<.5?.82:habit<1.5?.6:.08)+.52*float(facets>>16)/65536.;
+        vec2 local=vec2(dot(d,axis)/stretch,dot(d,vec2(-axis.y,axis.x))*stretch);
+        float dist=max(max(abs(local.x),abs(local.y)),abs(local.x+local.y)/(2.-cut));
+        float area=4.-cut*cut;
+        float edge=.008+footprint*.48;
+        float core=1.-smoothstep(coreWidth-edge,coreWidth+edge,dist);
+        density+=mix(b*b,core*3.14159265*w2/(3.*area*coreWidth*coreWidth),mixCore);
+      }
+      sum[ch]+=density*r*r*(2.46*3./(16.*3.14159265))/w2;
+    }
+ }
+ if(mono>.5)sum=sum.rrr;
+ o=vec4(mix(sum,integrated.rgb,smoothstep(.48,1.2,footprint)),integrated.a);
+}`;
+
+const printShader=frag+`
+uniform float selectedLayer;
+vec3 encode(vec3 a){return mix(12.92*a,1.055*pow(max(vec3(0.),a),vec3(1./2.4))-.055,step(vec3(.0031308),a));}
+float at(float x){return (.5+1023.*clamp(x/4.,0.,1.))/1024.;}
+void main(){
+ vec4 state=texture(scan,uv);
+ vec3 d=min(vec3(4.),state.rgb);
+ if(mode==3.){
+    float silver=exp(-1.1*(selectedLayer<0.?dot(d,vec3(.3333333)):d[int(selectedLayer)]));
+    o=vec4(mix(vec3(.065,.064,.06),vec3(.96,.916,.83),silver),1.);return;
+ }
+ vec3 optical=mono>0.?d+.07:texture(spectrum,(d*8.+.5)/33.).rgb;
+ if(mode==1.){o=vec4(encode(exp(-2.30258509*optical)),1.);return;}
+ if(mode==2.){
+   float c=clamp(state.a,0.,1.);
+   vec3 v=mix(vec3(.125,.081,.071),vec3(.94,.485,.19),smoothstep(.1,.75,c));
+   o=vec4(mix(v,vec3(.99,.953,.803),smoothstep(.75,1.,c)),1.);return;
+ }
+ vec3 est=mono>0.?d:vec3(texture(cal,vec2(at(optical.r),.5)).r,
+       texture(cal,vec2(at(optical.g),.5)).g,texture(cal,vec2(at(optical.b),.5)).b);
+ if(mono<.5)est=mix(est,unmix*est,.80);
+ vec3 rgb=vec3(texture(cal,vec2(at(est.r),.5)).a,texture(cal,vec2(at(est.g),.5)).a,texture(cal,vec2(at(est.b),.5)).a);
+ rgb=mix(vec3(dot(rgb,vec3(.24,.68,.08))),rgb,sat);
+ rgb=(rgb-.465)*contrast+.465+offset;
+ o=vec4(clamp(rgb,0.,1.),1.);
+}`;
+const displayShader=frag+`
+void main(){o=texture(scan,vec2(uv.x,1.-uv.y));}`;
+// A fixed neutral sensitometric wedge defines the paper response. It stays
+// fixed during changes to time, exposure, agitation, and scene composition.
+function paper(response,fog){
+ const dev=(e)=>{
+  const u=Math.max(0,Math.min(511,511*(Math.log2(e)+15)/21));
+  const i=Math.floor(u),p=response[i*4]*(1-u+i)+response[Math.min(511,i+1)*4]*(u-i);
+  const a=fog+(1-fog)*p;
+  let r=.3,b=1;
+  for(let j=0;j<10;j++){
+   b+=(1-b)*.065;
+   const dr=.079*b*Math.max(0,1-.42*a*(r**3-.027));
+   b=Math.max(0,b-3.6*dr*r*r*a);r+=dr;
+  }
+  return a*r*r*2.46;
+ };
+ const points=[.00004,.003,.012,.04,.18,.48,1,2.4,10].map(dev);
+ const values=[.019,.043,.096,.202,.468,.734,.907,.979,1.];
+ // Monotone cubic interpolation with flat ends at the toe and shoulder.
+ const slopes=points.map((x,i)=>i&&i<points.length-1?(values[i+1]-values[i-1])/(points[i+1]-points[i-1]):0);
+ const lut=new Float32Array(4096),T=spectral.neutral;
+ for(let i=0;i<1024;i++){
+   const d=4*i/1023;
+   for(let k=0;k<3;k++){
+     let j=1;while(j<255&&T[j][k]<d)j++;
+     lut[i*4+k]=4/255*(j-1+Math.max(0,Math.min(1,(d-T[j-1][k])/(T[j][k]-T[j-1][k]))));
+   }
+   let j=0;while(j<points.length-2&&points[j+1]<d)j++;
+   const width=points[j+1]-points[j],t=Math.max(0,Math.min(1,(d-points[j])/width));
+   lut[i*4+3]=values[j]+(values[j+1]-values[j])*t*t*(3-2*t)
+       +t*(1-t)*width*((1-t)*slopes[j]-t*slopes[j+1]);
+ }
+ return lut;
+}
+class Lab {
+ constructor(canvas){
+   this.canvas=canvas;
+   const g=this.g=canvas.getContext('webgl2',{preserveDrawingBuffer:true,alpha:false,antialias:false,depth:false});
+   if(!g||!g.getExtension('EXT_color_buffer_float'))throw Error('Enable hardware acceleration in Chrome or Edge. WebGL 2 and float render targets are required.');
+   g.bindVertexArray(g.createVertexArray());g.disable(g.DITHER);
+   this.fbo=g.createFramebuffer();this.tex={};this.cache={};
+   this.programs=[exposeShader,chemistryShader,densityShader,printShader,displayShader,countShader,rescanShader].map(source=>{
+     let p=g.createProgram();
+     for(let [kind,src] of [[g.VERTEX_SHADER,vert],[g.FRAGMENT_SHADER,source]]){
+       const s=g.createShader(kind);g.shaderSource(s,src);g.compileShader(s);
+       if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));
+       g.attachShader(p,s);g.deleteShader(s);
+     }
+     g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));
+     let u={};for(let i=0;i<g.getProgramParameter(p,g.ACTIVE_UNIFORMS);i++){
+       let name=g.getActiveUniform(p,i).name;u[name]=g.getUniformLocation(p,name);
+     }
+     return {p,u};
+   });
+   this.alloc('spectrum',33,33,new Uint16Array(unpack(spectral.volume).buffer),33);
+
+ }
+ alloc(name,w,h,data=null,depth=0){
+   const g=this.g,t=depth?g.TEXTURE_3D:g.TEXTURE_2D;
+   if(this.tex[name])g.deleteTexture(this.tex[name]);
+   const texture=g.createTexture();this.tex[name]=texture;
+   g.activeTexture(g.TEXTURE0);g.bindTexture(t,texture);
+   for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(t,k,g.LINEAR);
+   for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T,g.TEXTURE_WRAP_R])g.texParameteri(t,k,g.CLAMP_TO_EDGE);
+   g.pixelStorei(g.UNPACK_ALIGNMENT,1);
+   if(depth)g.texImage3D(t,0,g.RGB16F,w,h,depth,0,g.RGB,g.HALF_FLOAT,data);
+   else{
+     const rgb=data?.length===w*h*3;
+     g.texImage2D(t,0,rgb?g.RGB16F:g.RGBA16F,w,h,0,rgb?g.RGB:g.RGBA,g.FLOAT,data);
+   }
+   if(g.getError()!==g.NO_ERROR)throw Error('GPU allocation failed. Try a smaller scan.');
+ }
+ target(name,w=this.w,h=this.h){
+   let g=this.g;g.bindFramebuffer(g.FRAMEBUFFER,name?this.fbo:null);g.viewport(0,0,w,h);
+   if(name){
+    g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,this.tex[name],0);
+    if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('GPU framebuffer unavailable.');
+   }
+ }
+ pass(id,out,inputs,params,w,h){
+   this.target(out,w,h);
+   const {p,u}=this.programs[id],g=this.g;g.useProgram(p);
+   let i=0;
+   for(const [key,loc] of Object.entries(u)){
+     if(key in inputs){
+       g.activeTexture(g.TEXTURE0+i);
+       g.bindTexture(key==='spectrum'?g.TEXTURE_3D:g.TEXTURE_2D,this.tex[inputs[key]]);
+       g.uniform1i(loc,i++);continue;
+     }
+     const v=params[key];
+     if(v==null)throw Error('Missing shader parameter '+key);
+     if(v.length===9)g.uniformMatrix3fv(loc,false,v);
+     else if(v.length===3)g.uniform3fv(loc,v);
+     else if(v.length===2)g.uniform2fv(loc,v);
+     else g.uniform1f(loc,v);
+   }
+   g.drawArrays(g.TRIANGLES,0,3);
+ }
+ setSource({lin,w,h},field){
+   this.frozen=false;
+   this.alloc('img',w,h,lin);this.field=field;
+   this.cache={};this.aspect=w/h;
+ }
+ allocateSites(w,h,data=null){
+   const g=this.g;
+   if(this.tex.sites)g.deleteTexture(this.tex.sites);
+   this.nx=w;this.ny=h;
+   g.activeTexture(g.TEXTURE0);
+   g.bindTexture(g.TEXTURE_2D,this.tex.sites=g.createTexture());
+   for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.NEAREST);
+   g.texImage2D(g.TEXTURE_2D,0,g.RGBA16UI,w,h,0,g.RGBA_INTEGER,g.UNSIGNED_SHORT,data);
+   this.alloc('mass',w,h);
+   this.alloc('bath',w/2,h/2);
+   this.alloc('latent',w/2,h/2);
+   this.alloc('temp',w/2,h/2);
+ }
+ setup(s,stats){
+   if(this.frozen)return;
+   const st=stockList[s.stock],sp=spectral.bands[st.band];
+   if(this.key!==s.stock){
+     this.alloc('curve',512,1,stats.response);
+     this.paperTable=paper(stats.response,sp.fog);this.alloc('cal',1024,1,this.paperTable);this.key=s.stock;
+   }
+   const shape=st.band+'-'+s.format;
+   if(this.cache.shape!==shape){
+     const h=this.field;
+     this.alloc('halo',h.w,h.h,backing(h,sp,s.format));this.cache.shape=shape;
+   }
+   // Grid is fixed in film coordinates. Rendering resolution never enters here.
+   const long=clamp(Math.round(3840*(st.density/4.8)**.27*(s.format/36)**.38*
+      (2/(1+s.grain/100))**.85/16)*16,2048,5120);
+   const w=Math.max(2,2*Math.round(long*Math.min(1,this.aspect)/2));
+   const h=Math.max(2,2*Math.round(long*Math.min(1,1/this.aspect)/2));
+   if(w!==this.nx||h!==this.ny)this.allocateSites(w,h);
+   const temp=2**(s.warmth/200);
+   const gain=st.bal.map((x,i)=>x*[temp,1,1/temp][i]*2**s.ev);
+   const params={direct:sp.direct,bounce:sp.bounce,amount:s.halo/100,gain,mono:st.mono||0,
+      seed:s.seed,cloud:(s.grain/100)**2*.19,fog:sp.fog,grid:[w,h]};
+   const exposureKey=JSON.stringify([shape,s.stock,params]);
+   const devKey=JSON.stringify([exposureKey,s.time,s.agitation,s.diffusion]);
+   this.pitch=s.format*1000/long;
+   if(this.cache.exposure!==exposureKey){
+     this.pass(0,'sites',{img:'img',halo:'halo',curve:'curve'},params,w,h);
+     this.pass(5,'latent',{sites:'sites'},{},w/2,h/2);
+     this.cache.exposure=exposureKey;
+     this.exposures=(this.exposures||0)+1;
+   }
+   if(this.cache.dev!==devKey){
+     let a='bath',b='temp',g=this.g;
+     this.target(a,w/2,h/2);g.clearColor(.3,.3,.3,1);g.clear(g.COLOR_BUFFER_BIT);
+     for(let i=0;i<10;i++){
+       this.pass(1,b,{tank:a,latent:'latent'},{pixel:[2/w,2/h],stepSize:.079*s.time/8,
+         diffuse:s.diffusion*.0078,stir:s.agitation*.0013,
+         radius:Math.max(.5,135/(2*this.pitch))*[.64,1.1,.82,1.45][i%4]*Math.sqrt(s.time/8),offset:i*2.4},w/2,h/2);
+       [a,b]=[b,a];
+     }
+     this.index();this.cache.dev=devKey;
+   }
+ }
+ index(){
+   const g=this.g;
+   this.pass(2,'mass',{sites:'sites',tank:'bath'},{},this.nx,this.ny);
+   g.bindFramebuffer(g.FRAMEBUFFER,null);g.activeTexture(g.TEXTURE0);
+   g.bindTexture(g.TEXTURE_2D,this.tex.mass);
+   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
+   g.generateMipmap(g.TEXTURE_2D);
+   this.revisions=(this.revisions||0)+1;
+   this.check();
+ }
+ check(){
+   const g=this.g;
+   if(g.isContextLost()||g.getError()!==g.NO_ERROR)throw Error('GPU render failed. Reload the page and try a smaller scan.');
+ }
+ scan(s,view,rect,w,h){
+   const st=stockList[s.stock],grid=[this.nx,this.ny];
+   const origin=[rect[0]*this.nx,rect[1]*this.ny],span=[rect[2]*this.nx,rect[3]*this.ny];
+   const footprint=Math.max(span[0]/w,span[1]/h);
+   if(this.w!==w||this.h!==h){
+     this.w=this.canvas.width=w;this.h=this.canvas.height=h;
+     this.alloc('resolved',w,h);this.alloc('output',w,h);this.output='output';
+   }
+   const mono=st.mono||0;
+   this.pass(6,'resolved',{scan:'mass',tank:'bath',sites:'sites'},
+      {grid,origin,span,footprint,seed:s.seed,mono,mode:view,habit:st.habit,widthFactor:widthFor(s)},w,h);
+   this.pass(3,'output',{scan:'resolved',cal:'cal',spectrum:'spectrum'},
+     {mode:view,mono,selectedLayer:mono?-1:(this.layer??-1),unmix:spectral.inverse,contrast:s.contrast/100,
+       sat:st.sat*s.color/100,offset:s.lift*.003},w,h);
+   this.pass(4,null,{scan:'output'},{},w,h);
+   this.check();
+ }
+ pixels(name,w,h,x=0,y=0){
+   const g=this.g;this.target(name,w,h);
+   const dest=new Float32Array(w*h*4);g.readPixels(x,y,w,h,g.RGBA,g.FLOAT,dest);
+   this.check();return dest;
+ }
+ flags(x,y,w,h){
+   const g=this.g;this.target('sites',this.nx,this.ny);
+   const short=g.getParameter(g.IMPLEMENTATION_COLOR_READ_TYPE)===g.UNSIGNED_SHORT;
+   const a=short?new Uint16Array(w*h*4):new Uint32Array(w*h*4);
+   g.readPixels(x,y,w,h,g.RGBA_INTEGER,short?g.UNSIGNED_SHORT:g.UNSIGNED_INT,a);
+   this.check();return short?a:new Uint16Array(a);
+ }
+ restore(meta,flags,bath){
+   this.frozen=true;
+   this.allocateSites(meta.nx,meta.ny,flags);
+   this.alloc('bath',meta.nx/2,meta.ny/2,bath);
+   this.pitch=meta.settings.format*1000/Math.max(meta.nx,meta.ny);
+   this.index();this.cache={};
+ }
+ // Read the very same masks and development field sampled by rescanShader.
+ inspect(x,y,channel,s,side){
+   if(stockList[s.stock].mono)channel=0;
+   const w=this.nx,h=this.ny,field=side/this.pitch;
+   const ox=clamp(x*w-field/2,0,Math.max(0,w-field)),oy=clamp(y*h-field/2,0,Math.max(0,h-field));
+   const x0=Math.floor(ox),y0=Math.floor(oy),x1=Math.min(w,Math.ceil(ox+field)),y1=Math.min(h,Math.ceil(oy+field));
+   const bits=this.flags(x0,y0,x1-x0,y1-y0);
+   const ax=x0>>1,ay=y0>>1,bw=Math.ceil(x1/2)-ax,bh=Math.ceil(y1/2)-ay;
+   const bath=this.pixels('bath',bw,bh,ax,ay);
+   const depth=[8,12.5,14][stockList[s.stock].habit];
+   let grains=[],n=0;
+   for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){
+     const mask=bits[((j-y0)*(x1-x0)+i-x0)*4+channel];
+     const growth=bath[(((j>>1)-ay)*bw+(i>>1)-ax)*4+channel];
+     for(let k=0;k<16;k++){
+       let id=siteId(i,j,k,channel,s.seed),f=siteXY(id,k),px=i+f[0]-ox,py=j+f[1]-oy;
+       if(px<0||py<0||px>=field||py>=field)continue;
+       const on=(mask>>k)&1;n+=on;
+       grains.push({id,x:px/field,y:py/field,z:hash(id^0x5de78b7a)/4294967296*depth,
+        on,growth,cell:[i,j,k],r:widthFor(s)*(.67+.33*growth)/field});
+     }
+   }
+   return {grains,active:n,depth,side,channel,rect:[ox/w,oy/h,field/w,field/h]};
+ }
+}
+function widthFor(s){
+ return [.48,.54,.51,.33][s.stock]*clamp(1+(100-s.grain)*.0015,.78,1.15);
+}
+function hash(a){
+ a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);return (a^(a>>>16))>>>0;
+}
+function siteId(x,y,k,ch,seed){return hash(((x+y*8192)*64+16*ch+k)^hash(seed))}
+function siteXY(id,k){return [((k&3)+((id&65535)+.5)/65536)/4,((k>>2)+((id>>>16)+.5)/65536)/4]}
+
