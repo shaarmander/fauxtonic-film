@@ -27,3 +27,7 @@ The [SpaceX DSCOVR launch image](https://www.flickr.com/photos/spacexphotos/1651
 ## Studio artwork
 
 The MobiCat Studios emblem in `web/mobicat.png` is the original 2048 × 2048 transparent artwork. All viewport sizes and the About dialog use this same asset. The browser icon in `web/mobicat-tab.svg` wraps it in a purple background with a white rim. `build.py` inlines the PNG in the tab icon to keep the offline file self-contained.
+
+## Studio typography
+
+The app follows [MobiCat Studios](https://mobicat.club/). The bundled [Barlow Condensed SemiBold](https://mobicat.club/projects-media/BarlowCondensed-SemiBold.ttf) and [DM Sans Regular](https://mobicat.club/projects-media/DMSans-Regular.ttf) are embedded for offline use. Each typeface is provided under the SIL Open Font License 1.1. See [Barlow](licenses/barlowcondensed-OFL.txt) and [DM Sans](licenses/dmsans-OFL.txt).

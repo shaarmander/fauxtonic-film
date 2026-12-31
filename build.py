@@ -106,6 +106,9 @@ def build():
         assets[file.split('.')[0]]=enc(Path('web',file).read_bytes())
     code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'+jsfile('web/pipeline.js')+'\n'+jsfile('web/app.js')
     html=html.replace('/*STYLE*/',jsfile('web/style.css')).replace('/*SCRIPT*/',code)
+    for font in ('BarlowCondensed-SemiBold','DMSans-Regular'):
+        data = enc(Path('web',font+'.ttf').read_bytes())
+        html = html.replace(f'url("{font}.ttf")',f'url("data:font/ttf;base64,{data}")')
     # A single source for the desktop, mobile, About and offline tab artwork.
     logo='data:image/png;base64,'+enc(Path('web/mobicat.png').read_bytes())
     tab=jsfile('web/mobicat-tab.svg').replace('href="mobicat.png"',f'href="{logo}"')
