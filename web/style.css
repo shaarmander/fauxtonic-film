@@ -178,7 +178,7 @@ kbd{background:#121315;border:1px solid #444;padding:1px 5px;border-radius:4px}
 #silverLayer{position:absolute;right:13px;top:12px;width:auto;background-color:#161518eb;font-size:12px;padding:6px 31px 6px 10px}
 #micro .row button{min-width:0}
 @media(max-width:800px){#size,.strap{display:none}#archive{font-size:12px;padding:8px}}
-@media(max-width:610px){#open svg,#save svg,#help svg{display:none}header{gap:4px}#archive{padding:7px 5px;font-size:11px}#help{display:none}.brand{font-size:19px}.toolbar .segments button{padding:6px 5px;font-size:11px}#fileName{max-width:22%}#grainZoom{font-size:11px;margin:0}#actual{display:none}}
+@media(max-width:610px){#open svg,#save svg,#help svg{display:none}header{gap:4px}#archive{padding:7px 5px;font-size:11px}#help{display:none}.brand{font-size:19px}.toolbar .segments button{padding:6px 5px;font-size:11px}#fileName{max-width:49%;min-width:0;font-size:11px}.under button{flex-shrink:0}#grainZoom{font-size:11px;margin:0}#actual{display:none}}
 @media(max-width:365px){#archive{font-size:10px}header{padding:0 5px}#open,#save{padding:6px 4px}.toolbar{padding:0 3px}.toolbar .segments button{padding:5px 3px}#micro .row button{font-size:11px}}
 
 #about a{color:var(--accent)}

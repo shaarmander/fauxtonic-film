@@ -102,8 +102,8 @@ def build():
     credits='\n\n'.join(p.name+'\n'+jsfile(p) for p in sorted(Path('licenses').glob('*.txt')))
     assets={'trace':enc(wasm.read_bytes()),'spectral':profiles(),'catalog':catalog(),'raw':enc(Path('raw/libraw.wasm').read_bytes()),
         'worker':worker,'rng':rng,'credits':credits,'traceWorker':jsfile('web/traceWorker.js')}
-    for file in ['rocket.jpg','astronaut.png']:
-        assets[file.split('.')[0]]=enc(Path('web',file).read_bytes())
+    for key,file in [('rocket','Falcon 9 v1.1 - DSCOVR.jpg'),('astronaut','astronaut.png')]:
+        assets[key]=enc(Path('web',file).read_bytes())
     code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'+jsfile('web/pipeline.js')+'\n'+jsfile('web/app.js')
     html=html.replace('/*STYLE*/',jsfile('web/style.css')).replace('/*SCRIPT*/',code)
     for font in ('BarlowCondensed-SemiBold','DMSans-Regular'):

@@ -21,7 +21,7 @@ The program includes image decoding software based in part on the work of the In
 
 ## Built-in images
 
-The [SpaceX DSCOVR launch image](https://www.flickr.com/photos/spacexphotos/16511594820/in/photostream/) and [NASA Eileen Collins photograph](https://flic.kr/p/r9qvLn) are public-domain image samples from scikit-image. The step wedge and colour patches are generated in the page for visual checks and are not a measured calibration target.
+The [Falcon 9 v1.1 launch vehicle](https://science.nasa.gov/mission/dscovr/) carried the Deep Space Climate Observatory on flight F9-15 on February 11, 2015. The [SpaceX DSCOVR launch image](https://www.flickr.com/photos/spacexphotos/16511594820/in/photostream/) and [NASA Eileen Collins photograph](https://flic.kr/p/r9qvLn) are public-domain image samples from scikit-image. The step wedge and colour patches are generated in the page for visual checks and are not a measured calibration target.
 
 
 ## Studio artwork
