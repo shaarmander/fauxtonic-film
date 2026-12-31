@@ -35,10 +35,57 @@ function calibrate(habit){
   }
   return {gain,n,response,depth:a[2]};
 }
+// Each stock gets a new uniform-field packet trace. Keep the hit histograms
+// separate so coarse sites respond to light differently from fine sites.
+function calibrateStock(habit,m){
+  const input=engine.grid();
+  new Float32Array(engine.memory.buffer,input,9).set(
+    [...m.diameters,...m.fractions,m.spread,m.gelatin,m.depth]);
+  const len=engine.trace_stock(habit,1247);
+  const a=new Float32Array(engine.memory.buffer,engine.result(),len);
+  const bins=[new Map(),new Map(),new Map()],samples=[0,0,0];
+  for(let i=3;i<len;i+=7){
+    const j=a[i+6],hits=a[i+4];
+    bins[j].set(hits,(bins[j].get(hits)||0)+1);
+    samples[j]++;
+  }
+  // Smooth finite packet noise with a small pseudo-count. Normalize metered
+  // exposure at middle grey and preserve the populations' relative speeds.
+  const weights=m.fractions.map((x,k)=>x*m.mass[k]);
+  const sum=weights.reduce((x,y)=>x+y);
+  function probability(e,k){
+    let p=0;
+    const sens=e*m.sensitivities[k];
+    for(const [h,n] of bins[k]){
+      const l=Math.min(65,(h+.35)*sens);
+      let term=1,cdf=1;
+      for(let j=1;j<m.threshold[k];j++){term*=l/j;cdf+=term}
+      p+=n*Math.max(0,1-Math.exp(-l)*cdf);
+    }
+    return p/samples[k];
+  }
+  if(samples.some(n=>n<1))throw Error('Missing crystal class in the calibration patch.');
+  function mean(e){return weights.reduce((a,w,j)=>a+w*probability(e,j),0)/sum}
+  let low=-30,high=30;
+  for(let step=0;step<34;step++){
+    const mid=(low+high)/2;
+    if(mean(.18*2**mid)<.43)low=mid;else high=mid;
+  }
+  const gain=2**((low+high)/2),response=new Float32Array(512*4);
+  for(let i=0;i<512;i++){
+    const dose=gain*2**(-15+21*i/511);
+    for(let k=0;k<3;k++){
+      const p=probability(dose,k);
+      response[4*i+1+k]=p;
+      response[4*i]+=weights[k]*p/sum;
+    }
+  }
+  return {gain,n:(len-3)/7,response,depth:a[2],samples};
+}
 self.onmessage=async({data:m})=>{
   try{
     if(m.wasm)engine=(await WebAssembly.instantiate(m.wasm)).instance.exports;
-    const out=calibrate(m.habit);
+    const out=m.model?calibrateStock(m.habit,m.model):calibrate(m.habit);
     postMessage({...out,id:m.id});
   }catch(e){postMessage({error:String(e),id:m.id})}
 };

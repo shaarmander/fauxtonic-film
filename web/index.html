@@ -65,9 +65,13 @@
    <p id="lockedNote" hidden>Saved negative · Exposure and development are fixed. You can still adjust the print or scan any area.</p>
    <div class="hist"><canvas id="hist" width="580" height="112"></canvas></div>
    <div class="stockbox">
-    <span class="caps">Film stock</span>
-    <div class="stock"><i id="chip"></i><select id="stock" aria-label="Film stock"></select></div>
+    <div class="row"><span class="caps">Film stock</span><button id="browseStocks" data-icon="catalog" aria-haspopup="dialog" aria-controls="stockDialog">Browse all</button></div>
+    <div class="stock"><i id="chip" aria-hidden="true"></i><select id="stock" aria-label="Film stock" aria-describedby="desc"></select></div>
     <small id="desc"></small>
+    <details id="stockDetails">
+     <summary>Stock details <span id="stockSpecs"></span></summary>
+     <div id="stockFacts"></div>
+    </details>
    </div>
    <section>
     <h3 data-icon="sun">Exposure</h3>
@@ -75,7 +79,7 @@
     <div id="exposure"></div>
    </section>
    <section>
-    <h3 data-icon="bath">Development</h3>
+    <h3 data-icon="bath">Development <small id="bathLabel"></small></h3>
     <div id="chemistry"></div>
    </section>
    <section>
@@ -92,6 +96,17 @@
   </div>
  </aside>
 </main>
+<dialog id="stockDialog" aria-labelledby="stockTitle" aria-describedby="stockNote">
+ <div class="head"><h2 id="stockTitle">Choose a film stock</h2><button class="close" data-icon="x" aria-label="Close film stocks"></button></div>
+ <div class="stockFilters">
+  <input id="stockSearch" type="search" aria-label="Search film stocks" placeholder="Name, ISO or process" autocomplete="off" spellcheck="false" enterkeyhint="go">
+  <select id="stockBrand" aria-label="Filter by brand"><option value="">All brands</option></select>
+  <select id="stockType" aria-label="Filter by film type"><option value="">All types</option></select>
+ </div>
+ <div class="row stockStatus"><span id="stockCount" role="status"></span><button id="clearStocks" type="button">Clear filters</button></div>
+ <div id="stockChoices" role="group" aria-label="Matching stocks"></div>
+ <p id="stockNote">Brand-inspired profiles use estimated grain and chemistry. Open Stock details in the darkroom for the model and sources.</p>
+</dialog>
 <dialog id="exportDialog"><div class="head"><h2>Export scan</h2><button class="close" data-icon="x" aria-label="Close"></button></div>
  <label>Image<select id="outputType"><option value="0">Print</option><option value="1">Negative</option><option value="3">Silver</option><option value="2">Developer map</option></select></label>
  <label>Area<select id="area"><option value="full">Entire negative</option><option value="crop">Visible area</option></select></label>
@@ -103,9 +118,9 @@
 <dialog id="micro"><div class="head"><h2>Crystal microscope</h2><button class="close" data-icon="x" aria-label="Close"></button></div>
  <div class="row"><select id="layer" aria-label="Light-sensitive layer"><option value="0">Red-sensitive layer</option><option value="1" selected>Green-sensitive layer</option><option value="2">Blue-sensitive layer</option></select>
  <select id="phase" aria-label="Microscope stage"><option value="0">Emulsion</option><option value="1">Latent</option><option value="2" selected>Developed</option></select></div>
- <canvas id="patch" width="720" height="720"></canvas>
+ <div id="microImage"><canvas id="patch" width="720" height="720"></canvas><i id="siteRing" hidden></i></div>
  <div class="param depth"><label for="focus">Focus depth</label><output id="depthValue"></output><input id="focus" type="range" min="0" max="101" value="101"></div>
- <div id="microStats"></div><p id="microDesc"></p>
+ <div id="microStats"></div><div id="grainClasses" aria-label="Active sites out of all sites in each class" hidden></div><p id="microDesc"></p>
  <div class="row"><button class="outline" id="pick" data-icon="target">Pick again</button><button class="accent" id="here">Zoom to silver</button></div>
 </dialog>
 <dialog id="about" aria-labelledby="about-title"><div class="head"><span class="studio-mark studio-large" aria-hidden="true"></span><div class="about-name"><h2 id="about-title">Fauxtonic Film</h2><strong>MobiCat Studios</strong></div><button class="close" data-icon="x" aria-label="Close"></button></div>
@@ -113,8 +128,8 @@
  <p>Hold <kbd>Space</kbd> for the original, use <kbd>C</kbd> for a movable split, <kbd>M</kbd> to sample crystals, or <kbd>0</kbd> to fit. Scroll over the photo to zoom and drag to pan. Double-click a slider label to reset it.</p>
  <h3>Inside the simulation</h3>
  <p>Press <kbd>G</kbd> for grain zoom. Silver shows the metal deposits before bleaching. In the microscope, move over a grain to read its permanent identifier. The right end of Focus depth shows every depth in the selected layer.</p>
- <p>fgrain traces a reference patch to calibrate the four-hit response. Fauxtonic Film exposes individual crystals across the frame once and stores the results. Film-Sim supplies the spectral model, Halide the sampling tools and Filmulator the developer equations. At wide scales the scanner averages the stored deposits. Up close it resolves individual silver shapes and dye clouds.</p>
- <p>Exposure and development controls change the negative. Print adjustments only affect the print. Save negative writes a .silver file with the full frame, development field and comparison preview. Use Open to scan it later. Stocks and grain sizes are approximate.</p>
+ <p>fgrain traces a reference patch to calibrate photon absorption for each grain class. Fauxtonic Film exposes individual crystals across the frame once and stores the results. Film-Sim supplies the spectral model, Halide the sampling tools and Filmulator the developer equations. At wide scales the scanner averages the stored deposits. Up close it resolves individual silver shapes and dye clouds.</p>
+ <p>Exposure and development controls change the negative. Print adjustments only affect the print. Save negative writes a .silver file with the full frame, development field and comparison preview. Use Open to scan it later. Brand-inspired stocks use estimated grain populations. Open Stock details for manufacturer references. The three counters in the microscope show exposed sites out of all sites in each size class. Auto metering follows the film speed, while a higher manual exposure index gives the film less light. Coating variation controls uneven sensitivity, scatter and fog.</p>
  <details><summary>Credits &amp; open-source licenses</summary>
  <p>Fauxtonic Film by MobiCat Studios · GPL-3.0-or-later. <a href="https://github.com/shaarmander/fauxtonic-film" target="_blank" rel="noopener noreferrer">Source and build instructions</a>. RAW support uses LibRaw via libraw-wasm-nothread. SpaceX launch and NASA portrait of Eileen Collins via scikit-image, public domain.</p>
  <pre id="credits"></pre></details>

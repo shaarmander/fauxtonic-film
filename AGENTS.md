@@ -22,9 +22,15 @@ rustup target add wasm32-unknown-unknown
 cargo test --locked --manifest-path trace/Cargo.toml
 python build.py --rust
 python smoke.py docs/index.html
+python test_stocks.py docs/index.html
 ```
 
 - Commit the regenerated `docs/index.html` with changes to the app. If only documentation changed, the existing bundle is sufficient. The test runs offline after opening the file. It checks exposure, persistence, zoom overlap, microscopic projection, controls, TIFF and PNG export and image import. To include a local RAW test, add its path after `docs/index.html`.
 - Keep `SILVER2`, the `.silver` extension, recipe version key and deterministic site addresses compatible. A saved negative contains the original preview and file name. Keep user photographs, negatives, temporary exports and build caches out of version control.
 - Include the source, license and upstream notices when redistributing. See [COPYING](COPYING) and [SOURCES.md](SOURCES.md).
 
+
+
+## Film library
+
+Add brand-inspired profiles to `film_sim/catalog.py` and record the primary reference, any explicitly reported measurements, and the inference used in [STOCKS.md](STOCKS.md). Keep original indices and identifiers stable. Generate the bundle with `python build.py --rust` when changing the Rust calibration ABI. `test_stocks.py` runs the full stock list on one exposure wedge, compares the CPU and GPU mass of a sample cell, and checks controls, picker navigation, reopening and geometry. It runs offline in Chrome.

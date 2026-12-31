@@ -10,6 +10,7 @@ const icons={
  bath:'M8 3h8M10 3v7l-6 9q-.8 2 2 2h12q2.8 0 2-2l-6-9V3M8 14h8',
  sliders:'M3 6h8m4 0h6M3 12h3m4 0h11M3 18h11m4 0h3M11 4v4M8 10v4m8 2v4',
  film:'M3 4h18v16H3zM7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4',
+ catalog:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  shuffle:'M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3',x:'M6 6l12 12M6 18 18 6'
 };
 for(let el of all('[data-icon]'))el.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[el.dataset.icon]+'"/></svg>');
@@ -18,6 +19,7 @@ const controls=[
  ['warmth','Warmth',-100,100,1,0,'','exposure'],
  ['halo','Halation',0,300,1,100,'%','exposure'],
  ['grain','Grain scale',0,250,1,100,'%','exposure'],
+ ['coating','Coating variation',0,250,1,100,'%','exposure'],
  ['time','Development time',4,13,.1,8,' min','chemistry'],
  ['agitation','Agitation',0,100,1,50,'%','chemistry'],
  ['diffusion','Diffusion',0,100,1,65,'%','chemistry'],
@@ -25,7 +27,13 @@ const controls=[
  ['color','Saturation',0,175,1,100,'%','printing'],
  ['lift','Brightness',-50,50,1,0,'','printing']
 ];
-const defaults={stock:0,seed:17461,format:36};
+const defaults={stock:0,seed:17461,format:36,ei:0,developer:0};
+$('chemistry').insertAdjacentHTML('beforeend','<div id="developerMode"><label for="developer">Developer</label><select id="developer"><option value="0">Balanced</option><option value="1">Fine grain</option><option value="-1">High acutance</option></select></div>');
+$('developer').onchange=e=>{settings.developer=+e.target.value;refresh();queue()};
+const meterIndices=[0,12,25,32,40,50,64,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,6400];
+$('exposure').insertAdjacentHTML('beforeend','<div id="metering"><label for="ei">Meter at</label><select id="ei" title="Auto matches box speed. A higher exposure index gives the film less light."></select></div>');
+for(const n of meterIndices)$('ei').add(new Option(n?'EI '+n:'Auto',n));
+$('ei').onchange=e=>{settings.ei=+e.target.value;refresh();queue()};
 for(const [id,name,min,max,step,value,unit,group] of controls){
  defaults[id]=value;
  $(group).insertAdjacentHTML('beforeend','<div class="param" id="row-'+id+'"><label for="'+id+'" title="Double-click to reset">'+name+'</label><output for="'+id+'" id="'+id+'-value"></output><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'"></div>');
@@ -46,6 +54,20 @@ function active(seg,val){for(const el of $(seg).children){let on=+el.dataset.val
 function refresh(){
  const s=settings,st=stockList[s.stock];
  $('stock').value=s.stock;$('desc').textContent=st.desc;$('chip').style.setProperty('--chip',st.hue);
+ stockPicker.describe(st);
+ $('metering').hidden=$('row-coating').hidden=!st.model;
+ $('row-coating').style.display=st.model?'':'none';
+ $('ei').options[0].text='Auto · '+(st.speedLabel||('ISO '+st.iso));
+ $('ei').value=settings.ei;
+ $('developerMode').hidden=!st.model?.silver;
+ $('developer').value=settings.developer;
+ $('bathLabel').textContent=!st.model?'':st.process+' · '+(st.model.silver?'Silver':st.reversal?'Reversal':st.mono?'Mono dye':'Color dye');
+ const filmView=st.reversal?'Slide':'Negative';
+ $('views').querySelector('[data-val="1"]').textContent=filmView;
+ $('outputType').options[1].text=filmView;
+ $('layer').options[1].text=st.mono?'Monochrome layer':'Green-sensitive layer';
+ $('row-coating').querySelector('label').title='Variation in sensitivity, fog and local light scattering. Double-click to reset.';
+
  $('seed').textContent=s.seed;
  active('formats',s.format);active('views',view);stage.classList.toggle('bath',view===2);
  $('silverLayer').hidden=view!==3||!!st.mono;
@@ -61,7 +83,138 @@ function refresh(){
 function setView(v){view=v;refresh();queue()}
 $('silverLayer').onchange=e=>{lab.layer=+e.target.value;queue()};
 for(let evt of ['pointerdown','wheel'])$('silverLayer').addEventListener(evt,e=>e.stopPropagation());
-$('stock').onchange=e=>{settings.stock=+e.target.value;refresh();queue()};
+// Keep the native selector for quick changes. Both paths use the same indices
+// as the saved negative, even when the catalog is grouped or filtered.
+const stockPicker=(()=>{
+ const dialog=$('stockDialog'),choices=$('stockChoices'),search=$('stockSearch');
+ const brand=$('stockBrand'),kind=$('stockType'),browse=$('browseStocks'),select=$('stock');
+ function node(tag,text,cls){
+   const el=document.createElement(tag);
+   if(text)el.textContent=text;
+   if(cls)el.className=cls;
+   return el;
+ }
+ function normalize(text){return text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'')}
+ function speed(s){return s.speedLabel||'ISO '+s.iso}
+ const cards=stockList.map((s,i)=>{
+   const terms=[s.brand,s.name,s.type,s.grain,s.process,s.desc,speed(s),
+     s.mono?'monochrome black and white bw':s.reversal?'slide reversal':''];
+   const face=node('button','','stockChoice');
+   face.type='button';face.dataset.stock=i;
+   const roll=node('span','','stockRoll');
+   roll.style.setProperty('--chip',s.hue);
+   roll.append(node('span',/^EI\b/.test(speed(s))?'EI':'ISO'),String(s.iso));
+   const copy=node('span','','stockCopy'),maker=node('span',s.brand,'stockMaker caps');
+   const process=s.process==='Color'||s.process==='B&W'?'':s.process;
+   const summary=[s.type,process,s.grain].filter(Boolean).join(' · ');
+   copy.append(maker,node('strong',s.name),node('span',summary,'stockKind'),node('small',s.desc));
+   face.append(roll,copy);
+   face.onclick=()=>{dialog.close();choose(i)};
+   return {s,i,face,maker,terms:terms.map(t=>normalize(t||''))};
+ });
+ let described;
+ function describe(s){
+   if(described===s)return;
+   described=s;
+   const facts=$('stockFacts'),m=s.model;
+   const specs=[speed(s),s.process].filter(Boolean).join(' · ');
+   $('stockSpecs').textContent=specs.length>20?speed(s):specs;
+   facts.replaceChildren(node('strong',[s.brand,s.name].filter(Boolean).join(' ')));
+   facts.append(node('p',[s.type,s.grain].filter(Boolean).join(' · ')),node('p',specs));
+   if(s.evidence)facts.append(node('p',s.evidence));
+   if(s.source){
+     const link=node('a','Manufacturer reference ↗');
+     link.href=s.source;link.target='_blank';link.rel='noopener noreferrer';
+     facts.append(link);
+   }
+   if(!m)return;
+   facts.append(node('hr'),node('strong','Estimated grain populations'),
+      node('p','Model defaults by crystal diameter and share of sites at 100% grain scale.'));
+   m.diameters.forEach((d,i)=>{
+     const row=node('div','','population'),bar=node('i'),fill=node('b'),share=100*m.fractions[i];
+     fill.style.width=share+'%';bar.append(fill);bar.setAttribute('aria-hidden','true');
+     row.append(node('span',d.toFixed(2)+' µm'),bar,node('span',Number(share.toFixed(1))+'%'));
+     facts.append(row);
+   });
+   const optical=node('dl');
+   for(const [key,value] of [['Forward scatter',m.scatter.toFixed(2)+' µm'],['Base fog',Number((100*m.fog).toFixed(2))+'%'],['Anti-halation',m.od.toFixed(2)+' OD']]){
+     optical.append(node('dt',key),node('dd',value));
+   }
+   facts.append(optical,node('p','These values are simulation estimates. Actual emulsion formulas vary.'));
+ }
+ function choose(i){
+   if(busy||lab?.frozen||!stockList[i]){select.value=settings.stock;return}
+   settings.stock=i;refresh();queue();
+ }
+ function results(){
+   const words=search.value.trim().split(/\s+/).map(normalize).filter(Boolean);
+   const list=cards.filter(({s,terms})=>(!brand.value||s.brand===brand.value)&&(!kind.value||s.type===kind.value)&&
+     words.every(word=>terms.some(t=>t.includes(word))));
+   $('stockCount').textContent=list.length+' of '+cards.length+' stocks';
+   $('clearStocks').disabled=!(brand.value||kind.value||search.value);
+   choices.replaceChildren();
+   const active=list.find(c=>c.i===settings.stock);
+   for(const card of list){
+     const {face,maker,s}=card;
+     maker.textContent=s.brand;
+     if(card===active){maker.append(node('b','Loaded'));face.setAttribute('aria-current','true')}
+     else face.removeAttribute('aria-current');
+     face.tabIndex=card===(active||list[0])?0:-1;
+     choices.append(face);
+   }
+   if(!list.length)choices.append(node('p','No matches. Try another name, speed or process.','noStocks'));
+   choices.scrollTop=0;
+ }
+ function clear(){
+   search.value=brand.value=kind.value='';
+   results();
+ }
+ function open(){
+   if(busy||lab?.frozen)return;
+   clear();dialog.showModal();
+   if(matchMedia('(pointer:fine)').matches)search.focus();
+   choices.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
+ }
+ function init(){
+   const groups=new Map();
+   for(const {s,i} of cards){
+     if(!groups.has(s.brand)){
+       const group=node('optgroup');group.label=s.brand;
+       groups.set(s.brand,group);select.append(group);
+     }
+     groups.get(s.brand).append(new Option(s.source?s.brand+' '+s.name:s.name,i));
+   }
+   for(const name of [...groups.keys()].sort())brand.add(new Option(name));
+   for(const type of new Set(stockList.map(s=>s.type)))kind.add(new Option(type));
+   browse.append(' '+cards.length);
+ }
+ select.onchange=()=>choose(+select.value);
+ $('stockDetails').onkeydown=e=>{if(e.code==='Space')e.stopPropagation()};
+ browse.onclick=open;
+ $('clearStocks').onclick=()=>{clear();search.focus()};
+ search.oninput=brand.onchange=kind.onchange=results;
+ search.onkeydown=e=>{
+   if(e.isComposing)return;
+   const target=choices.querySelector(search.value?'button':'button[tabindex="0"]');
+   if(e.key==='Enter'){e.preventDefault();target?.click()}
+   if(e.key==='ArrowDown'){e.preventDefault();target?.focus()}
+ };
+ choices.onfocusin=e=>{
+   if(!e.target.matches('button'))return;
+   choices.querySelector('[tabindex="0"]').tabIndex=-1;
+   e.target.tabIndex=0;
+ };
+ choices.onkeydown=e=>{
+   const rows=Array.from(choices.children),i=rows.indexOf(e.target);
+   const cols=matchMedia('(max-width:735px)').matches?1:2;
+   const next={Home:0,End:rows.length-1,ArrowLeft:i-1,ArrowRight:i+1,ArrowDown:i+cols,ArrowUp:i-cols}[e.key];
+   if(i<0||next===undefined)return;
+   e.preventDefault();
+   if(e.key==='ArrowUp'&&next<0)search.focus();
+   else rows[clamp(next,0,rows.length-1)].focus();
+ };
+ return {init,describe};
+})();
 for(const b of $('formats').children)b.onclick=()=>{settings.format=+b.dataset.val;refresh();queue()};
 for(const b of $('views').children)b.onclick=()=>setView(+b.dataset.val);
 $('reset').onclick=()=>{settings=lab.frozen?{...settings,contrast:100,color:100,lift:0}:{...defaults};setView(0)};
@@ -185,14 +338,14 @@ function queue(){
 async function render(){
  if(!source)return;
  const id=++token,s={...settings},st=stockList[s.stock];
- if(!lab.frozen&&!traced[st.habit])message('Tracing photons…');
- const cal=lab.frozen?null:await calibration(st.habit);
+ if(!lab.frozen&&!traced[st.id])message('Tracing photons…');
+ const cal=lab.frozen?null:await calibration(st);
  if(id!==token)return;
  stats=cal;
  lab.setup(s,cal);
  lab.scan(s,view,viewport,screenW,screenH);histogram();frameId++;
  const n=lab.nx*lab.ny*16*(st.mono?1:3);
- $('traceInfo').textContent=n.toLocaleString()+' fixed crystals · '+lab.pitch.toFixed(2)+' µm per 16-site cell. Zoom, pan and export scan this same negative.';
+ $('traceInfo').textContent=n.toLocaleString()+' fixed sites · '+lab.pitch.toFixed(2)+' µm per 16-site cell. Zoom, pan and export scan this same negative.';
  $('grainZoom').textContent=zoom>60?'Fit frame':'Grain zoom';
  if(!marker)message('');
 }
@@ -264,8 +417,20 @@ function prepare(src,longSide,original){
 const later=()=>new Promise(r=>setTimeout(r,25));
 // SILVER2 stores activation bits and the developed bath, not a recipe.
 // The source preview is used only by Compare. Reopening skips the tracer.
+// Use a stable name on disk so the library can be regrouped without remapping
+// existing photographs. Older files only knew the four original numeric IDs.
+function withProfile(s){
+ if(!s||typeof s!=='object')return null;
+ const idx=s.stockId===undefined?(Number.isInteger(s.stock)&&s.stock>=0&&s.stock<4?s.stock:-1):
+    stockList.findIndex(x=>x.id===s.stockId);
+ if(idx<0 || (s.emulsionVersion!==undefined&&s.emulsionVersion!==1))return null;
+ return {coating:100,ei:0,developer:0,...s,stock:idx};
+}
+function savedSettings(){
+ return {...safeSettings(settings),stockId:stockList[settings.stock].id,emulsionVersion:1};
+}
 function validSettings(s){
- return !!s&&[36,56,120].includes(s.format)&&[0,1,2,3].includes(s.stock)&&
+ return !!s&&[36,56,120].includes(s.format)&&Number.isInteger(s.stock)&&!!stockList[s.stock]&&meterIndices.includes(s.ei)&&[-1,0,1].includes(s.developer)&&
     Number.isInteger(s.seed)&&s.seed>0&&s.seed<=999999&&
     controls.every(([k,,lo,hi])=>Number.isFinite(s[k])&&s[k]>=lo&&s[k]<=hi);
 }
@@ -273,7 +438,7 @@ function safeSettings(s){return Object.fromEntries(Object.keys(defaults).map(k=>
 function frozenUI(){
  const frozen=lab.frozen;
  $('lockedNote').hidden=!frozen;
- for(const el of [$('stock'),$('formats'),$('exposure'),$('chemistry'),$('shuffle'),$('restore')]){
+ for(const el of [$('stock'),$('browseStocks'),$('formats'),$('exposure'),$('chemistry'),$('shuffle'),$('restore')]){
    el.inert=frozen;el.classList.toggle('dim',frozen);
  }
  $('reset').title=frozen?'Reset print controls':'Reset all controls';
@@ -293,7 +458,7 @@ function freezeNegative(){
  const bath=lab.pixels('bath',nx/2,ny/2);
  const context=reference.getContext('2d');
  const ref=context.getImageData(0,0,reference.width,reference.height).data;
- const params={version:2,nx,ny,settings:safeSettings(settings),w:preview.w,h:preview.h,
+ const params={version:2,nx,ny,settings:savedSettings(),w:preview.w,h:preview.h,
       width:source.bitmap?.width||source.w,height:source.bitmap?.height||source.h,name:source.name.slice(0,240)};
  const parts=[bits,bath,ref,lab.paperTable];
  const header=new TextEncoder().encode('SILVER2\n'+JSON.stringify({...params,checks:parts.map(checksum)}));
@@ -307,7 +472,9 @@ async function thaw(file){
  const txt=new TextDecoder().decode(head.subarray(0,head.indexOf(0)));
  if(!txt.startsWith('SILVER2\n'))invalid();
  let m;try{m=JSON.parse(txt.slice(8))}catch{invalid()}
- if(m?.version!==2||!validSettings(m.settings)||typeof m.name!=='string'||m.name.length>240||
+ if(m?.version!==2)invalid();
+ m.settings=withProfile(m.settings);
+ if(!validSettings(m.settings)||typeof m.name!=='string'||m.name.length>240||
    ![m.nx,m.ny].every(n=>Number.isInteger(n)&&n>=2&&n<=5120&&n%2===0)||
    ![m.w,m.h].every(n=>Number.isInteger(n)&&n>0&&n<=1600)||
    ![m.width,m.height].every(n=>Number.isInteger(n)&&n>0&&n<=1e6))invalid();
@@ -341,7 +508,7 @@ $('archive').onclick=async()=>{
 };
 async function ensureNegative(){
  if(lab.frozen)return;
- const s={...settings};stats=await calibration(stockList[s.stock].habit);
+ const s={...settings};stats=await calibration(stockList[s.stock]);
  lab.setup(s,stats);
 }
 
@@ -389,14 +556,13 @@ window.ondrop=e=>{e.preventDefault();document.body.classList.remove('drag');if(e
 function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
-$('recipe').onclick=()=>download(new Blob([JSON.stringify({silverroom:1,...settings},null,2)],{type:'application/json'}),'Fauxtonic-Film-recipe.json');
+$('recipe').onclick=()=>download(new Blob([JSON.stringify({silverroom:1,...savedSettings()},null,2)],{type:'application/json'}),'Fauxtonic-Film-recipe.json');
 $('restore').onclick=()=>$('recipefile').click();
 $('recipefile').onchange=async e=>{
  const f=e.target.files[0];if(!f||lab.frozen)return;e.target.value='';
  try{
-   const r=JSON.parse(await f.text());
-   const invalid=controls.some(([k,,lo,hi])=>!Number.isFinite(r[k])||r[k]<lo||r[k]>hi);
-   if(invalid||r.silverroom!==1||![36,56,120].includes(r.format)||![0,1,2,3].includes(r.stock)||!Number.isInteger(r.seed)||r.seed<1||r.seed>999999)throw Error();
+   const r=withProfile(JSON.parse(await f.text()));
+   if(!validSettings(r)||r.silverroom!==1)throw Error();
    for(let k of Object.keys(defaults))settings[k]=r[k];refresh();queue();
  }catch{message('Choose a valid Fauxtonic Film recipe.',4000)}
 };
@@ -436,7 +602,7 @@ $('download').onclick=async()=>{
    const blob=fmt==='png'?await new Promise(r=>canvas.toBlob(r,'image/png')):
      tiff32(lab.pixels(lab.output,lab.w,lab.h),lab.w,lab.h);
    if(!blob)throw Error('Could not encode scan.');
-   download(blob,source.name+' - '+stockList[settings.stock].name+' - '+['print','negative','developer','silver'][v]+(crop?' crop':'')+'.'+fmt);
+   download(blob,source.name+' - '+stockList[settings.stock].name+' - '+['print',stockList[settings.stock].reversal?'slide':'negative','developer','silver'][v]+(crop?' crop':'')+'.'+fmt);
  }catch(e){error=e}
  finally{
    try{await render()}catch(e){error=error||e}
@@ -457,11 +623,26 @@ async function inspectArea(){
   if(seq!==sampleRun)return;
   patch=lab.inspect(...microPoint,+$('layer').value,settings,lab.pitch*6);
   patch.grains.sort((a,b)=>b.z-a.z);
+  const distribution=$('grainClasses');
+  distribution.hidden=!st.model;
+  distribution.replaceChildren();
+  if(st.model){
+    ['Coarse','Medium','Fine'].forEach((name,i)=>{
+      const sites=patch.grains.filter(c=>c.population===i);
+      const active=sites.reduce((n,c)=>n+c.on,0);
+      const box=document.createElement('div'),count=document.createElement('b'),bar=document.createElement('i');
+      count.textContent=active+' / '+sites.length;
+      bar.style.setProperty('--fraction',100*active/Math.max(1,sites.length)+'%');
+      box.title=name+' sites exposed at all depths, nominal diameter '+(st.model.diameters[i]*(.45+.55*settings.grain/100)).toFixed(2)+' µm';
+      box.append(name,count,bar);distribution.append(box);
+    });
+  }
   drawPatch();
  }catch(e){$('microStats').textContent=e.message}
 }
 function drawPatch(){
  if(!patch)return;
+ $('siteRing').hidden=true;
  const p=patch,phase=+$('phase').value,st=stockList[settings.stock];
  const g=$('patch').getContext('2d'),allDepth=$('focus').value==='101';
  const focus=1+(p.depth-2)*$('focus').value/100;
@@ -472,9 +653,9 @@ function drawPatch(){
    if(!c.visible)continue;
    g.save();g.translate(720*c.x,720*c.y);g.rotate(2*Math.PI*c.z/p.depth);
    g.globalAlpha=allDepth?.83:.93-.42*Math.abs(c.z-focus);
-   const r=.102+.069*(hash(c.id^0x28eb730a)>>>8)/16777216;
+   const r=c.core??(.102+.069*(hash(c.id^0x28eb730a)>>>8)/16777216);
    const v=120*r*(phase===2?.67+.33*c.growth:1);
-   g.fillStyle=phase===0?'#a7c6d8':phase===2?'#211915':c.on?'#ffaf50':'#39444e';
+   g.fillStyle=phase===0?(c.impurity>.35?'#f3c16e':(['#a3dcfa','#a3baca','#e1e7e9'][c.population]||'#a7c6d8')):phase===2?'#211915':c.on?'#ffaf50':'#39444e';
    const facets=hash(c.id^0x86f00231),stretch=.72+.56*(facets&65535)/65536;
    const cut=[.82,.60,.08][st.habit]+.52*(facets>>>16)/65536,t=1-cut;
    g.scale(stretch,1/stretch);
@@ -483,10 +664,10 @@ function drawPatch(){
    g.fill();g.restore();
  }
  g.fillStyle='#161617dd';g.fillRect(18,650,245,50);g.fillStyle='#fff';g.fillRect(31,672,120,4);g.font='20px monospace';g.fillText((p.side/6).toFixed(1)+' µm',162,681);
- $('microStats').textContent=p.grains.length.toLocaleString()+' crystals · '+p.active+' active · '+p.side.toFixed(1)+' µm';
- $('microDesc').textContent='Move over a crystal to see its ID and depth. '+['All sites in the emulsion.','Orange marks exposed crystals.','Silver deposits in the selected layer.'][phase];
+ $('microStats').textContent=p.active+' / '+p.grains.length.toLocaleString()+' active · '+p.side.toFixed(1)+' µm';
+ $('microDesc').textContent=(st.model?'Point to a site for size and depth. ':'Move over a crystal to see its ID and depth. ')+[st.model?'Gold marks scattering inclusions.':'All sites in the emulsion.','Orange marks exposed crystals.','Silver deposits in the selected layer.'][phase];
 }
-$('patch').onpointermove=e=>{
+$('patch').onpointerdown=$('patch').onpointermove=e=>{
  if(!patch)return;
  const r=$('patch').getBoundingClientRect(),l=Math.min(r.width,r.height);
  const x=(e.clientX-r.left-(r.width-l)/2)/l,y=(e.clientY-r.top-(r.height-l)/2)/l;
@@ -495,7 +676,12 @@ $('patch').onpointermove=e=>{
    const d=(x-c.x)**2+(y-c.y)**2;
    if(c.visible&&d<best){best=d;site=c}
  }
- if(site)$('microDesc').textContent='ID '+site.id.toString(16).padStart(8,'0').toUpperCase()+' · depth '+site.z.toFixed(2)+' µm · '+(site.on?'exposed':'clear')+' · cell '+site.cell.join(' / ');
+ if(!site)return;
+ const ring=$('siteRing');
+ ring.hidden=false;ring.style.left=((r.width-l)*.5+site.x*l)+'px';ring.style.top=((r.height-l)*.5+site.y*l)+'px';
+ $('microDesc').textContent='ID '+site.id.toString(16).padStart(8,'0').toUpperCase()+' · depth '+site.z.toFixed(2)+' µm · '+(site.on?'exposed':'clear')+(site.diameter?
+  ' · '+['coarse','medium','fine'][site.population]+' · Ø '+site.diameter.toFixed(2)+' µm · scatter '+site.deflection.toFixed(2)+' µm'+
+  (site.impurity>.35?' · scattering inclusion':''):' · cell '+site.cell.join(' / '));
 };
 $('here').onclick=()=>{
  if(!patch)return;
@@ -508,7 +694,7 @@ $('layer').onchange=inspectArea;$('phase').onchange=drawPatch;
 
 
 async function start(){
- for(let [i,s] of stockList.entries())$('stock').add(new Option(s.name,i));
+ stockPicker.init();
  refresh();
  try{
    lab=new Lab(canvas);
