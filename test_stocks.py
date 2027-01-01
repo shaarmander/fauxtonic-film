@@ -23,6 +23,11 @@ with sync_playwright() as pw:
     assert p.evaluate('ASSETS.catalog.every(s=>s.source.startsWith("https://"))')
     for w,h in [(320,650),(390,844),(768,1024),(1366,768)]:
         p.set_viewport_size({'width':w,'height':h})
+        wait_for_state(p,"document.body.classList.contains('pocket')===compactScreen.matches")
+        pocket=p.evaluate('compactScreen.matches')
+        if pocket:
+            p.click('#adjust')
+            p.click('#phoneTabs [data-pane=more]')
         p.click('#browseStocks')
         p.select_option('#stockBrand','Kodak')
         p.select_option('#stockType','Color negative')
@@ -34,6 +39,7 @@ with sync_playwright() as pw:
         p.click('#clearStocks')
         assert p.locator('#stockChoices button').count()==len(profiles)
         p.keyboard.press('Escape')
+        if pocket:p.click('#adjust')
     p.click('#browseStocks')
     p.fill('#stockSearch','portra 400')
     p.keyboard.press('Enter')

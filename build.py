@@ -1,6 +1,7 @@
 """Rebuild the offline application with Python 3.11+, numpy and Rust/WASM."""
 from pathlib import Path
-import json, base64, subprocess, os, sys, re
+import json, base64, subprocess, os, sys, re, hashlib
+from film_sim.spectral_bake import bake_direct, RECORDS
 import numpy as np
 from film_sim.stocks import STOCKS
 from film_sim.catalog import CATALOG, CATALOG_STOCKS
@@ -17,6 +18,7 @@ def catalog():
     rows=[]
     from calibration.reference import approved_profiles
     calibrated=approved_profiles()
+    legacy=json.loads(jsfile('calibration/legacy-v1.json'))
     for st in CATALOG:
         stock=CATALOG_STOCKS[st['band']]
         layer=stock.layers[1]
@@ -52,6 +54,7 @@ def catalog():
             gelatin=min(.1,max(.017,.052*scatter)),silver=silver,
             kinetics=[st['development'],consumption,restraint])
         row=dict(st,model=model)
+        if st['id'] in legacy:row['legacyTone']=legacy[st['id']]
         if st['id'] in calibrated:
             row['tone']=calibrated[st['id']]
         rows.append(row)
@@ -66,6 +69,8 @@ def profiles():
         bands[name]=dict(direct=(d/norm).T.ravel().tolist(),bounce=(b/norm).T.ravel().tolist(),
             fog=stock.fog_fraction,blur=stock.layers[1].populations[1].cloud_sigma_um,
             scatter=m.halation_sigma_per_channel_um.tolist())
+        if name in RECORDS:
+            bands[name]['direct81']=bake_direct(name,d/norm).T.ravel().tolist()
     from dataclasses import replace
     masked=STOCKS['finegrain100']
     main=scanner(masked)
@@ -90,6 +95,18 @@ def scanner(stock):
                            support=m.mask_density.tolist(),response=coeff.tolist()),
         'base':base.tolist(),'inverse':inv.ravel().tolist(),'neutral':neutral.tolist(),
         'size':n,'volume':enc(table.astype('<f2').tobytes())}
+def bake_responses(rows, wasm):
+    # Only the stock geometry, trace code and WASM enter the table, never a user's image.
+    params=jsval([{k:r[k] for k in ('id','habit','model')} for r in rows]).encode()
+    digest=hashlib.sha256(params+wasm.read_bytes()+jsfile('bake_response.cjs').encode()
+                          +jsfile('web/traceWorker.js').encode()).hexdigest()
+    path=Path('target',f'response-{digest}.json')
+    if not path.exists():
+        data=subprocess.check_output(['node','bake_response.cjs'],input=params)
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(data)
+    return json.loads(path.read_bytes())
+
 def build():
     wasm=Path('trace/target/wasm32-unknown-unknown/release/silver_trace.wasm')
     if not wasm.exists() or '--rust' in sys.argv:
@@ -108,14 +125,15 @@ def build():
     raw=re.sub(r'export\{(\w+) as default\};',r'const Module=\1;',raw)
     worker=raw+'\n'+jsfile('web/decode.js')
     credits='\n\n'.join(p.name+'\n'+jsfile(p) for p in sorted(Path('licenses').glob('*.txt')))
-    assets={'trace':enc(wasm.read_bytes()),'spectral':profiles(),'catalog':catalog(),'raw':enc(Path('raw/libraw.wasm').read_bytes()),
-        'worker':worker,'rng':rng,'credits':credits,'traceWorker':jsfile('web/traceWorker.js'),
+    rows=catalog()
+    assets={'responses':bake_responses(rows,wasm),'spectral':profiles(),'catalog':rows,'raw':enc(Path('raw/libraw.wasm').read_bytes()),
+        'worker':worker,'rng':rng,'credits':credits,
         'tourPatch':json.loads(jsfile('web/loupe.json'))}
     for key,file in [('rocket','Falcon 9 v1.1 - DSCOVR.jpg'),('astronaut','astronaut.png')]:
         assets[key]=enc(Path('web',file).read_bytes())
     # Laboratory solvers and dialogs stay in an explicit, local research build.
     labs='--labs' in sys.argv
-    modules=('lens','pipeline','physical-scanner','optical-compute','progress','film-model','films','results','mobile','clip','tour-art','how')
+    modules=('lens','dye-cloud','pipeline','physical-scanner','optical-compute','progress','film-model','films','results','mobile','clip','tour-art','how')
     if labs:modules+=('reference-gpu','hp5','portra','frame','bench')
     modules+=('app',)
     # Send the working film picker before RAW and secondary sample data.

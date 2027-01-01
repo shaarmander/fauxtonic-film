@@ -102,7 +102,7 @@ const physicalScanner=(()=>{
    kentmere100:1.045,kentmere200:1.034,kentmere400:1.090,
    fomapan100:1.058,fomapan200:1.055,fomapan400:1.081
  };
- function sources(){
+ function sources(dyes){
    // Reproject the existing developed masks. The color projection only has
    // dye clouds. The mono projection only has its developed clumps. No lens
    // pass, resampling of site activation or silver cores in the color scan.
@@ -110,7 +110,7 @@ const physicalScanner=(()=>{
      'layout(location=0) out vec4 red;',
      'layout(location=1) out vec4 green;',
      'layout(location=2) out vec4 blue;'
-   ].join('\n'))+`
+   ].join('\n'))+(dyes?'\n#define C41\n'+dyeCloud.glsl:'')+`
 uniform vec2 rasterOrigin,cellStep;
 uniform float widthFactor,countParts;
 void main(){
@@ -150,7 +150,11 @@ void main(){
        }
        // This is the normalized compact mass kernel of the stored roll,
        // independent of output resolution. No synthetic RGB attenuation.
+#ifdef C41
+       float radius2=dyeExtent(sizeFactor,pitch);
+#else
        float radius2=clamp(support*support,.0001,.96);
+#endif
        if(dot(nearest,nearest)>radius2)continue;
        // A stored site represents a population, not one giant absorber.
        // Resolve the same fixed mass into volume samples. The first stays
@@ -159,21 +163,33 @@ void main(){
        vec4 profile=vec4(0.);
        for(int part=0;part<int(countParts);part++){
          if(part>0){
+#ifdef C41
+           vec2 p=dyePoint(id,k,part);
+#else
            uint extra=h(id^(0xc8ba9e25u*uint(part)));
            vec2 p=pointInCell(extra,k);
+#endif
            if(wrapped.x!=safe.x)p.x=1.-p.x;
            if(wrapped.y!=safe.y)p.y=1.-p.y;
            delta=here-p;
          }
          vec4 ax=dx+delta.x,ay=dy+delta.y;
+#ifdef C41
+         profile+=dyeFalloff((ax*ax+ay*ay)/radius2);
+#else
          vec4 b=max(vec4(0.),1.-(ax*ax+ay*ay)/radius2);
          profile+=b*b;
+#endif
        }
        fieldMass+=mass*profile/(radius2*countParts);
      }
      deposit[ch]+=fieldMass*r*r*(2.46*3./(16.*3.14159265));
    }
  }
+ // Oxidized developer competes for couplers within each color record.
+#ifdef C41
+ for(int j=0;j<3;j++)deposit[j]=dyeFormed(deposit[j]);
+#endif
  // Decadic absorption at each illumination wavelength precedes integration.
  if(mono>.5){
    red=exp(-2.302585093*(gain.r+deposit[0]));
@@ -266,6 +282,29 @@ void main(){
  }
  // Emit tiles on a single global film lattice. The complete support of
  // both filters is present even at a tile border and in partial exports.
+ // Immutable detector integrals depend only on the pixel footprint, not position,
+ // seed, source pixels or the film's state of development. Reuse across frames.
+ const detectorTables=new Map();
+ function detectorTable(mono,step,pixel,rad){
+   const id=[!!mono,step,pixel,rad].join('/');
+   let samples=detectorTables.get(id);
+   if(samples){detectorTables.delete(id);detectorTables.set(id,samples);return samples}
+   const width=2*rad+1;
+   samples=new Float32Array(width*(phases+1)*4);
+   for(let j=0;j<=phases;j++)for(let c=0;c<3;c++)
+     weights(samples,j*width*4+c,4,rad,j/phases,step,pixel,mono?550:lines[c]);
+   let bytes=samples.byteLength;
+   for(const table of detectorTables.values())bytes+=table.byteLength;
+   const limit=4*1024*1024;
+   if(samples.byteLength<=limit){
+     while(bytes>limit||detectorTables.size>=8){
+       const oldest=detectorTables.keys().next().value;
+       bytes-=detectorTables.get(oldest).byteLength;detectorTables.delete(oldest);
+     }
+     detectorTables.set(id,samples);
+   }
+   return samples;
+ }
  function axis(lab,key,mono,span,offset,count,step,budget){
    const pixel=span/count,rad=reach(step,pixel,mono?550:650),width=2*rad+1;
    const detectorStep=pixel/step,origin=(offset+.5*pixel)/step-.5;
@@ -275,9 +314,7 @@ void main(){
    const length=Math.min(count,tile,Math.floor((tile-2*rad-6)/detectorStep)+1);
    if(length<1)throw Error('Use a larger output resolution for this film format.');
    const extent=Math.ceil((length-1)*detectorStep)+2*rad+6;
-   const samples=new Float32Array(width*(phases+1)*4);
-   for(let j=0;j<=phases;j++)for(let c=0;c<3;c++)
-     weights(samples,j*width*4+c,4,rad,j/phases,step,pixel,mono?550:lines[c]);
+   const samples=detectorTable(mono,step,pixel,rad);
    if(lab)lab.alloc(key,width,phases+1,samples);
    const chunks=[];
    for(let i=0;i<count;i+=length){
@@ -289,13 +326,22 @@ void main(){
    return {length,extent,chunks,samples,width};
  }
  const resources=new WeakMap();
- function programs(lab){
-   if(!resources.has(lab))resources.set(lab,sources().map(src=>compile(lab,src)));
-   return resources.get(lab);
+ // Compile only the active density kernel. Reuse the same aperture and
+ // paper passes when changing films or reopening a prior emulsion.
+ function programs(lab,s){
+   const dyes=dyeCloud.enabled(s);
+   let entry=resources.get(lab);
+   if(!entry){
+     const [,x,y,paper]=sources(dyes);
+     entry={shared:[x,y,paper].map(src=>compile(lab,src)),kernels:[]};
+     resources.set(lab,entry);
+   }
+   const id=entry.kernels[Number(dyes)]??=compile(lab,sources(dyes)[0]);
+   return [id,...entry.shared];
  }
  function paperPass(lab,s,view,w,h){
    const st=stockList[s.stock];
-   lab.pass(programs(lab)[3],'output',{scan:'resolved',cal:'cal'},{
+   lab.pass(programs(lab,s)[3],'output',{scan:'resolved',cal:'cal'},{
      ...materials(st),mode:view,grade:paperGrade[st.id]||1,contrast:s.contrast/100*(st.gamma||1),sat:st.sat*s.color/100,
      offset:s.lift*.003},w,h);
    lab.check();
@@ -303,7 +349,7 @@ void main(){
  function* render(lab,s,view,rect,w,h){
    const st=stockList[s.stock],mono=st.mono||0;
    if(st.reversal||view>1)throw Error('Select Print or Negative on a negative stock.');
-   const [density,xPass,yPass]=programs(lab);
+   const [density,xPass,yPass]=programs(lab,s);
    const g=lab.g,optics=materials(st);
    const temp=['psX','psY','psRed','psGreen','psBlue','psRows','psTile'];
    const channels={redTex:'psRed',greenTex:'psGreen',blueTex:'psBlue'};
@@ -313,7 +359,7 @@ void main(){
      // The catalog sets nominal number density per square micrometre.
      // Scaling each diameter by S scales the number at fixed coverage by 1/S².
      const model=stockParams(s);
-     const countParts=Math.max(1,Math.round(st.density*lab.pitch**2/(16*model.sizeFactor**2)));
+     const {count:countParts,stride:dyeStride}=dyeCloud.plan(s,lab.pitch,model);
      const budget=Math.max(256,Math.floor(1088*Math.sqrt(64/countParts)));
      const ax=axis(lab,'psX',mono,filmW*rect[2],filmW*rect[0],w,step,budget);
      const ay=axis(lab,'psY',mono,filmH*rect[3],filmH*rect[1],h,step,budget);
@@ -322,7 +368,7 @@ void main(){
      lab.alloc('psRows',ax.length,ay.extent);
      lab.alloc('psTile',ax.length,ay.length);
      const params={...model,...optics,mono,grid:[lab.nx,lab.ny],pitch:lab.pitch,
-       cellStep:[step/lab.pitch,step/lab.pitch],widthFactor:widthFor(s),countParts};
+       cellStep:[step/lab.pitch,step/lab.pitch],widthFactor:widthFor(s),countParts,dyeStride,dyeParts:dyeCloud.enabled(s)?countParts:0};
      const total=ax.chunks.length*ay.chunks.length;
      let done=0;
      const a=g.COLOR_ATTACHMENT0,b=g.COLOR_ATTACHMENT1,c=g.COLOR_ATTACHMENT2;
@@ -374,7 +420,7 @@ void main(){
    }finally{g.deleteSync(fence)}
  }
  async function scanGL(lab,s,view,rect,w,h,progress){
-   const count=stockList[s.stock].density*lab.pitch**2/(16*stockParams(s).sizeFactor**2);
+   const count=dyeCloud.parts(s,lab.pitch,stockParams(s));
    let batch=Math.max(1,Math.min(16,Math.floor(256/count)));
    let submitted=0,tile,started=performance.now();
    progress?.(0);
@@ -432,7 +478,7 @@ void main(){
    }catch(e){g.deleteTexture(tex);if(g.isContextLost())throw e}
  }
  async function scanAsync(lab,s,view,rect,w,h,progress){
-   const key=JSON.stringify([lab.revisions,lab.nx,lab.ny,lab.pitch,s.stock,s.seed,s.grain,s.scannerStep??2,...rect,w,h]);
+   const key=JSON.stringify([lab.revisions,lab.nx,lab.ny,lab.pitch,s.stock,s.seed,s.grain,s.scannerStep??2,s.emulsionVersion,!!s.dyeReference,...rect,w,h]);
    const cache=measured.get(lab),entry=cache?.get(key);
    lab.opticalReason='';
    if(entry){
@@ -453,7 +499,7 @@ void main(){
      progress(last,{...tile,backend});
    };
    const st=stockList[s.stock],model=stockParams(s);
-   const parts=Math.max(1,Math.round(st.density*lab.pitch**2/(16*model.sizeFactor**2)));
+   const parts=dyeCloud.parts(s,lab.pitch,model);
    const used=await opticalCompute.tryScan({lab,s,st,model,rect,w,h,parts,optics:materials(st),axis,
      progress:(f,info)=>report(f,info,'WebGPU')});
    if(used)paperPass(lab,s,view,w,h);

@@ -37,7 +37,7 @@ const controls=[
 ];
 const stops=[2.8,4,5.6,8,11,16,22];
 const lensDefaults={lens:0,aperture:5.6};
-const defaults={toneVersion:1,physicalScan:1,stock:0,seed:17461,format:36,ei:0,developer:0,...lensDefaults};
+const defaults={emulsionVersion:2,toneVersion:1,physicalScan:1,stock:0,seed:17461,format:36,ei:0,developer:0,...lensDefaults};
 $('chemistry').insertAdjacentHTML('beforeend','<div id="developerMode"><label for="developer">Developer</label><select id="developer"><option value="0">Balanced</option><option value="1">Fine grain</option><option value="-1">High acutance</option></select></div>');
 $('developer').onchange=e=>{settings.developer=+e.target.value;refresh();queue()};
 for(const b of $('agePresets').children)b.onclick=()=>{settings.storageTemp=+b.dataset.temp;refresh();queue()};
@@ -238,8 +238,9 @@ const stockPicker=(()=>{
  });
  let described;
  function describe(s){
-   if(described===s)return;
-   described=s;
+   const key=s.id+'-'+settings.emulsionVersion;
+   if(described===key)return;
+   described=key;
    const facts=$('stockFacts'),m=s.model;
    const specs=[speed(s),s.process].filter(Boolean).join(' · ');
    $('stockSpecs').textContent=specs.length>20?speed(s):specs;
@@ -264,11 +265,16 @@ const stockPicker=(()=>{
    for(const [key,value] of [['Forward scatter',m.scatter.toFixed(2)+' µm'],['Base fog',Number((100*m.fog).toFixed(2))+'%'],['Anti-halation',m.od.toFixed(2)+' OD']]){
      optical.append(node('dt',key),node('dd',value));
    }
-   facts.append(optical,node('p','These values are simulation estimates. Actual emulsion formulas vary.'));
+   facts.append(optical);
+   if(settings.emulsionVersion===2&&spectral.bands[s.band].direct81){
+     const dye=s.id==='portra400'?' Overlapping dye clouds share a finite supply of coupler.':'';
+     facts.append(node('p','Direct exposure uses 81 wavelength samples under daylight, precomputed for RGB input.'+dye));
+   }
+   facts.append(node('p','Grain populations and chemistry are estimates.'+(s.tone?' Tone calibration covers neutral density only.':'')));
  }
  function choose(i){
    if(busy||lab?.frozen||!stockList[i]){select.value=settings.stock;return}
-   settings.stock=i;settings.toneVersion=defaults.toneVersion;refresh();queue();
+   settings.stock=i;settings.emulsionVersion=defaults.emulsionVersion;settings.toneVersion=defaults.toneVersion;refresh();queue();
  }
  function results(){
    const words=search.value.trim().split(/\s+/).map(normalize).filter(Boolean);
@@ -575,7 +581,7 @@ async function render(task,interactive=false){
  task??=scanProgress.start('Preview');
  try{
    const id=++token,s=clips.frameSettings(settings),st=stockList[s.stock];
-   if(!lab.frozen&&!traced[st.id])task.step('Tracing photons','Calibrating the stock response on this device');
+   if(!lab.frozen&&!traced[st.id])task.step('Loading film response','Precomputed photon capture by grain class');
    const cal=lab.frozen?null:await calibration(st);
    if(id!==token)return;
    stats=cal;
@@ -715,15 +721,15 @@ function withProfile(s){
  if(!s||typeof s!=='object')return null;
  const idx=s.stockId===undefined?(Number.isInteger(s.stock)&&s.stock>=0&&s.stock<4?s.stock:-1):
     stockList.findIndex(x=>x.id===s.stockId);
- if(idx<0 || (s.emulsionVersion!==undefined&&s.emulsionVersion!==1))return null;
+ if(idx<0 || (s.emulsionVersion!==undefined&&![1,2].includes(s.emulsionVersion)))return null;
  if(s.lensVersion!==undefined&&s.lensVersion!==1)return null;
- return {toneVersion:0,physicalScan:0,age:0,storageTemp:21,humidity:45,coating:100,ei:0,developer:0,...lensDefaults,...s,stock:idx};
+ return {emulsionVersion:1,toneVersion:0,physicalScan:0,age:0,storageTemp:21,humidity:45,coating:100,ei:0,developer:0,...lensDefaults,...s,stock:idx};
 }
 function savedSettings(){
- return {...safeSettings(settings),stockId:stockList[settings.stock].id,emulsionVersion:1,lensVersion:1};
+ return {...safeSettings(settings),stockId:stockList[settings.stock].id,lensVersion:1};
 }
 function validSettings(s){
- return !!s&&[0,1].includes(s.toneVersion)&&[0,1].includes(s.physicalScan)&&[36,56,120].includes(s.format)&&Number.isInteger(s.stock)&&!!stockList[s.stock]&&meterIndices.includes(s.ei)&&[-1,0,1].includes(s.developer)&&
+ return !!s&&[1,2].includes(s.emulsionVersion)&&[0,1].includes(s.toneVersion)&&[0,1].includes(s.physicalScan)&&[36,56,120].includes(s.format)&&Number.isInteger(s.stock)&&!!stockList[s.stock]&&meterIndices.includes(s.ei)&&[-1,0,1].includes(s.developer)&&
     Number.isInteger(s.lens)&&!!lensList[s.lens]&&stops.includes(s.aperture)&&
     Number.isInteger(s.seed)&&s.seed>0&&s.seed<=999999&&
     controls.every(([k,,lo,hi])=>Number.isFinite(s[k])&&s[k]>=lo&&s[k]<=hi);

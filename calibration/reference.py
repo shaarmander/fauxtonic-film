@@ -37,7 +37,8 @@ def fingerprint(key, record):
     for f in (HERE / SOURCES[key][0], HERE/'reference.py', HERE/'measure.py',
               *[HERE.parent / q for q in ['film_sim/catalog.py','film_sim/spectral.py',
               'web/pipeline.js','web/traceWorker.js','web/physical-scanner.js','web/optical-compute.js',
-              'web/halide.js','build.py']], *sorted((HERE.parent/'trace/src').glob('*.rs'))):
+              'web/halide.js','build.py','web/dye-cloud.js','bake_response.cjs',
+              'film_sim/spectral_bake.py','film_sim/exposure81.json']], *sorted((HERE.parent/'trace/src').glob('*.rs'))):
         sig.update(f.read_bytes().replace(b'\r\n', b'\n'))
     return sig.hexdigest()
 

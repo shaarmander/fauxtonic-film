@@ -2,6 +2,8 @@
 
 **Optical** is the default for new negatives. The scanner takes the developed film as its input, so changing scanner mode, framing or output resolution leaves the negative untouched. The existing quick path still serves Silver, Developer and reversal stocks. Slides will need a wavelength-resolved reversal process before they can use this path.
 
+New Portra 400 frames use an exponential dye profile and finite coupler capacity before transmission. See [Dye formation](DYE-CLOUD.md) for the reference comparison and limitations. The aperture integrals are shared across repeated scans of the same pixel footprint. A separate 4 MiB cache holds at most eight of these tables without storing any image data. The [81-band bake](SPECTRAL.md) changes direct exposure, upstream of the scanner.
+
 ## What the scanner measures
 
 The virtual instrument has a 1:1 relay, an ideal square pupil, spatially incoherent light, a flat film gate and a detector with 100% fill factor. Its nominal f/8 becomes working f/16 at unit magnification using the [thin-lens working f-number](https://www.edmundoptics.com/knowledge-center/glossary/working-f-number/). These are design choices for a hypothetical scanner. They do not describe a measured commercial device. This lens images the developed film onto the scanner sensor. It is separate from any optics used to expose film.

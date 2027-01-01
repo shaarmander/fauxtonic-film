@@ -38,22 +38,20 @@ function makeWorker(code){
  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
  const w=new Worker(url);URL.revokeObjectURL(url);return w;
 }
-const traceWorker=makeWorker(ASSETS.traceWorker);
-let jobNo=0, jobs=new Map(), traced={};
-traceWorker.onmessage=({data:p})=>{
- const j=jobs.get(p.id);jobs.delete(p.id);if(!j)return;
- if(p.error)j.reject(Error(p.error)); else j.resolve(p);
-};
-traceWorker.onerror=()=>{for(const j of jobs.values())j.reject(Error('Photon tracer failed to start.'));jobs.clear()};
-function runTrace(m){
- return new Promise((resolve,reject)=>{
-   if(!jobNo)m.wasm=unpack(ASSETS.trace);
-   m.id=++jobNo;jobs.set(m.id,{resolve,reject});traceWorker.postMessage(m);
- });
+// The exact 512-sample responses are baked from the worker's Rust tracer.
+// No source pixels, thresholds, activation masks or bath state are baked.
+const traced=Object.create(null);
+async function readResponse(st){
+ const baked=ASSETS.responses[st.model?st.id:'habit'+st.habit];
+ const stream=new Blob([unpack(baked.curve)]).stream().pipeThrough(new DecompressionStream('gzip'));
+ const columns=new Float32Array(await new Response(stream).arrayBuffer());
+ if(columns.length!==2048)throw Error('Invalid film response');
+ const response=new Float32Array(2048);
+ for(let i=0;i<2048;i++)response[i]=columns[(i%4)*512+(i>>2)];
+ return {gain:baked.gain,n:baked.n,depth:baked.depth,samples:baked.samples,response};
 }
 function calibration(st){
- const key=st.id;
- return traced[key]??=runTrace({habit:st.habit,model:st.model}).catch(e=>{delete traced[key];throw e});
+ return traced[st.id]??=readResponse(st).catch(e=>{delete traced[st.id];throw e});
 }
 function stockParams(s){
  const st=stockList[s.stock],m=st.model;
@@ -288,14 +286,18 @@ void main(){
 // The high-magnification scanner reconstructs the actual developed grains.
 // Each radial kernel integrates to one. Aperture broadening conserves mass.
 // Coordinates are measured in cells. Kernels can cross cell boundaries.
-const rescanShader=packed+`
+const rescanShader=packed+dyeCloud.glsl+`
 uniform vec2 origin,span;
 uniform float footprint,widthFactor,habit;
 void main(){
  vec2 q=origin+uv*span;
  vec2 p=q/grid;
  vec4 integrated=textureLod(scan,p,max(0.,log2(footprint)));
- if(footprint>=1.2||mode==2.){o=integrated;return;}
+ bool dyes=dyeParts>0.&&mode<2.;
+ if(footprint>=1.2||mode==2.){
+   if(dyes)integrated.rgb=dyeFormed(integrated).rgb;
+   o=integrated;return;
+ }
  vec3 sum=vec3(0.);
  ivec2 middle=ivec2(floor(q));
  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
@@ -333,6 +335,24 @@ void main(){
           extent2=clamp(R*R+footprint*footprint*.55,.0001,.96);
           coreWidth=.5*diameters[j]*sizeFactor*ratio/pitch;
         }
+        if(dyes){
+          // The fast reader approximates footprint integration by matching
+          // per-axis variance of the broadened compact profile.
+          float R2=min(.96,dyeExtent(sizeFactor,pitch)+.70*footprint*footprint);
+          vec4 profile=vec4(0.);
+          for(int part=0;part<int(dyeParts);part+=4){
+            vec4 d2=vec4(1.);
+            for(int i=0;i<4;i++){
+              int j=part+i;
+              if(j>=int(dyeParts))break;
+              vec2 v=here-dyePoint(id,k,j);
+              d2[i]=dot(v,v)/R2;
+            }
+            profile+=dyeFalloff(d2);
+          }
+          density+=mass*dot(profile,vec4(1.))/(R2*dyeParts);
+          continue;
+        }
         float b=max(0.,1.-dot(d,d)/extent2);
         // Split the unit optical mass between diffuse dye and faceted
         // silver. The projected silver is independently oriented at each site.
@@ -360,6 +380,7 @@ void main(){
  }
  if(mono>.5)sum=sum.rrr;
  o=vec4(mix(sum,integrated.rgb,smoothstep(.48,1.2,footprint)),integrated.a);
+ if(dyes)o.rgb=dyeFormed(o).rgb;
 }`;
 
 const printShader=frag+`
@@ -405,7 +426,7 @@ const displayShader=frag+`
 void main(){o=texture(scan,vec2(uv.x,1.-uv.y));}`;
 // A fixed neutral sensitometric wedge defines the paper response. It stays
 // fixed during changes to time, exposure, agitation, and scene composition.
-function paper(response,fog,model,scanner){
+function paper(response,fog,model,scanner,s){
  const [speed,cost,inhibit]=model?.kinetics||[1,3.6,0];
  const dev=(e)=>{
   const u=Math.max(0,Math.min(511,511*(Math.log2(e)+15)/21));
@@ -418,7 +439,8 @@ function paper(response,fog,model,scanner){
    const dr=.079*speed*b*Math.max(0,1-released)/(1+inhibit*released);
    b=Math.max(0,b-cost*dr*r*r*a);r+=dr;
   }
-  return a*r*r*2.46;
+  const demand=a*r*r*2.46;
+  return s&&dyeCloud.enabled(s)?dyeCloud.couple(demand):demand;
  };
  const points=[.00004,.003,.012,.04,.18,.48,1,2.4,10].map(dev);
  if(model)for(let i=1;i<points.length;i++)points[i]=Math.max(points[i-1]+.0001,points[i]);
@@ -594,10 +616,13 @@ class Lab {
  setup(s,stats,report){
    if(this.frozen)return;
    const st=stockList[s.stock],sp=spectral.bands[st.band];
-   if(this.key!==s.stock){
+   const legacy=s.emulsionVersion!==2;
+   const tone=legacy?st.legacyTone:st.tone;
+   if(this.key!==s.stock||this.legacy!==legacy||this.toneRecord!==tone){
+     this.legacy=legacy;this.toneRecord=tone;
      this.alloc('curve',512,1,stats.response);
-     this.alloc('toneGain',512,1,doseTable(st));
-     this.paperTable=paper(stats.response,sp.fog,st.model,scannerFor(st));this.alloc('cal',1024,1,this.paperTable);this.key=s.stock;
+     this.alloc('toneGain',512,1,doseTable({...st,tone}));
+     this.paperTable=paper(stats.response,sp.fog,st.model,scannerFor(st),s);this.alloc('cal',1024,1,this.paperTable);this.key=s.stock;
    }
    const shape=st.band+'-'+s.format+'-'+this.opticalInput(s);
    if(this.cache.shape!==shape){
@@ -615,11 +640,11 @@ class Lab {
    const meter=st.model&&s.ei?st.iso/s.ei:1;
    const gain=st.bal.map((x,i)=>x*[temp,1,1/temp][i]*2**s.ev*meter);
    const {sensitivity,ageFog}=storageEffects(st,s);
-   const params={...stockParams(s),pitch:s.format*1000/long,direct:sp.direct,bounce:sp.bounce,amount:s.halo/100,gain,mono:st.mono||0,
-      useTone:st.tone&&s.toneVersion===1?1:0,
+   const params={...stockParams(s),pitch:s.format*1000/long,direct:(!legacy&&sp.direct81)||sp.direct,bounce:sp.bounce,amount:s.halo/100,gain,mono:st.mono||0,
+      useTone:tone&&s.toneVersion===1?1:0,
       sensitivity,storageFog:ageFog.map(d=>-Math.expm1(-d)),
       seed:s.seed,cloud:(s.grain/100)**2*.19,fog:sp.fog,grid:[w,h]};
-   const exposureKey=JSON.stringify([shape,s.stock,params]);
+   const exposureKey=JSON.stringify([shape,s.stock,legacy,params]);
    const solvent=st.model?.silver?s.developer:0;
    const devKey=JSON.stringify([exposureKey,s.time,s.agitation,s.diffusion,solvent]);
    this.pitch=s.format*1000/long;
@@ -694,8 +719,10 @@ class Lab {
      finish();return;
    }
    const mono=st.mono||0;
+   const model=stockParams(s);
+   const {count:dyeParts,stride:dyeStride}=dyeCloud.enabled(s)?dyeCloud.plan(s,this.pitch,model):{count:0,stride:0};
    this.pass(st.model?6:7,'resolved',{scan:'mass',tank:'bath',sites:'sites'},
-      {...stockParams(s),pitch:this.pitch,grid,origin,span,footprint,seed:s.seed,mono,mode:view,habit:st.habit,widthFactor:widthFor(s)},w,h);
+      {...model,dyeParts,dyeStride,pitch:this.pitch,grid,origin,span,footprint,seed:s.seed,mono,mode:view,habit:st.habit,widthFactor:widthFor(s)},w,h);
    this.pass(3,'output',{scan:'resolved',cal:'cal',spectrum:scannerFor(st)===spectral?'spectrum':'clear'},
      {mode:view,mono,slide:st.reversal?1:0,selectedLayer:mono?-1:(this.layer??-1),unmix:scannerFor(st).inverse,contrast:s.contrast/100*(st.gamma||1),
        sat:st.sat*s.color/100,offset:s.lift*.003},w,h);

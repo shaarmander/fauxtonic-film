@@ -12,7 +12,7 @@ function initFilms(){
    const st=stockList[index];
    $('gateName').textContent=st.brand+' '+st.name;
    $('toneBadge').hidden=!st.tone;
-   // Trace the selected emulsion while the user chooses a local photo.
+   // Unpack the baked response for the selected film while choosing a file.
    clearTimeout(gate.warmup);
    gate.warmup=setTimeout(()=>{if(!gate.hidden)calibration(st).catch(()=>{})},140);
    $('gateSpec').textContent=[st.speedLabel||'ISO '+st.iso,st.type,st.process].filter(x=>!['Color','B&W','Silver'].includes(x)).join('  ·  ');
@@ -80,7 +80,7 @@ function initFilms(){
    $('gateEscape').onclick=()=>{if(busy)return;close();if(!source)load('rocket');else $('chooseFilm').focus({preventScroll:true})};
    $('filmFile').onclick=()=>{
     if(!source||lab.frozen){$('file').click();return}
-    mode(true);Object.assign(settings,lensDefaults,{stock:index,toneVersion:defaults.toneVersion});
+    mode(true);Object.assign(settings,lensDefaults,{stock:index,emulsionVersion:defaults.emulsionVersion,toneVersion:defaults.toneVersion});
     close();view=0;refresh();layout();filmCompare();queue();
    };
    $('filmSample').onclick=()=>{if(source&&!lab.frozen)$('file').click();else load('rocket')};

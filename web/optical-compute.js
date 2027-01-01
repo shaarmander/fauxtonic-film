@@ -9,7 +9,7 @@ struct Params {
  stock: vec4f,  // seed, spread, size factor, width factor
  mass: vec4f,   // mass by class, mono
  cloud: vec4f,  // cloud radius by class, volume samples
- split: vec4f,  // cumulative population probabilities
+ split: vec4f,  // population fractions and C-41 dye response flag
  gain: vec4f, c0: vec4f, c1: vec4f, c2: vec4f,
  origin: vec4f, // tile origin + samples including the full PSF halo
  dest: vec4f,   // output offset and tile dimensions
@@ -48,6 +48,7 @@ fn decode(a:vec2u)->vec3f{
  return vec3f(unpack2x16float(a.x),unpack2x16float(a.y).x);
 }
 
+${dyeCloud.wgsl}
 // Evaluate the same 2 by 2 block as the fragment path. Enumerate just
 // the exposed bits of each channel in ascending site order.
 @compute @workgroup_size(8,8)
@@ -64,6 +65,7 @@ fn transmit(@builtin(global_invocation_id) gid:vec3u){
  let grid=vec2i(p.grid.xy);
  let seeded=hash(u32(p.stock.x));
  let mono=p.mass.w>0.;
+ let dyes=p.split.w>0.;
  var volume:array<vec4f,3>;
  for(var y=lo.y;y<=hi.y;y++){
   for(var x=lo.x;x<=hi.x;x++){
@@ -104,6 +106,7 @@ fn transmit(@builtin(global_invocation_id) gid:vec3u){
       mass=p.mass[species]*ratio*ratio;
       support=2.82842712*p.cloud[species]*p.stock.z*sqrt(ratio)*scale/p.grid.z;
      }
+     if(dyes){support=${dyeCloud.radiusUm}*p.stock.z/p.grid.z;}
      let rr=clamp(support*support,.0001,.96);
      if(d2>rr){continue;}
      var profile=vec4f(0.);
@@ -113,9 +116,17 @@ fn transmit(@builtin(global_invocation_id) gid:vec3u){
      var n=0u;
      for(;n+4u<=count;n+=4u){
        let indices=vec4u(n)+vec4u(0u,1u,2u,3u);
-       let hv=select(hash4(vec4u(id)^(0xc8ba9e25u*indices)),vec4u(id),indices==vec4u(0u));
-       var px=(vec4f(hv&vec4u(65535u))+.5)/65536.;
-       var py=(vec4f(hv>>vec4u(16u))+.5)/65536.;
+       var px:vec4f;
+       var py:vec4f;
+       if(p.gain.w>0.){
+         let step2=vec2f(1.,select(-p.gain.w,p.gain.w,(id&1u)==0u))/p.cloud.w;
+         px=fract((f32(id&65535u)+.5)/65536.+vec4f(indices)*step2.x);
+         py=fract((f32(id>>16u)+.5)/65536.+vec4f(indices)*step2.y);
+       }else{
+         let hv=select(hash4(vec4u(id)^(0xc8ba9e25u*indices)),vec4u(id),indices==vec4u(0u));
+         px=(vec4f(hv&vec4u(65535u))+.5)/65536.;
+         py=(vec4f(hv>>vec4u(16u))+.5)/65536.;
+       }
        if(p.stock.y==0.){
          px=(f32(k&3u)+px)*.25;
          py=(f32(k>>2u)+py)*.25;
@@ -125,23 +136,36 @@ fn transmit(@builtin(global_invocation_id) gid:vec3u){
        for(var j=0u;j<4u;j++){
          let ax=dx+deltaX[j];
          let ay=dy+deltaY[j];
-         let b=max(vec4f(0.),1.-(ax*ax+ay*ay)/rr);
-         profile+=b*b;
+         let t=(ax*ax+ay*ay)/rr;
+         if(dyes){profile+=dyeFalloff(t);}
+         else{let b=max(vec4f(0.),1.-t);profile+=b*b;}
        }
      }
      for(;n<count;n++){
-      let h=select(hash(id^(0xc8ba9e25u*n)),id,n==0u);
-      let delta=here-point(h,k,mirror);
+      var pos:vec2f;
+      if(p.gain.w>0.){
+        let step2=vec2f(1.,select(-p.gain.w,p.gain.w,(id&1u)==0u))/p.cloud.w;
+        let xy=fract(point(id,k,vec2<bool>(false))+f32(n)*step2);
+        pos=select(xy,1.-xy,mirror);
+      }else{
+        let h=select(hash(id^(0xc8ba9e25u*n)),id,n==0u);
+        pos=point(h,k,mirror);
+      }
+      let delta=here-pos;
       let ax=dx+delta.x;
       let ay=dy+delta.y;
-      let b=max(vec4f(0.),1.-(ax*ax+ay*ay)/rr);
-      profile+=b*b;
+      let t=(ax*ax+ay*ay)/rr;
+      if(dyes){profile+=dyeFalloff(t);}
+      else{let b=max(vec4f(0.),1.-t);profile+=b*b;}
      }
      accumulated+=mass*profile/(rr*p.cloud.w);
     }
     volume[ch]+=accumulated*r*r*(2.46*3./(16.*3.14159265));
    }
   }
+ }
+ if(dyes){
+   for(var j=0u;j<3u;j++){volume[j]=dyeFormed(volume[j]);}
  }
  let stride=(extent.x+1u)&0xfffffffeu;
  for(var k=0u;k<4u;k++){
@@ -250,8 +274,8 @@ fn vertical(@builtin(global_invocation_id) gid:vec3u){
    for(const y of ay.chunks)for(const x of ax.chunks){
      data.set([lab.nx,lab.ny,pitch,step/pitch,
        s.seed,model.spread,model.sizeFactor,widthFor(s),
-       ...model.popMass,mono,...model.clouds,parts,...model.fractions,0,
-       ...optics.gain,0,...optics.direct.slice(0,3),0,...optics.direct.slice(3,6),0,...optics.direct.slice(6),0,
+       ...model.popMass,mono,...model.clouds,parts,...model.fractions,Number(dyeCloud.enabled(s)),
+       ...optics.gain,dyeCloud.plan(s,pitch,model).stride,...optics.direct.slice(0,3),0,...optics.direct.slice(3,6),0,...optics.direct.slice(6),0,
        x.lower,y.lower,x.cells,y.cells,x.i,y.i,x.n,y.n,
        x.params.start,y.params.start,x.params.stepSample,y.params.stepSample,
        ax.width,ay.width,w,ax.samples.length/4],tiles.length*stride/4);
