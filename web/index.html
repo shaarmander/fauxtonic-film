@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="connect-src blob:; img-src data: blob:; worker-src blob:; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; connect-src blob:; img-src data: blob:; worker-src blob:; base-uri 'none'; object-src 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#161518">
 <meta name="description" content="Expose a digital photo on virtual film. Develop, inspect and rescan the same crystals, all in your browser.">
@@ -14,6 +14,7 @@
   <feComponentTransfer><feFuncA type="table" tableValues="0 .35 .58 .73 .83 .9 .94 .97 .99 1 1"/></feComponentTransfer>
  </filter>
 </defs></svg>
+<!--CAMERAS-->
 <header>
  <div class="brand"><button class="studio-mark" id="studio" aria-label="About Fauxtonic Film by MobiCat Studios" aria-haspopup="dialog" aria-controls="about"></button><span>Fauxtonic <b>Film</b></span></div>
  <span class="strap">by MobiCat Studios</span>
@@ -28,15 +29,20 @@
   <div class="toolbar">
    <div class="segments" id="views"><button data-val="0" class="on">Print</button><button data-val="1">Negative</button><button data-val="3" title="Developed silver before bleaching">Silver</button><button data-val="2">Developer</button></div>
    <div class="spread"></div>
-   <button id="compare" data-icon="split" title="Compare with original (C)">Compare</button>
+   <button id="compare" data-icon="split" title="Compare with original (C)" aria-label="Compare with original" aria-pressed="false" aria-controls="line">Compare</button>
    <button id="loupe" data-icon="loupe" title="Inspect crystals (M)">Microscope</button>
   </div>
   <div id="stage">
    <div id="frame">
     <canvas id="image"></canvas>
     <canvas id="original"></canvas>
-    <div id="line"><i>‹ ›</i></div><span id="before">Original</span>
+    <div id="line" role="slider" tabindex="0" aria-label="Original image coverage" aria-describedby="compareHelp" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+     <i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></i>
+    </div>
+    <span id="before">Original</span><span id="after">Film</span>
    </div>
+   <span hidden id="compareHelp">Drag or use the arrow keys. Home shows only film and End shows only the original. Pinch or scroll to zoom. Drag away from the divider to pan when zoomed in.</span>
+   <div id="compareHint" role="status" hidden></div>
    <div id="message" role="status">Preparing emulsion…</div>
    <div id="ruler"></div>
    <select id="silverLayer" hidden aria-label="Silver projection"><option value="-1">All silver layers</option><option value="0">Red-sensitive silver</option><option value="1">Green-sensitive silver</option><option value="2">Blue-sensitive silver</option></select>
@@ -61,10 +67,11 @@
   </footer>
  </article>
  <aside>
-  <div class="head"><h2>Darkroom</h2><div class="spread"></div><button data-icon="reset" id="reset">Reset</button></div>
+  <div class="head"><h2 id="roomTitle">Darkroom</h2><button id="chooseCamera">Cameras</button><div class="spread"></div><button data-icon="reset" id="reset">Reset</button></div>
   <div id="scroll">
    <p id="lockedNote" hidden>Saved negative · Lens, exposure and development are fixed. You can still adjust the print or scan any area.</p>
    <div class="hist"><canvas id="hist" width="580" height="112"></canvas></div>
+   <!--DIALS-->
    <div class="stockbox">
     <div class="row"><span class="caps">Film stock</span><button id="browseStocks" data-icon="catalog" aria-haspopup="dialog" aria-controls="stockDialog">Browse all</button></div>
     <div class="stock"><i id="chip" aria-hidden="true"></i><select id="stock" aria-label="Film stock" aria-describedby="desc"></select></div>
@@ -74,6 +81,7 @@
      <div id="stockFacts"></div>
     </details>
    </div>
+   <button id="manualRoom" hidden>Full darkroom <span>→</span></button>
    <section id="lensPanel">
     <div class="lensRow">
      <h3 data-icon="iris"><label for="lens">Lens</label></h3>
@@ -156,13 +164,15 @@
  <div id="stockChoices" role="group" aria-label="Matching stocks"></div>
  <p id="stockNote">Brand-inspired profiles use estimated grain and chemistry. Open Stock details in the darkroom for the model and sources.</p>
 </dialog>
-<dialog id="exportDialog"><div class="head"><h2>Export scan</h2><button class="close" data-icon="x" aria-label="Close"></button></div>
+<dialog id="exportDialog" aria-labelledby="exportHeading"><div class="head"><h2 id="exportHeading">Export scan</h2><button class="close" data-icon="x" aria-label="Close"></button></div>
  <label>Image<select id="outputType"><option value="0">Print</option><option value="1">Negative</option><option value="3">Silver</option><option value="2">Developer map</option></select></label>
  <label>Area<select id="area"><option value="full">Entire negative</option><option value="crop">Visible area</option></select></label>
  <label>File format<select id="encoding"><option value="png">PNG · 8-bit</option><option value="tiff">TIFF · 32-bit float</option></select></label>
  <label>Resolution<select id="quality"></select></label>
- <p>All scans use the same developed grains. Scan up to 8,192 pixels on the long edge and 36 MP. TIFF stores displayed tones as floating-point RGB.</p>
- <button class="accent" id="download" data-icon="download">Save image</button>
+ <p>Scans use the same developed grains, up to 8,192 pixels on the long edge and 36 MP. TIFF stores floating-point RGB. The comparison divider is never exported.</p>
+ <p id="shareNote" role="status"></p>
+ <button class="accent" id="sharePhoto" aria-describedby="shareNote" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></svg>Save or share</button>
+ <button class="accent" id="download" data-icon="download">Download image</button>
 </dialog>
 <dialog id="micro"><div class="head"><h2>Crystal microscope</h2><button class="close" data-icon="x" aria-label="Close"></button></div>
  <div class="row"><select id="layer" aria-label="Light-sensitive layer"><option value="0">Red-sensitive layer</option><option value="1" selected>Green-sensitive layer</option><option value="2">Blue-sensitive layer</option></select>

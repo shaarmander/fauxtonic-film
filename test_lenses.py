@@ -2,14 +2,15 @@
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
+from browser_checks import wait_for_state
 
 target = Path(sys.argv[1] if len(sys.argv) > 1 else 'docs/index.html').resolve()
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel='chrome', headless=True, args=['--enable-unsafe-swiftshader'])
     page = browser.new_page()
     page.context.set_offline(True)
-    page.goto(target.as_uri())
-    page.wait_for_function('frameId>0 && !busy', timeout=60000)
+    page.goto(target.as_uri()+'?studio=1')
+    wait_for_state(page, 'frameId>0 && !busy', timeout=60000)
     page.evaluate("""()=>{
       const check=(condition,message)=>{if(!condition)throw Error(message)};
       const near=(a,b,tol,msg)=>check(Math.abs(a-b)<tol,msg+' '+a+' vs '+b);

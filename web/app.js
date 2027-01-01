@@ -1,5 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id),all=q=>Array.from(document.querySelectorAll(q));
+const cameras=initCameras();
 const icons={
  info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 11v5 M12 7.5v.3',
  folder:'M3 19V5h7l2 3h9v11z M3 11h18',download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
@@ -147,7 +148,9 @@ function showOptics(s){
  lensReadoutKey=key;
 }
 function refresh(){
+ cameras.update();
  const s=settings,st=stockList[s.stock];
+ $('after').textContent=['Film',st.reversal?'Slide':'Negative','Developer','Silver'][view];
  showOptics(s);
  $('stock').value=s.stock;$('desc').textContent=st.desc;$('chip').style.setProperty('--chip',st.hue);
  stockPicker.describe(st);
@@ -313,7 +316,7 @@ const stockPicker=(()=>{
 })();
 for(const b of $('formats').children)b.onclick=()=>{settings.format=+b.dataset.val;refresh();queue()};
 for(const b of $('views').children)b.onclick=()=>setView(+b.dataset.val);
-$('reset').onclick=()=>{settings=lab.frozen?{...settings,contrast:100,color:100,lift:0}:{...defaults};setView(0)};
+$('reset').onclick=()=>{if(cameras.active){cameras.setup();setView(0);return}settings=lab.frozen?{...settings,contrast:100,color:100,lift:0}:{...defaults};setView(0)};
 $('shuffle').onclick=()=>{settings.seed=1+Math.floor(Math.random()*999999);refresh();queue()};
 $('credits').textContent=ASSETS.credits;
 $('studio').onclick=$('help').onclick=()=>$('about').showModal();
@@ -321,6 +324,45 @@ for(let el of all('.close'))el.onclick=()=>el.closest('dialog').close();
 for(const d of all('dialog'))d.onclick=e=>{if(e.target===d&&e.clientX<d.getBoundingClientRect().left)d.close()};
 let viewport=[0,0,1,1],screenW=1,screenH=1;
 const reference=document.createElement('canvas');
+const touchDevice=()=>matchMedia('(pointer: coarse)').matches;
+const touchLimits={edge:4096,pixels:8000000};
+// Keep the existing scan-input raster for comparison. The smaller reference
+// still goes into SILVER2 so its file layout and storage cost stay unchanged.
+let originalRaster=reference;
+function rememberOriginal(input,src){
+ const old=originalRaster;
+ originalRaster=input?.raster||reference;
+ if(old!==reference&&old!==originalRaster)old.width=old.height=0;
+ const scaled=input&&(input.w!==(src.bitmap?.width||src.w)||input.h!==(src.bitmap?.height||src.h));
+ $('before').textContent=!input?'Preview':scaled?'Resampled':'Original';
+ $('before').title=(input?'Input':'Saved preview')+' · '+originalRaster.width+' × '+originalRaster.height;
+}
+function drawOriginal(){
+ if(!preview||!originalRaster.width)return;
+ const {width:w,height:h}=originalRaster;
+ if(orig.width!==screenW||orig.height!==screenH){orig.width=screenW;orig.height=screenH}
+ const ctx=orig.getContext('2d'),[x,y,u,v]=viewport;
+ // Turn off interpolation once source pixels become visible. The film
+ // scanner resolves the same region independently in crystal coordinates.
+ const pixelView=screenW>=1.5*w*u;
+ orig.classList.toggle('pixelView',pixelView);
+ ctx.imageSmoothingEnabled=!pixelView;
+ ctx.imageSmoothingQuality='high';
+ ctx.drawImage(originalRaster,x*w,y*h,u*w,v*h,0,0,screenW,screenH);
+}
+let compareHintShown=false,hintTimer;
+function dismissCompareHint(){
+ clearTimeout(hintTimer);$('compareHint').hidden=true;
+}
+function divider(value){
+ split=clamp(value,0,1);
+ const width=frame.clientWidth,n=Math.round(split*100);
+ frame.style.setProperty('--split',split*100+'%');
+ frame.classList.toggle('hideBefore',width*split<82);
+ frame.classList.toggle('hideAfter',width*(1-split)<82);
+ $('line').setAttribute('aria-valuenow',n);
+ $('line').setAttribute('aria-valuetext',n+'% '+$('before').textContent+', '+(100-n)+'% '+$('after').textContent);
+}
 function layout(){
  if(!preview)return;
  const w=preview.w,h=preview.h,W=stage.clientWidth,H=stage.clientHeight;
@@ -333,17 +375,17 @@ function layout(){
  const scale=Math.min(devicePixelRatio||1,2048/Math.max(sw,sh));
  screenW=Math.max(1,Math.round(sw*scale));screenH=Math.max(1,Math.round(sh*scale));
  Object.assign(frame.style,{width:sw+'px',height:sh+'px',left:((W-sw)/2)+'px',top:((H-sh)/2)+'px'});
- frame.style.setProperty('--split',split*100+'%');
+ divider(split);
  $('fit').textContent=zoom===1?'Fit':zoom.toFixed(zoom<10?1:0)+'×';
- stage.style.cursor=marker?'crosshair':stage.classList.contains('compare')?'ew-resize':zoom>1?'grab':'default';
+ stage.style.cursor=marker?'crosshair':zoom>1?'grab':stage.classList.contains('compare')?'ew-resize':'default';
  const perPixel=settings.format*1000/Math.max(fw,fh);
  const unit=10**Math.floor(Math.log10(perPixel*115));
  const size=[5,2,1].find(n=>n*unit/perPixel<=115)*unit;
  $('ruler').textContent=size>=1000?size/1000+' mm':Number(size.toPrecision(2))+' µm';
  $('ruler').style.setProperty('--bar',size/perPixel+'px');
  $('ruler').hidden=zoom<1.5;
- if(orig.width!==screenW||orig.height!==screenH){orig.width=screenW;orig.height=screenH}
- if(reference.width)orig.getContext('2d').drawImage(reference,viewport[0]*w,viewport[1]*h,viewport[2]*w,viewport[3]*h,0,0,screenW,screenH);
+ if(zoom!==1)dismissCompareHint();
+ if(stage.classList.contains('compare')||stage.classList.contains('hold'))drawOriginal();
  if(!busy&&source)queue();
 }
 function fit(){zoom=1;dx=dy=0;layout()}
@@ -364,53 +406,111 @@ function grainZoom(){
  jump(viewport[0]+viewport[2]/2,viewport[1]+viewport[3]/2,135);
 }
 $('grainZoom').onclick=grainZoom;
-$('fit').onclick=fit;$('actual').onclick=()=>changeZoom(1/fitScale);
+$('fit').onclick=fit;$('actual').onclick=()=>changeZoom(originalRaster.width/(preview.w*fitScale));
 $('in').onclick=()=>changeZoom(zoom*1.6);$('out').onclick=()=>changeZoom(zoom/1.6);
 new ResizeObserver(layout).observe(stage);
 stage.onwheel=e=>{
- e.preventDefault();if(busy)return;const b=stage.getBoundingClientRect();
- changeZoom(zoom*Math.exp(-clamp(e.deltaY,-150,150)*.0024),e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2);
+ if(!preview||busy||e.target.closest('select'))return;
+ e.preventDefault();const b=stage.getBoundingClientRect();
+ const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?b.height:1);
+ changeZoom(zoom*Math.exp(-clamp(delta,-150,150)*(e.ctrlKey ? .009 : .0024)),e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2);
 };
 
 
 function compare(){
- let on=stage.classList.toggle('compare');$('compare').classList.toggle('on',on);
- $('compare').setAttribute('aria-pressed',on);split=.5;layout();
+ const on=stage.classList.toggle('compare');
+ dismissCompareHint();$('compare').classList.toggle('on',on);
+ $('compare').setAttribute('aria-pressed',on);
+ split=.5;layout();
+}
+function cameraCompare(){
+ if(!preview||lab.frozen)return;
+ if(!stage.classList.contains('compare'))compare();
+ else divider(.5);
+ if(compareHintShown)return;
+ compareHintShown=true;
+ const verb=touchDevice()?'Pinch':'Scroll';
+ $('compareHint').textContent='Drag to compare. '+verb+' to see pixels and film grain.';
+ $('compareHint').hidden=false;
+ hintTimer=setTimeout(dismissCompareHint,8000);
 }
 $('compare').onclick=compare;
+$('line').onkeydown=e=>{
+ if(busy)return;
+ const step=e.shiftKey ? .1 : .01;
+ const next={ArrowRight:split+step,ArrowUp:split+step,ArrowLeft:split-step,ArrowDown:split-step,
+   PageUp:split+.1,PageDown:split-.1,Home:0,End:1}[e.key];
+ if(typeof next!=='number')return;
+ e.preventDefault();e.stopPropagation();dismissCompareHint();divider(next);
+};
 function selectPoint(on=true){
- marker=on;$('loupe').classList.toggle('on',on);
- message(on?'Click a point on the image to inspect its crystals.':'');layout();
+ marker=on;$('loupe').classList.toggle('on',on);dismissCompareHint();
+ message(on?'Choose a point on the image to inspect its crystals.':'');layout();
 }
 $('loupe').onclick=()=>selectPoint(!marker);
 $('pick').onclick=()=>{$('micro').close();selectPoint()};
-let drag;
+const pointers=new Map();
+let drag=null;
+function pinchMeasure(){
+ const [a,b]=pointers.values(),r=stage.getBoundingClientRect();
+ return {x:(a.x+b.x-r.width)/2-r.left,y:(a.y+b.y-r.height)/2-r.top,
+   span:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+}
+function moveDivider(x){
+ const r=frame.getBoundingClientRect();
+ divider((x-r.left)/r.width);
+}
 stage.onpointerdown=e=>{
- if(!preview||busy)return;
+ if(!preview||busy||e.button!==0||pointers.size>=2||e.target.closest('select,button'))return;
  const r=frame.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
  if(marker){
    if(x<0||x>1||y<0||y>1)return;
    selectPoint(false);microPoint=[viewport[0]+x*viewport[2],viewport[1]+y*viewport[3]];inspectArea();return;
  }
- stage.setPointerCapture(e.pointerId);drag=[e.clientX-dx,e.clientY-dy];stage.onpointermove(e);
+ stage.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ dismissCompareHint();
+ if(pointers.size===2){
+   drag={mode:'pinch',...pinchMeasure(),zoom,dx,dy};stage.classList.remove('dividing');return;
+ }
+ const near=Math.abs(x-split)*r.width<=24;
+ const dividing=stage.classList.contains('compare')&&(near||zoom<=1);
+ if(dividing){
+   // Do not move the split on first contact. A second finger may be about to pinch.
+   drag={mode:'split',offset:near?(x-split)*r.width:0};
+   stage.classList.add('dividing');
+ }else drag={mode:'pan',x:e.clientX-dx,y:e.clientY-dy};
 };
 stage.onpointermove=e=>{
- if(!drag||busy)return;
- if(stage.classList.contains('compare')){
-   const r=frame.getBoundingClientRect();split=clamp((e.clientX-r.left)/r.width,.015,.985);
- }else{dx=e.clientX-drag[0];dy=e.clientY-drag[1]}
+ if(!drag||busy||!pointers.has(e.pointerId))return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(drag.mode==='split'){moveDivider(e.clientX-drag.offset);return}
+ if(drag.mode==='pinch'){
+   const p=pinchMeasure();
+   zoom=clamp(drag.zoom*p.span/drag.span,1,30000);
+   dx=p.x+(drag.dx-drag.x)*zoom/drag.zoom;
+   dy=p.y+(drag.dy-drag.y)*zoom/drag.zoom;
+ }else{dx=e.clientX-drag.x;dy=e.clientY-drag.y}
  layout();
 };
-stage.onlostpointercapture=stage.onpointerup=()=>{drag=null};
+stage.onpointercancel=stage.onlostpointercapture=stage.onpointerup=e=>{
+ if(!pointers.delete(e.pointerId))return;
+ if(!busy&&drag?.mode==='split'&&e.type==='pointerup')moveDivider(e.clientX-drag.offset);
+ stage.classList.remove('dividing');
+ const [p]=pointers.values();
+ drag=p?{mode:'pan',x:p.x-dx,y:p.y-dy}:null;
+};
 window.addEventListener('keydown',e=>{
- if(document.querySelector('dialog[open]')||busy||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT')return;
+ if(!$('cameraGate').hidden||document.querySelector('dialog[open]')||busy||e.ctrlKey||e.metaKey||e.target.matches('select,input,textarea'))return;
  if(e.key==='Escape')selectPoint(false);
- if(e.code==='Space'&&!e.target.matches('button:focus-visible')){e.preventDefault();stage.classList.add('hold')}
+ if(e.code==='Space'&&!e.target.matches('button:focus-visible')){
+   e.preventDefault();if(!e.repeat){drawOriginal();stage.classList.add('hold')}
+ }
  if(e.repeat)return;
  if(e.code==='KeyG')grainZoom();if(e.code==='KeyC')compare();if(e.code==='KeyM')selectPoint(!marker);if(e.key==='0')fit();
 });
 window.addEventListener('keyup',e=>{if(e.code==='Space')stage.classList.remove('hold')});
-window.onblur=()=>stage.classList.remove('hold');
+window.addEventListener('blur',()=>{stage.classList.remove('hold','dividing');pointers.clear();drag=null});
 function histogram(){
  const c=$('hist'),g=c.getContext('2d',{willReadFrequently:true}),w=c.width,h=c.height;
  g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);
@@ -440,6 +540,8 @@ async function render(){
  stats=cal;
  lab.setup(s,cal);
  lab.scan(s,view,viewport,screenW,screenH);histogram();frameId++;
+ const label=['Film',st.reversal?'Slide':'Negative','Developer','Silver'][view];
+ if($('after').textContent!==label){$('after').textContent=label;divider(split)}
  const n=lab.nx*lab.ny*16*(st.mono?1:3);
  $('traceInfo').textContent=n.toLocaleString()+' fixed sites · '+lab.pitch.toFixed(2)+' µm per 16-site cell. Zoom, pan and export scan this same negative.';
  $('grainZoom').textContent=zoom>60?'Fit frame':'Grain zoom';
@@ -479,6 +581,13 @@ async function decode(file){
 }
 function scaled(src,longSide){
  const W=src.bitmap?.width||src.w,H=src.bitmap?.height||src.h;
+ // Limit the mobile scan input only. Site geometry, saved flags and
+ // development fields use the same addresses as the desktop implementation.
+ if(touchDevice()){
+   const ratio=Math.min(W,H)/Math.max(W,H);
+   longSide=Math.min(longSide,touchLimits.edge,Math.floor(Math.sqrt(touchLimits.pixels/ratio)));
+   if(longSide*Math.round(longSide*ratio)>touchLimits.pixels)longSide--;
+ }
  const scale=Math.min(1,longSide/Math.max(W,H),Math.sqrt(36000000/(W*H)));
  return [Math.max(1,Math.floor(W*scale+.5)),Math.max(1,Math.floor(H*scale+.5))];
 }
@@ -486,14 +595,17 @@ function prepare(src,longSide,original){
  const [w,h]=scaled(src,longSide);
  let lin;
  const c=original||document.createElement('canvas');
- if(original||src.bitmap){c.width=w;c.height=h}
+ c.width=w;c.height=h;
  const g=c.getContext('2d',{willReadFrequently:true});
  if(src.bitmap){
    lin=new Float32Array(w*h*3);
    g.fillStyle='#000';g.fillRect(0,0,w,h);
    g.imageSmoothingQuality='high';g.drawImage(src.bitmap,0,0,w,h);
-   const b=g.getImageData(0,0,w,h).data;
-   for(let i=0,j=0;i<b.length;i+=4){lin[j++]=toLin[b[i]];lin[j++]=toLin[b[i+1]];lin[j++]=toLin[b[i+2]]}
+   // Keep the comparison raster without another full-frame RGBA allocation.
+   for(let y=0;y<h;y+=128){
+     const b=g.getImageData(0,y,w,Math.min(h-y,128)).data;
+     for(let i=0,j=3*y*w;i<b.length;i+=4){lin[j++]=toLin[b[i]];lin[j++]=toLin[b[i+1]];lin[j++]=toLin[b[i+2]]}
+   }
  }else{
    const inv=1/(src.bits===16?65535:255);
    if(w===src.w&&h===src.h&&src.channels===3){
@@ -502,13 +614,13 @@ function prepare(src,longSide,original){
    }else lin=resample(src.pixels,src.w,src.h,src.channels,inv,Math.max(w,h)).lin;
    if(src.meter==null)src.meter=meterExpo(lin);
    for(let i=0;i<lin.length;i++)lin[i]*=src.meter;
-   if(original){
-     const im=g.createImageData(w,h);
-     for(let i=0,j=0;i<lin.length;){im.data[j++]=enc(lin[i++]);im.data[j++]=enc(lin[i++]);im.data[j++]=enc(lin[i++]);im.data[j++]=255}
-     g.putImageData(im,0,0);
+   if(g)for(let y=0;y<h;y+=128){
+     const im=g.createImageData(w,Math.min(h-y,128));
+     for(let i=3*y*w,j=0;j<im.data.length;){im.data[j++]=enc(lin[i++]);im.data[j++]=enc(lin[i++]);im.data[j++]=enc(lin[i++]);im.data[j++]=255}
+     g.putImageData(im,0,y);
    }
  }
- return {w,h,lin};
+ return {w,h,lin,raster:g?c:null};
 }
 const later=()=>new Promise(r=>setTimeout(r,25));
 // SILVER2 stores activation bits and the developed bath, not a recipe.
@@ -613,19 +725,19 @@ async function ensureNegative(){
 
 async function load(file){
  if(busy||!lab)return;
- lock(true);selectPoint(false);token++;message('Loading frame…');
+ cameras.pending();lock(true);selectPoint(false);token++;message('Loading frame…');
  let next;
  try{
    await later();
    if(typeof file!=='string'&&/\.silver$/i.test(file.name)){
-      next=await thaw(file);preview=next.preview;view=0;
+      next=await thaw(file);preview=next.preview;view=0;rememberOriginal(null);
    }else{
       next=await decode(file);
       const img=prepare(next,1600,reference);
       const halo=resample(img.lin,img.w,img.h,3,1,720);
       const full=Math.max(next.bitmap?.width||next.w,next.bitmap?.height||next.h);
       const input=full>1600?prepare(next,Math.min(8192,lab.g.getParameter(lab.g.MAX_TEXTURE_SIZE))):img;
-      lab.setSource(input,halo);preview={w:img.w,h:img.h};
+      lab.setSource(input,halo);preview={w:img.w,h:img.h};rememberOriginal(input,next);
    }
    source?.bitmap?.close?.();source=next;
    if(source.pixels){source.raw=true;delete source.pixels}
@@ -636,8 +748,8 @@ async function load(file){
    all('.thumb').forEach(b=>b.classList.toggle('on',b.id===source.sample));
    if(stage.classList.contains('compare'))compare();
    lab.layer=-1;$('silverLayer').value=-1;
-   frozenUI();refresh();fit();await render();
- }catch(e){fail(e)}finally{lock(false)}
+   cameras.accept();frozenUI();refresh();fit();await render();cameras.ready();
+ }catch(e){cameras.failed(e);fail(e)}finally{$('cameraGate').inert=false;lock(false)}
 }
 
 
@@ -682,30 +794,93 @@ function sizes(){
  for(let [value,label] of [...opt.entries()].sort((a,b)=>parseInt(a[0])-parseInt(b[0])))
    q.add(new Option(label,value));
  q.value=$('area').value==='crop'?screenW+'x'+screenH:native<=max?source.w+'x'+source.h:q.lastChild.value;
+ if(touchDevice()&&native>2560&&$('area').value==='full'&&max>=2560){
+   q.value=Math.max(1,Math.round(2560*Math.min(1,ratio)))+'x'+Math.max(1,Math.round(2560*Math.min(1,1/ratio)));
+ }
 }
-$('area').onchange=sizes;
+const exportDialog=$('exportDialog'),shareButton=$('sharePhoto');
+let shareFile=null,shareRequest=0;
+function canShareScan(file){
+ if(!touchDevice()||!window.isSecureContext||!navigator.share||!navigator.canShare)return false;
+ try{return navigator.canShare({files:[file]})}catch{return false}
+}
+function shareUI(visible,note=''){
+ shareButton.hidden=!visible;
+ $('download').classList.toggle('accent',!visible);
+ $('download').classList.toggle('outline',visible);
+ $('shareNote').textContent=note;
+}
+async function encodeScan(){
+ const fmt=$('encoding').value,[w,h]=$('quality').value.split('x').map(Number),v=+$('outputType').value;
+ const crop=$('area').value==='crop',rect=crop?viewport.slice():[0,0,1,1];
+ lock(true);token++;
+ for(const item of exportDialog.querySelectorAll('select'))item.disabled=true;
+ try{
+   await later();await ensureNegative();lab.scan(settings,v,rect,w,h);
+   const blob=fmt==='png'?await new Promise(r=>canvas.toBlob(r,'image/png')):
+     tiff32(lab.pixels(lab.output,lab.w,lab.h),lab.w,lab.h);
+   if(!blob)throw Error('Could not encode scan. Try a smaller resolution.');
+   const name=source.name+' - '+stockList[settings.stock].name+' - '+
+     ['print',stockList[settings.stock].reversal?'slide':'negative','developer','silver'][v]+(crop?' crop':'')+'.'+fmt;
+   return new File([blob],name,{type:blob.type});
+ }finally{
+   try{await render()}finally{
+     for(const item of exportDialog.querySelectorAll('select'))item.disabled=false;
+     lock(false);
+   }
+ }
+}
+async function prepareShare(){
+ // The native picker requires a live user gesture. Prepare before the tap
+ // so even a long GPU scan or PNG encode cannot consume the activation.
+ const id=++shareRequest;shareFile=null;
+ if($('encoding').value!=='png'||!canShareScan(new File([''],'scan.png',{type:'image/png'}))){
+   shareUI(false);return;
+ }
+ const [w,h]=$('quality').value.split('x').map(Number);
+ if(w*h>touchLimits.pixels||Math.max(w,h)>touchLimits.edge){
+   shareUI(false,'Large scans use more memory. Download this size or choose a smaller one to share.');return;
+ }
+ shareUI(true,'Preparing your image…');shareButton.disabled=true;
+ try{
+   const file=await encodeScan();
+   if(id!==shareRequest)return;
+   if(!canShareScan(file)){shareUI(false,'This image can be saved as a download.');return}
+   shareFile=file;shareButton.disabled=false;
+   $('shareNote').textContent='Choose Save Image or a photos app in the share menu, or download a copy.';
+ }catch(e){
+   if(id===shareRequest)shareUI(false,e.message||'Try a smaller resolution or download a copy.');
+ }
+}
+$('area').onchange=()=>{sizes();prepareShare()};
+for(const key of ['encoding','quality','outputType'])$(key).onchange=prepareShare;
 $('save').onclick=()=>{
- if(!source)return;
+ if(!source||busy)return;
  $('outputType').value=view;
- $('area').value=zoom>1.2?'crop':'full';sizes();$('exportDialog').showModal();
+ $('area').value=!cameras.active&&zoom>1.2?'crop':'full';sizes();
+ exportDialog.showModal();prepareShare();
+};
+exportDialog.addEventListener('close',()=>{shareRequest++;shareFile=null});
+shareButton.onclick=async()=>{
+ if(!shareFile||busy)return;
+ const id=shareRequest;
+ shareButton.disabled=true;
+ try{
+   await navigator.share({files:[shareFile]});
+   if(id===shareRequest)exportDialog.close();
+ }catch(e){
+   if(id===shareRequest&&e.name!=='AbortError')shareUI(false,'Sharing is unavailable. Download the image instead.');
+ }finally{if(id===shareRequest)shareButton.disabled=false}
 };
 $('download').onclick=async()=>{
  if(busy||!source)return;
- const fmt=$('encoding').value,[w,h]=$('quality').value.split('x').map(Number),v=+$('outputType').value;
- const crop=$('area').value==='crop',rect=crop?viewport.slice():[0,0,1,1];
- $('exportDialog').close();lock(true);token++;message('Scanning developed grains…');await later();
- let error;
+ const cached=shareFile;
+ exportDialog.close();
  try{
-   await ensureNegative();lab.scan(settings,v,rect,w,h);
-   const blob=fmt==='png'?await new Promise(r=>canvas.toBlob(r,'image/png')):
-     tiff32(lab.pixels(lab.output,lab.w,lab.h),lab.w,lab.h);
-   if(!blob)throw Error('Could not encode scan.');
-   download(blob,source.name+' - '+stockList[settings.stock].name+' - '+['print',stockList[settings.stock].reversal?'slide':'negative','developer','silver'][v]+(crop?' crop':'')+'.'+fmt);
- }catch(e){error=e}
- finally{
-   try{await render()}catch(e){error=error||e}
-   lock(false);if(error)fail(error);else message('Scan exported',2000);
- }
+   if(!cached)message('Scanning developed grains…');
+   const file=cached||await encodeScan();
+   download(file,file.name);message('Scan exported',2000);
+ }catch(e){fail(e)}
 };
 let sampleRun=0;
 async function inspectArea(){
@@ -793,13 +968,13 @@ $('layer').onchange=inspectArea;$('phase').onchange=drawPatch;
 
 async function start(){
  stockPicker.init();
+ const picking=cameras.init();
  refresh();
  try{
    lab=new Lab(canvas);
    canvas.addEventListener('webglcontextlost',()=>message('GPU context lost. Reload to restart.'));
    await $('rocket').querySelector('img').decode();
-   await load('rocket');
- }catch(e){fail(e)}
+   if(!picking)await load('rocket');
+ }catch(e){cameras.failed(e);fail(e)}
 }
 start();
-

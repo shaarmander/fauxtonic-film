@@ -8,7 +8,19 @@ Turn a digital photograph into a persistent virtual film negative. Change the li
 
 Open the downloaded HTML file in Chrome or Edge with hardware acceleration enabled. You can also download this repository as a ZIP, extract it, and open [docs/index.html](docs/index.html). Processing happens locally. The application needs no account or installation. A desktop GPU with WebGL 2 and floating-point render targets is recommended.
 
-Try the built-in photograph first. Press **G** for grain zoom, **M** to inspect a crystal, **C** to compare, and **0** to return to the full frame. Use **Save negative** to keep the developed result or **Export** for an image.
+Use the arrows to choose a camera and drag its 3D model to rotate it. Select **Choose photo** to open a file on your device or **Try a sample** for the built-in rocket photo. The camera starts with a film loaded. Choose another in **Film stock** and see changes in the same split view. **Cameras** changes bodies without reopening your image. **Full darkroom** keeps your current exposure and unlocks all controls.
+
+| Body | Exposure controls | Starting film |
+| --- | --- | --- |
+| [Pentax K1000](https://www.manualslib.com/guide/4062008/asahi-pentax-k1000-manual.html) | Manual shutter and aperture, 50 mm | Kodak Portra 400 |
+| [Olympus XA](https://www.dxfoto.com.br/wp-content/uploads/2013/07/manual_olympus_XA_original.pdf#page=22) | 35 mm, automatic shutter, f/2.8 to f/22 and +1.5 EV backlight switch | Kodak Gold 200 |
+| [Canon AE-1](https://global.canon/en/c-museum/product/film93.html) | 50 mm, shutter priority with automatic aperture | Ilford HP5 Plus |
+
+These are independent simulations of selected controls. The bodies are visual models. The optics use the app’s own [lens designs](LENSES.md). The SLR presets use f/2.8 to f/16 in full stops. The input photo represents a reference exposure of 1/125 s at f/5.6 on ISO 400. Exposure changes with time, film speed and inverse aperture squared, with a ±4 EV simulation limit. The XA and AE-1 hold the exposure near the reference within their meter and lens limits. The simulation preserves the input framing. It cannot infer depth or recover subject motion from a still.
+
+The file picker reads images directly on this device. The page embeds its fonts, 3D models, WASM decoders and samples. No photo, negative or recipe is submitted to a server. A browser requests the app page when visiting a hosted copy. The only file sent to a system share target is the exported scan you choose to share. [Roadmap](ROADMAP.md)
+
+Press **G** for grain zoom, **M** to inspect a crystal, **C** to compare, and **0** to return to the full frame. Use **Save negative** to keep the developed result or **Export** for an image.
 
 ## Explore 44 film stocks
 
@@ -34,9 +46,12 @@ For silver-based black-and-white stocks, try **Balanced**, **Fine grain** or **H
 3. Adjust exposure, warmth and halation. In Developer, dark regions have consumed more developer. The step wedge is a useful test of time, agitation and lateral diffusion. These are illustrative settings, not instructions for processing real film.
 4. Click Grain zoom or press G to see the current centre at grain scale. Scroll to zoom around the pointer, drag to pan and press 0 to fit. Switch to Silver to see projected metal deposits before bleaching. Use the layer menu over the photograph to inspect a single emulsion. Print and Negative show the corresponding dye clouds on colour stocks.
 5. Click Microscope or press M and click on the image. Change the light-sensitive layer and point to a grain or tap it for its persistent ID. Brand-inspired profiles also show its estimated size and ray displacement. Three counters show the number of activated sites out of the total in each size class. The far right of the focus slider shows all depths. Other positions show a 2 µm slice. Counts refer to all depths within the selected layer. Zoom to silver centres the scanner on this area and selects the same layer, projected through its full depth. Neighbouring grains can overlap the patch edges.
-6. Hold Space for the reference preview or press C and drag the comparison divider. A saved negative contains this preview, so it can reveal the original scene. It does not contain the full source file.
+6. Choose **Compare** or press **C** to move between the original on the left and the film on the right. Drag the divider or focus it and use the arrow keys. Home shows the film and End shows the original. Hold Space to check the original temporarily. Pinch or scroll to zoom until you see the input pixels beside individual grains. Drag away from the divider to pan. Reopened negatives show their embedded preview for comparison. This preview can reveal the original scene even though the full source file is absent.
 7. Save negative downloads the entire developed frame as a .silver file, including when you are zoomed in. Reopen it with Open or drag it into the app. Lens, exposure and chemistry are locked on a saved negative. You can adjust print controls and rescan it indefinitely. To redevelop, open the source photo and load your saved recipe. A recipe stores only the controls and seed. Save before closing the page or switching photos.
-8. Export saves a PNG or float TIFF scan. Choose Entire negative or Visible area. The default when zoomed in is the visible area. Dimensions up to 8192 pixels on the long side and 36 MP depend on GPU memory. Output dimensions change scan sampling, never crystal identities. TIFF stores displayed tones in 32-bit RGB containers with half-float GPU intermediates. Large scans can use substantial memory.
+8. **Export** saves the selected film view without the divider or original. Choose **Entire negative** or **Visible area**. Zooming in defaults to the visible area. For larger photos, touch devices default to 2,560 pixels on the long edge for a full scan. Change **Resolution** to choose another size. Dimensions up to 8,192 pixels on the long side and 36 MP depend on GPU memory. TIFF stores displayed tones in 32-bit RGB containers with half-float GPU intermediates.
+9. On a phone, choose PNG. On supported secure pages, tap **Save or share**, then choose **Save Image** or a photos app from the system menu. The exact options depend on your device. **Download image** also works for PNG and TIFF on phones and computers.
+
+To reduce memory use, devices with a coarse primary pointer, such as most phones, limit the scan input and quick sharing to 8 MP and 4,096 pixels on the long edge. **Resampled** identifies a reduced input on the left. Larger exports are available as downloads when memory permits. The input limit never resizes a saved negative or changes its stored crystals.
 
 ## What is persistent
 

@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 import numpy as np
 from playwright.sync_api import sync_playwright
+from browser_checks import wait_for_state
 
 target=Path(sys.argv[1] if len(sys.argv)>1 else 'docs/index.html').resolve()
 with sync_playwright() as pw:
@@ -13,8 +14,8 @@ with sync_playwright() as pw:
     p.on('console',lambda m: errors.append(m.text) if m.type=='error' else None)
     p.context.set_offline(True)
     p.set_default_timeout(60000)
-    p.goto(target.as_uri())
-    p.wait_for_function('frameId>0 && !busy')
+    p.goto(target.as_uri()+'?studio=1')
+    wait_for_state(p, 'frameId>0 && !busy')
     profiles=p.evaluate("stockList.map(s=>s.id)")
     assert len(profiles)==len(set(profiles))>=44
     assert profiles[:4]==['daylight400','fine100','night800t','silver400']
@@ -36,12 +37,12 @@ with sync_playwright() as pw:
     p.click('#browseStocks')
     p.fill('#stockSearch','portra 400')
     p.keyboard.press('Enter')
-    p.wait_for_function("stockList[lab.key]?.id==='portra400' && !busy")
+    wait_for_state(p, "stockList[lab.key]?.id==='portra400' && !busy")
     p.click('#stockDetails summary')
     assert p.locator('#stockFacts .population').count()==3
     p.click('#stockDetails summary')
     p.evaluate("load('chart')")
-    p.wait_for_function("source.name==='Step wedge' && !busy")
+    wait_for_state(p, "source.name==='Step wedge' && !busy")
     scan="""async i=>{
        settings={...defaults,stock:i};refresh();await render();
        const st=stockList[i],m=st.model;

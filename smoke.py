@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image
 import tifffile
 from playwright.sync_api import sync_playwright
+from browser_checks import wait_for_state
 
 with TemporaryDirectory() as tmp, sync_playwright() as pw:
     browser = pw.chromium.launch(channel='chrome', headless=True, args=['--enable-unsafe-swiftshader'])
@@ -15,8 +16,8 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     errors = []
     page.on('pageerror', lambda err: errors.append(str(err)))
     page.context.set_offline(True)
-    page.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'docs/index.html').resolve().as_uri())
-    page.wait_for_function('frameId>0 && !busy')
+    page.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'docs/index.html').resolve().as_uri()+'?studio=1')
+    wait_for_state(page, 'frameId>0 && !busy')
 
     assert page.title() == 'Fauxtonic Film by MobiCat Studios'
     logo = 'data:image/png;base64,' + base64.b64encode((Path(__file__).parent / 'web/mobicat.png').read_bytes()).decode()
@@ -36,7 +37,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     def run(js):
         before = page.evaluate('frameId')
         page.evaluate(js)
-        page.wait_for_function(f'frameId>{before} && !busy')
+        wait_for_state(page, f'frameId>{before} && !busy')
 
     def output(fmt, view=0):
         page.click('#save')
@@ -46,7 +47,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
             page.click('#download')
         file = Path(tmp)/('scan.' + fmt)
         result.value.save_as(file)
-        page.wait_for_function('!busy')
+        wait_for_state(page, '!busy')
         if fmt == 'png':
             with Image.open(file) as im:
                 return np.array(im.convert('RGB'))
@@ -54,7 +55,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
 
     page.click('#loupe')
     page.click('#image')
-    page.wait_for_function('patch && patch.grains.length>100')
+    wait_for_state(page, 'patch && patch.grains.length>100')
     assert page.evaluate('patch.active>0 && patch.active<patch.grains.length')
     # Confirm the locations reported by the microscope are on actual projected deposits.
     active,misses,overlap = page.evaluate("""()=>{
@@ -87,7 +88,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     run("load('astronaut')")
     count=page.evaluate('lab.exposures')
     page.set_input_files('#file',path)
-    page.wait_for_function('lab.frozen && !busy')
+    wait_for_state(page, 'lab.frozen && !busy')
     assert page.evaluate("lab.inspect(.5,.5,1,settings,50).grains.map(c=>[c.id,c.on,c.growth])")==ids
     run("lab.layer=1;view=3;jump(...microPoint,lab.pitch*6)")
     assert np.array_equal(closeup,output('png',3))
@@ -116,10 +117,10 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     test_file = Path(tmp)/'input.png'
     Image.fromarray(base).save(test_file)
     page.set_input_files('#file',test_file)
-    page.wait_for_function("source.name==='input' && !busy")
+    wait_for_state(page, "source.name==='input' && !busy")
     if len(sys.argv)>2:
         page.set_input_files('#file',Path(sys.argv[2]).resolve())
-        page.wait_for_function('!!source.raw && !busy')
+        wait_for_state(page, '!!source.raw && !busy')
         dims=page.evaluate('scaled(source,8192)')
         photo=output('png')
         assert photo.shape[:2]==(dims[1],dims[0]) and photo.std()>5

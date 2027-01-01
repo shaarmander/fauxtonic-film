@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from playwright.sync_api import sync_playwright
+from browser_checks import wait_for_state
 
 
 target = Path(sys.argv[1] if len(sys.argv)>1 else 'docs/index.html').resolve()
@@ -16,8 +17,8 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     errors=[]
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('console', lambda m: errors.append(m.text) if m.type=='error' else None)
-    page.goto(target.as_uri())
-    page.wait_for_function('frameId>0 && !busy')
+    page.goto(target.as_uri()+'?studio=1')
+    wait_for_state(page, 'frameId>0 && !busy')
     page.evaluate("""()=>{
         window.scanPixels=()=>{
             lab.scan(settings,0,[0,0,1,1],540,360);
@@ -41,7 +42,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     def update(action):
         before=page.evaluate('frameId')
         action()
-        page.wait_for_function(f"""!busy && !queued && frameId>{before} &&
+        wait_for_state(page, f"""!busy && !queued && frameId>{before} &&
             (lab.frozen || lab.cache.optical===(settings.lens?opticsModel.select(settings):'direct'))""")
     def choose(key,value):
         update(lambda:page.select_option('#'+key,str(value)))
@@ -52,7 +53,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
             page.click('#'+key)
         path=Path(tmp)/name
         result.value.save_as(path)
-        page.wait_for_function('!busy')
+        wait_for_state(page, '!busy')
         return path
 
     assert page.locator('#lensBody').is_hidden()

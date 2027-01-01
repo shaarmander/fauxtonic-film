@@ -254,3 +254,34 @@ kbd{background:#121315;border:1px solid #444;padding:1px 5px;border-radius:4px}
  #grainClasses b{float:none;display:block;margin-top:3px}
  #micro .row button{padding:8px 9px;font-size:12px}
 }
+
+/* Both images follow one viewport while the divider stays in screen space. */
+#frame #line{transform:translateX(-50%);background:#fff;box-shadow:0 0 6px #090614aa;outline:none}
+#line::before{content:'';position:absolute;inset:0 -22px}
+#line i{display:grid;place-items:center;left:50%;width:38px;height:38px;background:#fff;color:#221829;box-shadow:0 1px 3px #10091440,0 3px 15px #10091455}
+#line svg{width:21px;height:21px}
+#line:hover i,#line:focus-visible i,#stage.dividing #line i{background:var(--accent)}
+#line:focus-visible i{outline:2px solid white;outline-offset:3px;box-shadow:0 0 0 6px #241528}
+#original.pixelView{image-rendering:pixelated}
+#before,#after{position:absolute;pointer-events:none;top:10px;left:10px;padding:4px 9px;border:1px solid #ffffff24;border-radius:6px;color:#fff;background:#111016d9;box-shadow:0 1px 6px #0002;font-size:12px;line-height:1.4}
+#after{display:none;left:auto;right:10px}
+.compare:not(.hold) #after{display:block}
+#stage.compare:not(.hold) .hideBefore #before,#stage .hideAfter #after,#stage:has(#silverLayer:not([hidden])) #after{display:none}
+#compareHint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);max-width:calc(100% - 20px);width:max-content;border-radius:8px;background:#19141eed;border:1px solid #ffffff25;color:#f8effe;box-shadow:0 2px 12px #170e2355;padding:7px 12px;font-size:12px;text-align:center;pointer-events:none;text-wrap:balance}
+#stage.hold #compareHint,#stage.bath #compareHint,#compareHint[hidden]{display:none}
+#exportDialog #shareNote{margin:-4px 0 14px;color:var(--accent)}
+#exportDialog #shareNote:empty,#sharePhoto[hidden]{display:none}
+#sharePhoto:not([hidden])+#download{margin-top:8px}
+#exportDialog>button{min-height:44px}
+@media(pointer:coarse){
+ #line i{width:42px;height:42px}
+ #exportDialog select{font-size:16px;padding-block:8px}
+}
+@media(max-width:520px){
+ #before,#after{font-size:11px;top:7px;left:7px;padding:3px 7px}
+ #after{left:auto;right:7px}
+ #compareHint{font-size:11px;padding:6px 9px}
+ #exportDialog{padding:16px}
+ #exportDialog label{margin-top:9px}
+ #exportDialog p{font-size:12px;line-height:1.45}
+}
