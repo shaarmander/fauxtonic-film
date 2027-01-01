@@ -54,12 +54,11 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
                 return np.array(im.convert('RGB'))
         return tifffile.imread(file)
 
-    page.click('#loupe')
-    page.click('#image')
-    wait_for_state(page, 'patch && patch.grains.length>100')
-    assert page.evaluate('patch.active>0 && patch.active<patch.grains.length')
-    # Confirm the locations reported by the microscope are on actual projected deposits.
+    assert page.locator('#loupe,#micro,#grainZoom').count()==0
+    # Inspect the saved lattice directly and verify the projected silver deposits.
     active,misses,overlap = page.evaluate("""()=>{
+        const patch=lab.inspect(.5,.5,1,settings,lab.pitch*6);
+        if(patch.grains.length<100||!patch.active||patch.active===patch.grains.length)throw Error('Invalid field');
         const [x,y,w,h]=patch.rect;
         lab.scan(settings,3,patch.rect,720,720);
         const whole=lab.pixels('resolved',720,720);
@@ -75,7 +74,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     print('Projected sites, misses, mean overlap error',active,misses,overlap)
     assert misses==0 and overlap<.005
     before=page.evaluate('[lab.exposures,lab.revisions]')
-    run("$('here').click()")
+    run("lab.layer=1;view=3;jump(.5,.5,lab.pitch*6)")
     closeup=output('png',3)
     ids=page.evaluate("lab.inspect(.5,.5,1,settings,50).grains.map(c=>[c.id,c.on,c.growth])")
     run('changeZoom(zoom*2)')
@@ -91,7 +90,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.set_input_files('#file',path)
     wait_for_state(page, 'lab.frozen && !busy')
     assert page.evaluate("lab.inspect(.5,.5,1,settings,50).grains.map(c=>[c.id,c.on,c.growth])")==ids
-    run("lab.layer=1;view=3;jump(...microPoint,lab.pitch*6)")
+    run("lab.layer=1;view=3;jump( .5,.5,lab.pitch*6)")
     assert np.array_equal(closeup,output('png',3))
     assert page.evaluate('lab.exposures')==count
     print('Grain IDs and scan pixels identical on reopening',path.stat().st_size,'bytes')
@@ -157,6 +156,5 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         assert photo.shape[:2]==(dims[1],dims[0]) and photo.std()>5
         print('RAW scan',dims)
     assert not errors,errors
-    print('Offline simulation, optical views, controls, microscope, repeatability, imports and exports passed.')
+    print('Offline simulation, optical views, controls, grain projection, repeatability, imports and exports passed.')
     browser.close()
-

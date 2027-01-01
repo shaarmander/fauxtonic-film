@@ -108,11 +108,15 @@ def build():
         'tourPatch':json.loads(jsfile('web/loupe.json'))}
     for key,file in [('rocket','Falcon 9 v1.1 - DSCOVR.jpg'),('astronaut','astronaut.png')]:
         assets[key]=enc(Path('web',file).read_bytes())
-    modules=('lens','pipeline','physical-scanner','reference-gpu','hp5','portra','progress','film-model','splash','films',
-             'tour-art','how','frame','bench','app')
+    # Laboratory solvers and dialogs stay in an explicit, local research build.
+    labs='--labs' in sys.argv
+    modules=('lens','pipeline','physical-scanner','optical-compute','progress','film-model','splash','films','tour-art','how')
+    if labs:modules+=('reference-gpu','hp5','portra','frame','bench')
+    modules+=('app',)
     code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'
     code+='\n'.join(jsfile('web/'+m+'.js') for m in modules)
-    html=html.replace('<!--TOUR-->',jsfile('web/how.html')).replace('<!--BENCH-->',jsfile('web/bench.html'))
+    html=html.replace('<!--TOUR-->',jsfile('web/how.html')).replace('<!--BENCH-->',jsfile('web/bench.html') if labs else '')
+    html=html.replace('<!--BENCHBUTTON-->',jsfile('web/bench-button.html').strip() if labs else '')
     hero=assets['tourPatch']['hero']
     html=html.replace('__diameter__',f'{hero[3]:.2f}').replace('__hits__',str(hero[4]))
     html=html.replace('<!--FILMS-->',jsfile('web/films.html'))
@@ -120,7 +124,7 @@ def build():
     html=html.replace('<!--FIELDGUIDE-->',jsfile('web/guide.html'))
     for name in ('tourPrint','tourNegative','portra400','cinestill800t','hp5plus','daylight400','grainDetail'):
         html=html.replace('__'+name+'__','data:image/webp;base64,'+enc(Path('web',name+'.webp').read_bytes()))
-    html=html.replace('/*STYLE*/',jsfile('web/style.css')+'\n'+jsfile('web/films.css')+'\n'+jsfile('web/splash.css')+'\n'+jsfile('web/how.css')+'\n'+jsfile('web/bench.css')).replace('/*SCRIPT*/',code)
+    html=html.replace('/*STYLE*/',jsfile('web/style.css')+'\n'+jsfile('web/films.css')+'\n'+jsfile('web/splash.css')+'\n'+jsfile('web/how.css')+'\n'+(jsfile('web/bench.css') if labs else '')).replace('/*SCRIPT*/',code)
     for font in ('BarlowCondensed-SemiBold','DMSans-Regular'):
         data = enc(Path('web',font+'.ttf').read_bytes())
         html = html.replace(f'url("{font}.ttf")',f'url("data:font/ttf;base64,{data}")')
@@ -130,9 +134,10 @@ def build():
     tab=jsfile('web/mobicat-tab.svg').replace('href="mobicat.png"',f'href="{logo}"')
     html=html.replace('__CAT_ORIGINAL__',logo)
     html=html.replace('__CAT_TAB__','data:image/svg+xml;base64,'+enc(tab.encode()))
-    dest=Path(next((p for p in sys.argv[1:] if p.endswith('.html')),'docs/index.html'))
+    dest=Path(next((p for p in sys.argv[1:] if p.endswith('.html')),'target/labs.html' if labs else 'docs/index.html'))
+    if labs and Path('docs').resolve() in dest.resolve().parents:
+        raise ValueError('Build research versions outside the release directory.')
     dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_text(html,encoding='utf8')
     print(dest,dest.stat().st_size)
 if __name__=='__main__':build()
-

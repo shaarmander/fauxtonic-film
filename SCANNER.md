@@ -45,3 +45,13 @@ Run `python -B test_scanner.py docs/index.html` after building. This uses an off
 On the development GPU, the fixed Portra 400 gray patch at 6 µm sample spacing gave a red-minus-green standard deviation of 77.71 in the fast path and 28.97 in the optical path, in 8-bit display levels. The linear-light discrepancy between a direct scan and a 2× finer scan averaged back to the same pixels was 0.000033 RMS. Refining the film integration grid from 2 to 1 to 0.5 µm reduced the successive RMS changes from 0.000140 to 0.000051 on the test crop.
 
 These checks measure numerical consistency and changes relative to the earlier model. They do not establish agreement with actual film. Controlled reference scans of neutral exposures, color wedges, slanted edges and isolated bright sources are still needed.
+
+## Interactive scans
+
+A standard build exposes Fast and Optical. The WebGL 2 pipeline exposes and develops the whole negative. An asynchronous Optical scan can then use the WebGPU kernel in `web/optical-compute.js` if the browser grants a hardware device. It copies the existing masks and bath locally once per negative revision. Each invocation integrates four lattice positions. Hashing, record order, the compact mass kernel and spectral attenuation follow the fragment shader. Both backends take their finite-area integration tables from the same function. Both return half-precision transmitted intensities before the same WebGL paper pass. Differences of a few half-float rounding steps are possible. The independent synchronous WebGL path supports reference checks.
+
+Small crops stay in WebGL to avoid copying a full roll to another API. Conservative limits on memory, detector size and samples per site also select WebGL. If a compute adapter is unavailable, a pipeline fails to compile or the compute device is lost, the app runs the same optical algorithm in WebGL. Both paths require functioning WebGL 2 float targets. A missing WebGPU adapter never selects Fast.
+
+The detector cache is per browser page and graphics context. Its key includes the revision, lattice dimensions, pitch, material settings, exact region and output resolution. It keeps up to five finished detector textures within a memory limit. Exposure, bath, and negative restore operations invalidate prior entries. Print adjustments and negative inversion reuse the same measurement. Aborted renders are never inserted. Cache data is never written to storage.
+
+Run `python test_optical.py docs/index.html` for numerical comparisons, cache invalidation, abort recovery and fallback tests. Append `--require-webgpu` on a machine intended to exercise hardware compute.

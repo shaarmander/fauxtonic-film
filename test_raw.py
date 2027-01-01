@@ -61,7 +61,7 @@ def check(browser,mobile,files):
               const g=originalRaster.getContext('2d');
               return g.getImageData(490,145,1,1).data[0]>g.getImageData(50,145,1,1).data[0]+60
             }""")
-        press('#grainZoom')
+        for _ in range(9):press('#in')
         wait_for_state(page,"!busy && !queued && zoom>60")
         press('#save')
         wait_for_state(page,'exportDialog.open && !busy')

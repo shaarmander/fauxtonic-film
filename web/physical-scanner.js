@@ -278,7 +278,7 @@ void main(){
    const samples=new Float32Array(width*(phases+1)*4);
    for(let j=0;j<=phases;j++)for(let c=0;c<3;c++)
      weights(samples,j*width*4+c,4,rad,j/phases,step,pixel,mono?550:lines[c]);
-   lab.alloc(key,width,phases+1,samples);
+   if(lab)lab.alloc(key,width,phases+1,samples);
    const chunks=[];
    for(let i=0;i<count;i+=length){
      const center=origin+i*detectorStep;
@@ -286,14 +286,24 @@ void main(){
      const cells=Math.ceil((n-1)*detectorStep)+2*rad+6;
      chunks.push({i,n,lower,cells,params:{start:center-lower,stepSample:detectorStep,windowSize:width}});
    }
-   return {length,extent,chunks};
+   return {length,extent,chunks,samples,width};
  }
  const resources=new WeakMap();
+ function programs(lab){
+   if(!resources.has(lab))resources.set(lab,sources().map(src=>compile(lab,src)));
+   return resources.get(lab);
+ }
+ function paperPass(lab,s,view,w,h){
+   const st=stockList[s.stock];
+   lab.pass(programs(lab)[3],'output',{scan:'resolved',cal:'cal'},{
+     ...materials(st),mode:view,grade:paperGrade[st.id]||1,contrast:s.contrast/100*(st.gamma||1),sat:st.sat*s.color/100,
+     offset:s.lift*.003},w,h);
+   lab.check();
+ }
  function* render(lab,s,view,rect,w,h){
    const st=stockList[s.stock],mono=st.mono||0;
    if(st.reversal||view>1)throw Error('Select Print or Negative on a negative stock.');
-   if(!resources.has(lab))resources.set(lab,sources().map(src=>compile(lab,src)));
-   const [density,xPass,yPass,output]=resources.get(lab);
+   const [density,xPass,yPass]=programs(lab);
    const g=lab.g,optics=materials(st);
    const temp=['psX','psY','psRed','psGreen','psBlue','psRows','psTile'];
    const channels={redTex:'psRed',greenTex:'psGreen',blueTex:'psBlue'};
@@ -336,10 +346,7 @@ void main(){
        g.copyTexSubImage2D(g.TEXTURE_2D,0,x.i,y.i,0,0,x.n,y.n);
        if(++done<total)yield {done,total,step};
      }
-     lab.pass(output,'output',{scan:'resolved',cal:'cal'},{
-       ...optics,mode:view,grade:paperGrade[st.id]||1,contrast:s.contrast/100*(st.gamma||1),sat:st.sat*s.color/100,
-       offset:s.lift*.003},w,h);
-     lab.check();
+     paperPass(lab,s,view,w,h);
    }finally{
      for(const key of temp){
        if(lab.tex[key])g.deleteTexture(lab.tex[key]);
@@ -366,7 +373,7 @@ void main(){
      }
    }finally{g.deleteSync(fence)}
  }
- async function scanAsync(lab,s,view,rect,w,h,progress){
+ async function scanGL(lab,s,view,rect,w,h,progress){
    const count=stockList[s.stock].density*lab.pitch**2/(16*stockParams(s).sizeFactor**2);
    let batch=Math.max(1,Math.min(16,Math.floor(256/count)));
    let submitted=0,tile,started=performance.now();
@@ -385,5 +392,73 @@ void main(){
    await finishBatch(lab.g);
    progress?.(1,tile?{...tile,done:tile.total}:{done:1,total:1});
  }
- return {patch,scan,scanAsync,weights,reach,mirror};
+ // Cache only completed detector measurements, upstream of the print curve.
+ // One small LRU per context. An exposure or bath revision retires every entry.
+ const measured=new WeakMap();
+ const budget=(navigator.deviceMemory<=4||navigator.maxTouchPoints>0?20:64)*1024*1024;
+ function reset(lab){
+   const cache=measured.get(lab);
+   if(cache)for(const entry of cache.values())lab.g.deleteTexture(entry.tex);
+   measured.delete(lab);
+   opticalCompute.invalidate(lab);
+ }
+ function transfer(lab,src,dest,w,h){
+   const g=lab.g;
+   g.bindFramebuffer(g.FRAMEBUFFER,lab.fbo);
+   g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,src,0);
+   g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,dest);
+   g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);
+   lab.check();
+ }
+ function remember(lab,key,w,h,backend){
+   const bytes=w*h*8,g=lab.g;
+   if(bytes>budget)return;
+   const cache=measured.get(lab)||new Map();
+   measured.set(lab,cache);
+   let free=budget;
+   for(const v of cache.values())free-=v.bytes;
+   while(bytes>free||cache.size>=5){
+     const [k,v]=cache.entries().next().value;
+     cache.delete(k);free+=v.bytes;g.deleteTexture(v.tex);
+   }
+   const tex=g.createTexture();
+   if(!tex)return;
+   try{
+     g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tex);
+     g.texStorage2D(g.TEXTURE_2D,1,g.RGBA16F,w,h);
+     if(g.getError()!==g.NO_ERROR){g.deleteTexture(tex);return}
+     transfer(lab,lab.tex.resolved,tex,w,h);
+     cache.set(key,{bytes,tex,backend});
+   }catch(e){g.deleteTexture(tex);if(g.isContextLost())throw e}
+ }
+ async function scanAsync(lab,s,view,rect,w,h,progress){
+   const key=JSON.stringify([lab.revisions,lab.nx,lab.ny,lab.pitch,s.stock,s.seed,s.grain,s.scannerStep??2,...rect,w,h]);
+   const cache=measured.get(lab),entry=cache?.get(key);
+   lab.opticalReason='';
+   if(entry){
+     cache.delete(key);cache.set(key,entry);
+     lab.opticalBackend=entry.backend;
+     lab.opticalCached=true;
+     progress(0,{backend:entry.backend,cached:true});
+     transfer(lab,entry.tex,lab.tex.resolved,w,h);
+     paperPass(lab,s,view,w,h);
+     progress(1,{backend:entry.backend,cached:true});
+     return;
+   }
+   lab.opticalCached=false;
+   let last=0;
+   const report=(fraction,tile,backend)=>{
+     lab.opticalBackend=backend;
+     last=Math.max(fraction,last);
+     progress(last,{...tile,backend});
+   };
+   const st=stockList[s.stock],model=stockParams(s);
+   const parts=Math.max(1,Math.round(st.density*lab.pitch**2/(16*model.sizeFactor**2)));
+   const used=await opticalCompute.tryScan({lab,s,st,model,rect,w,h,parts,optics:materials(st),axis,
+     progress:(f,info)=>report(f,info,'WebGPU')});
+   if(used)paperPass(lab,s,view,w,h);
+   else await scanGL(lab,s,view,rect,w,h,(f,info)=>report(f,info,'WebGL 2'));
+   remember(lab,key,w,h,lab.opticalBackend);
+ }
+ return {patch,scan,scanAsync,weights,reach,mirror,reset};
 })();

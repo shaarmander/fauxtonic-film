@@ -21,7 +21,6 @@ function initFilms(){
  }
  function open(){
    if(busy)return;
-   if(source)selectPoint(false);
    document.body.classList.add('inPicker');
    for(const el of all('body > header,body > main'))el.inert=true;
    gate.hidden=false;note();gate.scrollTop=0;

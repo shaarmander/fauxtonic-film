@@ -34,7 +34,7 @@ article{display:flex;flex-direction:column;min-height:0;min-width:0;background:#
 .segments{display:inline-flex;background:#17151b;border:1px solid var(--line);border-radius:8px;padding:3px;gap:2px}
 .segments button{border-radius:5px;font-size:13px;padding:6px 13px;line-height:1.32;color:var(--muted)}
 .segments .on{background:var(--accent);color:#23172b;box-shadow:0 1px 4px #0004}
-#compare.on,#loupe.on{background:#402b51;color:var(--accent)}
+#compare.on{background:#402b51;color:var(--accent)}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;user-select:none;display:grid;place-items:center}
 #frame{position:absolute;box-shadow:0 3px 22px #0007}
 #image,#original{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -158,10 +158,6 @@ dialog label{display:block;margin-top:16px;font-size:13px;color:#bcbbba}
 dialog select{margin-top:6px;color:var(--paper)}
 dialog p,aside p{color:#b9b9bc;line-height:1.6;font-size:13px;margin:14px 0 19px}
 dialog>button{width:100%}
-#patch{width:100%;max-height:49vh;object-fit:contain;margin:14px auto;display:block;border-radius:6px}
-#micro .row select{width:auto;min-width:0;margin:0}
-#microStats{font:13px var(--mono);color:var(--accent);margin-top:14px}
-.depth label{margin:0}.depth input{--min:0%;--max:0%}
 #about{width:min(545px,94vw)}
 summary{cursor:pointer;color:var(--accent)}
 pre{white-space:pre-wrap;font:11px var(--mono);overflow-wrap:anywhere}
@@ -179,16 +175,12 @@ kbd{background:#121315;border:1px solid #444;padding:1px 5px;border-radius:4px}
 
 #ruler{position:absolute;left:15px;bottom:14px;background:#121417ce;color:#fff;padding:5px 9px;font:11px var(--mono);border-radius:5px;pointer-events:none}
 #ruler::before{content:'';display:inline-block;vertical-align:middle;width:var(--bar);height:5px;border:solid currentColor;border-width:0 1px 2px;margin:0 9px 3px 0}
-#grainZoom{color:var(--accent);font-size:12px;margin-right:6px}
 #lockedNote{color:var(--accent);padding:10px 13px;border:1px solid #5f446c;background:#36283d;border-radius:7px}
 .dim{opacity:.55}
-#patch{cursor:crosshair}
-#microDesc{min-height:40px}
 #silverLayer{position:absolute;right:13px;top:12px;width:auto;background-color:#161518eb;font-size:12px;padding:6px 31px 6px 10px}
-#micro .row button{min-width:0}
 @media(max-width:800px){#size,.strap{display:none}#archive{font-size:12px;padding:8px}}
-@media(max-width:610px){#open svg,#save svg,#help svg{display:none}header{gap:4px}#archive{padding:7px 5px;font-size:11px}#help{display:none}.brand{font-size:19px}.toolbar .segments button{padding:6px 5px;font-size:11px}#fileName{max-width:49%;min-width:0;font-size:11px}.under button{flex-shrink:0}#grainZoom{font-size:11px;margin:0}#actual{display:none}}
-@media(max-width:365px){#archive{font-size:10px}header{padding:0 5px}#open,#save{padding:6px 4px}.toolbar{padding:0 3px}.toolbar .segments button{padding:5px 3px}#micro .row button{font-size:11px}}
+@media(max-width:610px){#open svg,#save svg,#help svg{display:none}header{gap:4px}#archive{padding:7px 5px;font-size:11px}#help{display:none}.brand{font-size:19px}.toolbar .segments button{padding:6px 5px;font-size:11px}#fileName{max-width:49%;min-width:0;font-size:11px}.under button{flex-shrink:0}#actual{display:none}}
+@media(max-width:365px){#archive{font-size:10px}header{padding:0 5px}#open,#save{padding:6px 4px}.toolbar{padding:0 3px}.toolbar .segments button{padding:5px 3px}}
 
 #about a{color:var(--accent)}
 .brand{white-space:nowrap}
@@ -250,20 +242,6 @@ kbd{background:#121315;border:1px solid #444;padding:1px 5px;border-radius:4px}
 @media(max-width:735px) and (min-height:521px){aside :is(button,summary,select,input){scroll-margin-top:max(58dvh,365px)}}
 
 #bathLabel{margin-left:auto;color:#bbb9b6;font:11px/1.35 var(--mono);text-align:right;letter-spacing:0}
-#microImage{position:relative}
-#patch{margin:12px auto;max-height:min(46vh,calc(93dvh - 380px));min-height:155px;touch-action:none}
-#siteRing{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:18px;height:18px;border:2px solid #d3a2ff;box-shadow:0 0 0 1px #151412, inset 0 0 0 1px #151412;pointer-events:none}
-#grainClasses:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px;font-size:12px;color:#dbdbdb}
-#grainClasses b{float:right;font:12px var(--mono)}
-#grainClasses i{display:block;margin-top:5px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--accent) var(--fraction),#424448 var(--fraction))}
-#microDesc{margin:10px 0 14px;min-height:42px;line-height:1.5;font-size:12px}
-@media(max-width:480px){
- #micro{padding:14px 13px}
- #micro .row select{font-size:12px;padding:9px 22px 9px 6px;background-position:right 6px center}
- #grainClasses b{float:none;display:block;margin-top:3px}
- #micro .row button{padding:8px 9px;font-size:12px}
-}
-
 /* Both images follow one viewport while the divider stays in screen space. */
 #frame #line{transform:translateX(-50%);background:#fff;box-shadow:0 0 6px #090614aa;outline:none}
 #line::before{content:'';position:absolute;inset:0 -22px}
@@ -294,6 +272,21 @@ kbd{background:#121315;border:1px solid #444;padding:1px 5px;border-radius:4px}
  #exportDialog label{margin-top:9px}
  #exportDialog p{font-size:12px;line-height:1.45}
 }
+
+#scanExplain{display:block;font-size:13px;color:var(--muted);line-height:1.46;margin-top:8px}
+#scanProgress:not([hidden]){z-index:9;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:min(345px,95%);background:#1e1926f7;border:1px solid #55445e;box-shadow:0 8px 24px #08040f77;border-radius:11px;padding:11px 14px;color:var(--paper);pointer-events:none}
+#scanProgress .row{justify-content:space-between;gap:8px}
+#scanProgress b{font-weight:500;font-size:14px}
+#scanUnits{font:13px var(--mono);color:var(--accent)}
+#scanBar{height:10px;display:block;margin:5px 0;width:100%}
+#scanInfo,#scanLog{font-size:12px;color:var(--muted)}
+#stage:has(#scanProgress:not([hidden])) :is(#compareHint,#message){display:none}
+#filmGate #scanProgress{position:fixed}
+#exportDialog #scanProgress:not([hidden]){position:static;width:100%;transform:none;margin:10px 0;box-shadow:none}
+#scanLog{margin-top:10px}
+#scanLog summary{color:var(--accent);cursor:pointer}
+#scanEvents{padding-left:17px;margin:8px 0 2px}
+#scanEvents li+li{margin-top:5px}
 
 /* Full-screen film picker. No margins are reserved for the editor behind it. */
 #filmGate[hidden],#lensPanel[hidden]{display:none}
@@ -545,89 +538,6 @@ body.filmMode #roomTitle{font:600 23px/1.1 var(--display)}
  #tourNext,#tourHP5{margin-top:6px}
 }
 
-#scanExplain,#hpLab small{display:block;font-size:13px;color:var(--muted);line-height:1.46;margin-top:8px}
-#hp5Open{margin-top:14px;width:100%;color:var(--accent);border-color:#876d99}
-#hpLab [hidden],#hp5Open[hidden]{display:none!important}
-#hpLab{width:min(830px,96vw);max-height:94dvh;padding:clamp(14px,3vw,26px);overscroll-behavior:contain;scrollbar-width:thin}
-#hpLab .caps{color:var(--accent);margin-bottom:6px}
-#hpLab h2{font-size:clamp(26px,4vw,34px);line-height:1.1}
-#hpLab p{color:#cec8d2;margin:10px 0 16px}
-.hpLayout{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,1.58fr);gap:24px}
-#hpLab .segments{width:100%;display:flex}
-#hpLab .segments button{flex:1;padding:7px;font-size:13px}
-#hpLab select{width:100%}
-.hpTarget,#hpResult{display:flex;align-items:center;justify-content:center;background:#110f14;border-radius:9px;overflow:hidden}
-.hpTarget{margin-top:12px}
-#hpMap{display:block;max-height:205px;max-width:100%;cursor:crosshair;outline-offset:-3px;touch-action:none}
-#hpCoord{min-height:1.4em}
-#hpRun,#hpStop,#hpSave{width:100%;margin-top:14px}
-#hpLab progress{display:block;width:100%;margin-top:12px;accent-color:var(--accent);height:10px}
-#hpResult{width:100%;aspect-ratio:1;color:#c8b1d8;text-align:center;line-height:1.6;font-size:14px}
-#hpScan{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
-#hpViews{margin-top:12px}
-#hpReadout{min-height:2.92em}
-#hpLab .hpCheck{display:flex;align-items:center;gap:8px;color:var(--paper)}
-#hpCache{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0}
-#hpClear{color:var(--accent);font-size:12px;margin-top:4px;padding:5px 0}
-#hpTotals{margin:18px 0;color:var(--accent);font:13px/1.65 var(--mono)}
-#hpLab table{width:100%;border-collapse:collapse;font-size:clamp(11px,2.9vw,14px);text-align:right;font-variant-numeric:tabular-nums}
-#hpLab :is(td,th){padding:8px 2px;border-bottom:1px solid var(--line)}
-#hpLab th{font-weight:600;color:#c9abde}
-#hpLab :is(td,th):first-child{text-align:left}
-#hpLab .hpNote{border-top:1px solid var(--line);padding-top:14px;font-size:12px;margin:17px 0 0;color:#b3a6bf}
-@media(max-width:600px){.hpLayout{grid-template-columns:minmax(0,1fr);gap:16px}#hpMap{max-height:156px}#hpLab{max-height:94dvh}#hpLab label{margin-top:10px}}
-
-#scanProgress:not([hidden]){z-index:9;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:min(345px,95%);background:#1e1926f7;border:1px solid #55445e;box-shadow:0 8px 24px #08040f77;border-radius:11px;padding:11px 14px;color:var(--paper);pointer-events:none}
-#scanProgress .row{justify-content:space-between;gap:8px}
-#scanProgress b{font-weight:500;font-size:14px}
-#scanUnits{font:13px var(--mono);color:var(--accent)}
-#scanBar{height:10px;display:block;margin:5px 0;width:100%}
-#scanInfo,#scanLog{font-size:12px;color:var(--muted)}
-#stage:has(#scanProgress:not([hidden])) :is(#compareHint,#message){display:none}
-#filmGate #scanProgress{position:fixed}
-#exportDialog #scanProgress:not([hidden]){position:static;width:100%;transform:none;margin:10px 0;box-shadow:none}
-#scanLog{margin-top:10px}
-#scanLog summary{color:var(--accent);cursor:pointer}
-#scanEvents{padding-left:17px;margin:8px 0 2px}
-#scanEvents li+li{margin-top:5px}
-
-#hpTrack{margin:13px 0 4px;font-variant-numeric:tabular-nums}
-#hpTrack .row{color:var(--accent);font:12px var(--mono);justify-content:space-between}
-#hpLab #hpProgress{margin:5px 0 6px;height:12px}
-#hpWorkers{font-size:12px;line-height:1.5}
-#hpWorkers div+div{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
-#hpWorkers span{display:block;color:var(--muted)}
-#hpLive{padding:5%;width:100%;text-align:left}
-#hpNow{font:600 clamp(22px,4vw,32px)/1 var(--display);color:var(--paper)}
-#hpDetailInfo{font-size:13px;color:var(--muted);margin:10px 0 16px}
-#hpStepList{font-size:13px;display:grid;gap:4px}
-#hpStepList div{padding:4px 7px;border-left:2px solid var(--line);color:var(--muted)}
-#hpStepList .current{background:#382a43;color:var(--accent);border-left-color:var(--accent)}
-#hpHistory{margin-top:18px;background:#1b171f;color:var(--muted);padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:13px}
-#hpHistory summary{cursor:pointer;color:var(--accent)}
-#hpHistoryList{margin:0;padding:0 0 0 18px;columns:2;column-gap:32px}
-#hpHistoryList li{margin:3px 0;break-inside:avoid}
-#hpLab #hpDevices{margin:8px 0}
-@media(max-width:600px){#hpHistoryList{columns:1}#hpStepList{font-size:12px}#hpLive{padding:14px}#hpDetailInfo{margin:6px 0 9px}}
-
-#hpSetup{display:none}
-#hpLab.hpRunning .hpOptions{display:flex;flex-direction:column;justify-content:center;align-self:start;min-width:0}
-#hpLab.hpRunning .hpOptions>:not(#hpStop,#hpTrack,#hpStatus,#hpSetup,#hpProcess),#hpLab.hpRunning :is(#hpIntro,#hpViews,#hpSave){display:none}
-#hpLab.hpRunning #hpSetup{display:block;font-size:16px;color:var(--paper);margin-top:6px}
-#hpLab.hpRunning #hpStop{order:2}
-#hpLab.hpRunning #hpStatus{margin-top:0}
-#hpLab.hpRunning .hpLayout{margin-top:16px}
-#hpLab.hpRunning #hpReadout:empty{display:none}
-#hpLab #hpChemistry{font-size:13px;color:var(--paper)}
-#hpLab .hpOptions label{display:block;margin:10px 0 4px}
-#hpLab .hpOptions label.hpCheck{display:flex}
-#hpLab .hpOptions select{padding-block:7px}
-#hpLab .hpOptions,#hpLab .hpView{min-width:0}
-#hpLab #hpHistoryList,#hpStatus,#hpReadout{overflow-wrap:anywhere}
-#hpLab #hpTrack{background:#17141b;border-radius:9px;padding:12px;border:1px solid var(--line)}
-#hpLab.hpRunning #hpTrack{min-height:84px}
-@media(min-width:601px){#hpLab.hpRunning .hpOptions{position:sticky;top:0}}
-@media(max-width:600px){#hpLab.hpRunning #hpProcess{display:none}#hpLab.hpRunning .hpLayout{margin-top:8px}#hpLab .hpOptions select{font-size:16px}#hpLab #hpTrack{margin-top:9px}}
 </style></head>
 <body class="welcoming">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -742,66 +652,13 @@ body.filmMode #roomTitle{font:600 23px/1.1 var(--display)}
    </div>
    <div data-tag="Virtual film" data-number="HP5 Plus">
     <span>Readout / 02</span><h2>Back to the pad</h2>
-    <p>This example uses the HP5 preview negative and optical scanner. Choose HP5 Plus and open its physics lab to trace all seven layers on your own photo.</p>
+    <p>This print uses the HP5 Plus profile and the optical scanner. Try your own photo, then pinch or scroll to compare digital pixels with film grain.</p>
     <button class="accent" id="tourHP5">Try HP5 Plus <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
    </div>
   </div>
  </div>
 </div>
 
-<dialog id="hpLab" aria-labelledby="hpTitle">
- <div class="head"><div><div id="hpStock" class="caps">Ilford HP5 Plus · Experimental</div><h2 id="hpTitle">Seven-layer physics lab</h2></div><button class="close" aria-label="Close lab" data-icon="x"></button></div>
- <p id="hpIntro">Trace light, grow silver and fix the film on this device. The lab starts from your original photo and uses your exposure, storage and development settings. It leaves the preview negative unchanged.</p>
- <div class="hpLayout">
-  <div class="hpOptions">
-   <div class="segments" id="hpArea"><button data-val="0" class="on">Detail</button><button data-val="1">Whole frame</button></div>
-   <div id="hpDetail">
-    <div class="hpTarget"><canvas id="hpMap" width="480" height="320" tabindex="0" role="application" aria-label="Select region with arrow keys or tap on the image"></canvas></div>
-    <small id="hpCoord"></small>
-    <label for="hpWidth">Width on film</label>
-    <select id="hpWidth"><option value="32">32 µm</option><option value="64">64 µm</option><option selected value="128">128 µm</option><option value="256">256 µm</option><option value="512">512 µm</option></select>
-   </div>
-   <div id="hpFrame" hidden>
-    <p id="hpEstimate"></p>
-    <p>A full run can take days. Keep this tab open and your device awake. Closing the lab stops the run.</p>
-    <label class="hpCheck"><input type="checkbox" id="hpCache">Save finished tiles on this device</label>
-    <small>Tiles contain image data. To resume, reopen the same photo with the same settings and computation mode and check this box. Browser storage can be cleared or evicted.</small>
-    <button id="hpClear">Delete all saved lab tiles</button>
-   </div>
-   <label for="hpSamples">Light sampling</label>
-   <select id="hpSamples"><option value="1">1× · Standard</option><option value="4">4× · Finer</option><option value="16">16× · Finest</option></select>
-   <label for="hpBackend">Projection and scanner</label>
-   <select id="hpBackend"><option value="auto">Auto · GPU when available</option><option value="cpu">CPU only</option></select>
-   <small id="hpProcess"></small>
-   <button id="hpRun" class="accent">Simulate detail</button>
-   <div id="hpSetup"></div>
-   <button id="hpStop" class="outline" hidden>Stop</button>
-   <div id="hpTrack" hidden>
-    <div class="row"><span id="hpPercent"></span><span id="hpElapsed"></span></div>
-    <progress id="hpProgress" aria-label="Estimated simulation work completed" value="0" max="1"></progress>
-    <div id="hpWorkers"></div>
-   </div>
-   <small id="hpStatus" role="status"></small>
-  </div>
-  <div class="hpView">
-   <div id="hpResult"><div id="hpLive" hidden><div class="caps">Simulation steps</div><div id="hpNow"></div><div id="hpDetailInfo"></div><div id="hpStepList"></div></div><span id="hpPlaceholder">Choose a spot on the photo.<br>Simulate it to inspect the grains.</span><canvas id="hpScan" hidden></canvas></div>
-   <div id="hpViews" class="segments"><button data-val="0">Silver</button><button data-val="1">Negative</button><button data-val="2">Positive</button></div>
-   <small id="hpReadout"></small>
-   <button id="hpSave" class="outline" data-icon="download" disabled>Save PNG</button>
-  </div>
- </div>
- <details id="hpHistory" hidden><summary>Run details</summary>
-  <p id="hpDevices"></p><ol id="hpHistoryList"></ol>
- </details>
- <div id="hpStats" hidden>
-  <div id="hpTotals"></div>
-  <table><thead><tr><th>Layer</th><th>Dry µm</th><th>Wet µm</th><th title="Refractive index">Index</th><th>Absorbed</th></tr></thead><tbody id="hpLayers"></tbody></table>
-  <p id="hpChemistry" hidden></p>
-  <p id="hpEnergy"></p>
-  <button id="hpReport" class="outline" data-icon="download">Save measurements</button>
- </div>
- <p class="hpNote" id="hpNote">A model of HP5 Plus with estimated coatings and chemistry. The lab uses individual grain positions, three spectral bands and a numerical diffusion grid. The scan uses a square aperture. Grain scale, print controls and the fast scanner apply only to the preview.</p>
-</dialog>
 
 <div hidden id="filmGate" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="filmTitle">
  <div class="gateTop">
@@ -848,7 +705,6 @@ body.filmMode #roomTitle{font:600 23px/1.1 var(--display)}
    <div class="segments" id="views"><button data-val="0" class="on">Print</button><button data-val="1">Negative</button><button data-val="3" title="Developed silver before bleaching">Silver</button><button data-val="2">Developer</button></div>
    <div class="spread"></div>
    <button id="compare" data-icon="split" title="Compare with original (C)" aria-label="Compare with original" aria-pressed="false" aria-controls="line">Compare</button>
-   <button id="loupe" data-icon="loupe" title="Inspect crystals (M)">Microscope</button>
   </div>
   <div id="stage">
    <div id="frame">
@@ -874,7 +730,6 @@ body.filmMode #roomTitle{font:600 23px/1.1 var(--display)}
   <div class="under">
    <span id="fileName">Falcon 9 v1.1 - DSCOVR</span><span id="size"></span>
    <div class="spread"></div>
-   <button id="grainZoom" title="Jump to crystal scale (G)">Grain zoom</button>
    <button id="out" title="Zoom out" aria-label="Zoom out" data-icon="minus"></button>
    <button id="fit" title="Fit photo (0)">Fit</button>
    <button id="in" title="Zoom in" aria-label="Zoom in" data-icon="plus"></button>
@@ -908,7 +763,7 @@ body.filmMode #roomTitle{font:600 23px/1.1 var(--display)}
      <button data-val="0">Fast</button><button data-val="1">Optical</button>
     </div></div>
     <small id="scanExplain"></small>
-    <button id="hp5Open" class="outline" data-icon="film" aria-haspopup="dialog" hidden><span id="labLabel">HP5 physics lab</span></button>
+
     <details id="scanLog" hidden><summary>Last preview steps</summary><ol id="scanEvents"></ol></details>
    </div>
    <details id="storage">
@@ -1014,24 +869,16 @@ body.filmMode #roomTitle{font:600 23px/1.1 var(--display)}
  <button class="accent" id="sharePhoto" aria-describedby="shareNote" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></svg>Save or share</button>
  <button class="accent" id="download" data-icon="download">Download image</button>
 </dialog>
-<dialog id="micro"><div class="head"><h2>Crystal microscope</h2><button class="close" data-icon="x" aria-label="Close"></button></div>
- <div class="row"><select id="layer" aria-label="Light-sensitive layer"><option value="0">Red-sensitive layer</option><option value="1" selected>Green-sensitive layer</option><option value="2">Blue-sensitive layer</option></select>
- <select id="phase" aria-label="Microscope stage"><option value="0">Emulsion</option><option value="1">Latent</option><option value="2" selected>Developed</option></select></div>
- <div id="microImage"><canvas id="patch" width="720" height="720"></canvas><i id="siteRing" hidden></i></div>
- <div class="param depth"><label for="focus">Focus depth</label><output id="depthValue"></output><input id="focus" type="range" min="0" max="101" value="101"></div>
- <div id="microStats"></div><div id="grainClasses" aria-label="Active sites out of all sites in each class" hidden></div><p id="microDesc"></p>
- <div class="row"><button class="outline" id="pick" data-icon="target">Pick again</button><button class="accent" id="here">Zoom to silver</button></div>
-</dialog>
 <dialog id="about" aria-labelledby="about-title"><div class="head"><span class="studio-mark studio-large" aria-hidden="true"></span><div class="about-name"><h2 id="about-title">Fauxtonic Film</h2><strong>MobiCat Studios</strong></div><button class="close" data-icon="x" aria-label="Close"></button></div>
  <p>Open a JPEG, PNG, WebP or compatible camera RAW. Everything runs locally. Give a photo more light with Exposure, or extend development to grow more silver. The developer view maps the chemical bath left after ten steps.</p>
  <p>Choose a JPEG, PNG, WebP or compatible camera RAW. RAW conversion runs on this device using camera white balance and 16-bit color. The app reduces very large images to fit device limits. Camera models and compression variants can differ within the same file type.</p>
- <p>Hold <kbd>Space</kbd> for the original, use <kbd>C</kbd> for a movable split, <kbd>M</kbd> to sample crystals, or <kbd>0</kbd> to fit. Scroll over the photo to zoom and drag to pan. Double-click a slider label to reset it.</p>
+ <p>Hold <kbd>Space</kbd> for the original, use <kbd>C</kbd> for a movable split, or <kbd>0</kbd> to fit. Pinch or scroll over the photo to zoom and drag to pan. Double-click a slider label to reset it.</p>
  <h3>Inside the simulation</h3>
  <p>Your photograph goes straight to the selected film. Open Film age to try storage before exposure. Time, temperature and humidity affect estimated sensitivity and fog. These are illustrative aging rates, not measurements of a particular roll.</p>
- <p>The preview uses one light-sensitive record for monochrome or three for color. Optical scanning integrates transmitted light over a finite aperture and pixel area. The separate physics lab traces light through a seven-layer HP5 model or a Portra 400 color stack. Layer dimensions and transport rates include estimates.</p>
- <p>Press <kbd>G</kbd> for grain zoom. Silver shows the metal deposits before bleaching. In the microscope, move over a grain to read its permanent identifier. The right end of Focus depth shows every depth in the selected layer.</p>
+ <p>The preview uses one light-sensitive record for monochrome or three for color. Optical scanning integrates transmitted light over a finite aperture and pixel area. Fast reads the same negative with a simpler calculation. Choose either scanner in the darkroom.</p>
+ <p>Pinch or scroll to see the grains. Silver shows the metal deposits before bleaching.</p>
  <p>fgrain traces a reference patch to calibrate photon absorption for each grain class. Fauxtonic Film exposes representative grain sites across the frame once and stores the results. Film-Sim supplies the spectral model, Halide the sampling tools and Filmulator the developer equations. At wide scales the scanner averages the stored deposits. Up close it resolves individual silver shapes and dye clouds.</p>
- <p>Exposure and development controls change the negative. Print adjustments only affect the print. Save negative writes a .silver file with the full frame, development field and comparison preview. Use Open to scan it later. Brand-inspired stocks use estimated grain populations. Open Stock details for manufacturer references. The three counters in the microscope show exposed sites out of all sites in each size class. Auto metering follows the film speed, while a higher manual exposure index gives the film less light. Coating variation controls uneven sensitivity, scatter and fog.</p>
+ <p>Exposure and development controls change the negative. Print adjustments only affect the print. Save negative writes a .silver file with the full frame, development field and comparison preview. Use Open to scan it later. Brand-inspired stocks use estimated grain populations. Open Stock details for manufacturer references. Auto metering follows the film speed, while a higher manual exposure index gives the film less light. Coating variation controls uneven sensitivity, scatter and fog.</p>
  <details><summary>Credits &amp; open-source licenses</summary>
  <p>Fauxtonic Film by MobiCat Studios · GPL-3.0-or-later. RAW support uses LibRaw via libraw-wasm-nothread. SpaceX launch and NASA portrait of Eileen Collins via scikit-image, public domain.</p>
  <pre id="credits"></pre></details>
@@ -1051,7 +898,7 @@ body.filmMode #roomTitle{font:600 23px/1.1 var(--display)}
  <h3>How to compare your own photo</h3>
  <p>Pick a film, then open a picture with dark areas and small bright lights. Keep the exposure, storage and seed fixed as you switch stocks. Open <strong>Film age</strong> to see what years in a refrigerator or a hot room do to the same emulsion.</p>
  <h3>When do pixels become visible?</h3>
- <p>Pinch or scroll into an edge and drag the divider across it. On the left, the input resolves into square pixels. On the right, the same area resolves into the simulated grains that formed the print. Tap <strong>Grain zoom</strong> to go straight there. To find the same pattern later, save a negative.</p>
+ <p>Pinch or scroll into an edge and drag the divider across it. On the left, the input resolves into square pixels. On the right, the same area resolves into the simulated grains that formed the print. To find the same pattern later, save a negative.</p>
  <h3>What stays on your device?</h3>
  <p>The app reads your photo and develops the negative in your browser. It never uploads the photo. Shared files go to the destination you choose. A saved negative includes the file name and a preview. Sponsor links open separately, without a referrer.</p>
  <p class="guideCredit">Simulated interpretations of film stocks. Sample photograph by SpaceX, Falcon 9 and DSCOVR.</p>
@@ -1937,6 +1784,7 @@ class Lab {
    }
  }
  index(s){
+   physicalScanner.reset(this);
    const g=this.g;
    this.pass(2,'mass',{sites:'sites',tank:'bath'},{...stockParams(s),mono:stockList[s.stock].mono||0},this.nx,this.ny);
    g.bindFramebuffer(g.FRAMEBUFFER,null);g.activeTexture(g.TEXTURE0);
@@ -2357,7 +2205,7 @@ void main(){
    const samples=new Float32Array(width*(phases+1)*4);
    for(let j=0;j<=phases;j++)for(let c=0;c<3;c++)
      weights(samples,j*width*4+c,4,rad,j/phases,step,pixel,mono?550:lines[c]);
-   lab.alloc(key,width,phases+1,samples);
+   if(lab)lab.alloc(key,width,phases+1,samples);
    const chunks=[];
    for(let i=0;i<count;i+=length){
      const center=origin+i*detectorStep;
@@ -2365,14 +2213,24 @@ void main(){
      const cells=Math.ceil((n-1)*detectorStep)+2*rad+6;
      chunks.push({i,n,lower,cells,params:{start:center-lower,stepSample:detectorStep,windowSize:width}});
    }
-   return {length,extent,chunks};
+   return {length,extent,chunks,samples,width};
  }
  const resources=new WeakMap();
+ function programs(lab){
+   if(!resources.has(lab))resources.set(lab,sources().map(src=>compile(lab,src)));
+   return resources.get(lab);
+ }
+ function paperPass(lab,s,view,w,h){
+   const st=stockList[s.stock];
+   lab.pass(programs(lab)[3],'output',{scan:'resolved',cal:'cal'},{
+     ...materials(st),mode:view,grade:paperGrade[st.id]||1,contrast:s.contrast/100*(st.gamma||1),sat:st.sat*s.color/100,
+     offset:s.lift*.003},w,h);
+   lab.check();
+ }
  function* render(lab,s,view,rect,w,h){
    const st=stockList[s.stock],mono=st.mono||0;
    if(st.reversal||view>1)throw Error('Select Print or Negative on a negative stock.');
-   if(!resources.has(lab))resources.set(lab,sources().map(src=>compile(lab,src)));
-   const [density,xPass,yPass,output]=resources.get(lab);
+   const [density,xPass,yPass]=programs(lab);
    const g=lab.g,optics=materials(st);
    const temp=['psX','psY','psRed','psGreen','psBlue','psRows','psTile'];
    const channels={redTex:'psRed',greenTex:'psGreen',blueTex:'psBlue'};
@@ -2415,10 +2273,7 @@ void main(){
        g.copyTexSubImage2D(g.TEXTURE_2D,0,x.i,y.i,0,0,x.n,y.n);
        if(++done<total)yield {done,total,step};
      }
-     lab.pass(output,'output',{scan:'resolved',cal:'cal'},{
-       ...optics,mode:view,grade:paperGrade[st.id]||1,contrast:s.contrast/100*(st.gamma||1),sat:st.sat*s.color/100,
-       offset:s.lift*.003},w,h);
-     lab.check();
+     paperPass(lab,s,view,w,h);
    }finally{
      for(const key of temp){
        if(lab.tex[key])g.deleteTexture(lab.tex[key]);
@@ -2445,7 +2300,7 @@ void main(){
      }
    }finally{g.deleteSync(fence)}
  }
- async function scanAsync(lab,s,view,rect,w,h,progress){
+ async function scanGL(lab,s,view,rect,w,h,progress){
    const count=stockList[s.stock].density*lab.pitch**2/(16*stockParams(s).sizeFactor**2);
    let batch=Math.max(1,Math.min(16,Math.floor(256/count)));
    let submitted=0,tile,started=performance.now();
@@ -2464,2125 +2319,420 @@ void main(){
    await finishBatch(lab.g);
    progress?.(1,tile?{...tile,done:tile.total}:{done:1,total:1});
  }
- return {patch,scan,scanAsync,weights,reach,mirror};
-})();
-
-// Fauxtonic Film • GPL-3.0-or-later
-// Numerical back end for finite, developed film patches. No screen pixels,
-// tone curves, synthetic noise or resampling of the worker's grain decisions.
-const ReferenceGPU=(()=>{
- // Yield to input and GPU completion without nesting timers. A busy GPU
- // switches to timed polling after a few turns of the event loop.
- const tick=(()=>{
-   const channel=new MessageChannel(),pending=[];
-   channel.port1.onmessage=()=>pending.shift()();
-   return ()=>new Promise(resolve=>{pending.push(resolve);channel.port2.postMessage(0)});
- })();
- let context,queue=Promise.resolve();
-
- // Serialize GL tasks. Whole-frame workers can finish tiles simultaneously.
- // Keep their chemistry parallel but bound live GL memory to a single tile.
- function run(options,compute){
-   const {backend='auto',signal,onProgress}=options;
-   if(!['auto','cpu','gpu'].includes(backend))throw Error('Unknown reference backend.');
-   let mode,reason='',previous=0,callbackFailed=false;
-   function report(stage,fraction,substep,steps,unit){
-     signal?.throwIfAborted();
-     previous=Math.max(previous,fraction);
-     try{onProgress?.({stage,fraction:previous,backend:mode,reason,substep,steps,unit})}
-     catch(e){callbackFailed=true;throw e}
-     signal?.throwIfAborted();
+ // Cache only completed detector measurements, upstream of the print curve.
+ // One small LRU per context. An exposure or bath revision retires every entry.
+ const measured=new WeakMap();
+ const budget=(navigator.deviceMemory<=4||navigator.maxTouchPoints>0?20:64)*1024*1024;
+ function reset(lab){
+   const cache=measured.get(lab);
+   if(cache)for(const entry of cache.values())lab.g.deleteTexture(entry.tex);
+   measured.delete(lab);
+   opticalCompute.invalidate(lab);
+ }
+ function transfer(lab,src,dest,w,h){
+   const g=lab.g;
+   g.bindFramebuffer(g.FRAMEBUFFER,lab.fbo);
+   g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,src,0);
+   g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,dest);
+   g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);
+   lab.check();
+ }
+ function remember(lab,key,w,h,backend){
+   const bytes=w*h*8,g=lab.g;
+   if(bytes>budget)return;
+   const cache=measured.get(lab)||new Map();
+   measured.set(lab,cache);
+   let free=budget;
+   for(const v of cache.values())free-=v.bytes;
+   while(bytes>free||cache.size>=5){
+     const [k,v]=cache.entries().next().value;
+     cache.delete(k);free+=v.bytes;g.deleteTexture(v.tex);
    }
-   async function execute(gpu){
-     mode=gpu?'WebGL 2':'CPU';
-     signal?.throwIfAborted();
-     const dev=gpu?device():null;
-     const task={dev,report,signal};
-     try{
-       const result=await compute(task);
-       report('Complete',1);
-       return {...result,backend:mode,reason};
-     }finally{dev?.release()}
+   const tex=g.createTexture();
+   if(!tex)return;
+   try{
+     g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tex);
+     g.texStorage2D(g.TEXTURE_2D,1,g.RGBA16F,w,h);
+     if(g.getError()!==g.NO_ERROR){g.deleteTexture(tex);return}
+     transfer(lab,lab.tex.resolved,tex,w,h);
+     cache.set(key,{bytes,tex,backend});
+   }catch(e){g.deleteTexture(tex);if(g.isContextLost())throw e}
+ }
+ async function scanAsync(lab,s,view,rect,w,h,progress){
+   const key=JSON.stringify([lab.revisions,lab.nx,lab.ny,lab.pitch,s.stock,s.seed,s.grain,s.scannerStep??2,...rect,w,h]);
+   const cache=measured.get(lab),entry=cache?.get(key);
+   lab.opticalReason='';
+   if(entry){
+     cache.delete(key);cache.set(key,entry);
+     lab.opticalBackend=entry.backend;
+     lab.opticalCached=true;
+     progress(0,{backend:entry.backend,cached:true});
+     transfer(lab,entry.tex,lab.tex.resolved,w,h);
+     paperPass(lab,s,view,w,h);
+     progress(1,{backend:entry.backend,cached:true});
+     return;
    }
-   const job=async()=>{
-     if(backend!=='cpu'){
-       try{return await execute(true)}
-       catch(e){
-         signal?.throwIfAborted();
-         if(callbackFailed||e.name==='AbortError'||backend==='gpu')throw e;
-         reason=e.message||'GPU computation failed';
-       }
-     }
-     return execute(false);
+   lab.opticalCached=false;
+   let last=0;
+   const report=(fraction,tile,backend)=>{
+     lab.opticalBackend=backend;
+     last=Math.max(fraction,last);
+     progress(last,{...tile,backend});
    };
-   if(backend==='cpu')return job();
-   const ready=queue.then(job);
-   queue=ready.then(()=>{},()=>{});
-   return ready;
+   const st=stockList[s.stock],model=stockParams(s);
+   const parts=Math.max(1,Math.round(st.density*lab.pitch**2/(16*model.sizeFactor**2)));
+   const used=await opticalCompute.tryScan({lab,s,st,model,rect,w,h,parts,optics:materials(st),axis,
+     progress:(f,info)=>report(f,info,'WebGPU')});
+   if(used)paperPass(lab,s,view,w,h);
+   else await scanGL(lab,s,view,rect,w,h,(f,info)=>report(f,info,'WebGL 2'));
+   remember(lab,key,w,h,lab.opticalBackend);
  }
-
- const vertex=`#version 300 es
- void main(){
-   gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);
- }`;
- const header=`#version 300 es
- precision highp float;
- precision highp int;
- precision highp sampler2D;
- `;
- function device(){
-   if(!context||context.g.isContextLost()){
-     const canvas=typeof OffscreenCanvas==='function'?new OffscreenCanvas(1,1):document.createElement('canvas');
-     const g=canvas.getContext('webgl2',{antialias:false,depth:false,stencil:false});
-     if(!g||!g.getExtension('EXT_color_buffer_float'))throw Error('Floating-point WebGL 2 unavailable.');
-     g.disable(g.DITHER);
-     context={g,programs:new Map(),max:g.getParameter(g.MAX_TEXTURE_SIZE)};
-   }
-   const {g,programs,max}=context,resources=[];
-   function check(){
-     const error=g.getError();
-     if(error!==g.NO_ERROR||g.isContextLost())throw Error('WebGL 2 reference pass failed ('+error+').');
-   }
-   function release(){
-     g.disable(g.BLEND);
-     g.bindVertexArray(null);g.bindFramebuffer(g.FRAMEBUFFER,null);
-     for(const destroy of resources)destroy();
-   }
-   function program(fragment,source=vertex){
-     if(!programs.has(fragment)){
-       const p=g.createProgram();
-       try{
-         for(const [type,code] of [[g.VERTEX_SHADER,source],[g.FRAGMENT_SHADER,header+fragment]]){
-           const shader=g.createShader(type);
-           g.shaderSource(shader,code);g.compileShader(shader);g.attachShader(p,shader);g.deleteShader(shader);
-           if(!g.getShaderParameter(shader,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(shader));
-         }
-         g.linkProgram(p);
-         if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));
-         programs.set(fragment,p);
-       }catch(e){g.deleteProgram(p);throw e}
-     }
-     const p=programs.get(fragment);
-     g.useProgram(p);
-     return name=>g.getUniformLocation(p,name);
-   }
-   function texture(w,h,data=null,mono=false){
-     if(w>max||h>max)throw Error('Reference patch exceeds GPU texture limit.');
-     const tex=g.createTexture();
-     resources.push(()=>g.deleteTexture(tex));
-     g.bindTexture(g.TEXTURE_2D,tex);
-     g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);
-     g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);
-     g.texImage2D(g.TEXTURE_2D,0,mono?g.R32F:g.RGBA32F,w,h,0,mono?g.RED:g.RGBA,g.FLOAT,data);
-     check();
-     return tex;
-   }
-   function use(unit,location,tex){
-     g.activeTexture(g.TEXTURE0+unit);
-     g.bindTexture(g.TEXTURE_2D,tex);g.uniform1i(location,unit);
-   }
-   function target(...textures){
-     const f=g.createFramebuffer();
-     resources.push(()=>g.deleteFramebuffer(f));
-     g.bindFramebuffer(g.FRAMEBUFFER,f);
-     g.drawBuffers(textures.map((tex,i)=>{
-       g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0+i,g.TEXTURE_2D,tex,0);
-       return g.COLOR_ATTACHMENT0+i;
-     }));
-     if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)
-       throw Error('Floating-point framebuffer unavailable.');
-     return f;
-   }
-   async function fence(signal){
-     const sync=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);
-     if(!sync)throw Error('Reference GPU lost synchronization.');
-     g.flush();
-     try{
-       for(let i=0;;i++){
-         if(i<5)await tick();else await new Promise(resolve=>setTimeout(resolve,1));
-         signal?.throwIfAborted();
-         const status=g.clientWaitSync(sync,0,0);
-         if(status===g.WAIT_FAILED||g.isContextLost())throw Error('Reference GPU synchronization failed.');
-         if(status!==g.TIMEOUT_EXPIRED)break;
-       }
-       check();
-     }finally{g.deleteSync(sync)}
-   }
-   function read(out,n,h,offset,channels,attachment,rgba){
-     g.readBuffer(g.COLOR_ATTACHMENT0+attachment);
-     g.readPixels(0,0,n,h,g.RGBA,g.FLOAT,rgba);
-     check();
-     for(let i=0,j=offset;i<n*h*4;i+=4){
-       out[j++]=rgba[i];
-       if(channels===3){out[j++]=rgba[i+1];out[j++]=rgba[i+2]}
-     }
-   }
-   return {g,check,release,resources,program,texture,use,target,fence,read};
- }
-
- // Both paths sample the same biweight at the four quadrant centers of
- // each source cell. Cloud mass is integrated decadic density × µm².
- const cloudVertex=header+`
- layout(location=0) in vec4 cloud;
- layout(location=1) in float channel;
- uniform vec2 extent;
- uniform float stepUm,yOrigin;
- flat out vec3 centerR2;
- flat out vec3 strength;
- void main(){
-   vec2 corner=vec2((gl_VertexID & 1)==0?-1.:1.,gl_VertexID<2?-1.:1.);
-   // A conservative quad covers all samples regardless of raster edge rules.
-   vec2 p=cloud.xy-vec2(0.,yOrigin)+corner*(cloud.z+stepUm);
-   gl_Position=vec4(2.*p/extent-1.,0.,1.);
-   centerR2=vec3(cloud.xy,cloud.z*cloud.z);
-   strength=vec3(0.);
-   strength[int(channel)]=cloud.w*(3./3.141592653589793)/centerR2.z;
- }`;
- const cloudFragment=`
- uniform float stepUm,yOrigin;
- flat in vec3 centerR2;
- flat in vec3 strength;
- out vec4 density;
- void main(){
-   vec2 d=gl_FragCoord.xy*stepUm+vec2(0.,yOrigin)-centerR2.xy;
-   float t=max(0.,1.-dot(d,d)/centerR2.z);
-   density=vec4(strength*(t*t),0.);
- }`;
- const transmitFragment=`
- uniform sampler2D density;
- uniform mat3 direct;
- uniform vec3 base;
- layout(location=0) out vec4 dye;
- layout(location=1) out vec4 transmitted;
- void main(){
-   ivec2 pos=2*ivec2(gl_FragCoord.xy);
-   vec3 D=vec3(0.),T=vec3(0.);
-   for(int y=0;y<2;y++)for(int x=0;x<2;x++){
-     vec3 sampleD=texelFetch(density,pos+ivec2(x,y),0).rgb;
-     D+=sampleD;
-     T+=exp(-2.302585092994046*(base+direct*sampleD));
-   }
-   dye=vec4(.25*D,1.);
-   transmitted=vec4(.25*T,1.);
- }`;
-
- async function projectGL({size:n,sideUm,clouds:c,stats},dye,transmission,{dev,report,signal}){
-   const {g,resources,texture,target,program,use,fence,read}=dev;
-   if(!g.getExtension('EXT_float_blend'))throw Error('32-bit floating-point blending unavailable.');
-   const b=Math.min(n,Math.floor(1048576/n)),step=sideUm/(2*n);
-   const density=texture(n*2,b*2),raw=target(density);
-   const result=target(texture(n,b),texture(n,b));
-   const rgba=new Float32Array(4*n*b);
-   const vao=g.createVertexArray(),buf=g.createBuffer();
-   resources.push(()=>g.deleteVertexArray(vao),()=>g.deleteBuffer(buf));
-   g.bindVertexArray(vao);
-   g.bindBuffer(g.ARRAY_BUFFER,buf);
-   const packed=new Float32Array(5*131072);
-   g.bufferData(g.ARRAY_BUFFER,packed.byteLength,g.STREAM_DRAW);
-   for(let i=0;i<2;i++){
-     g.enableVertexAttribArray(i);
-     g.vertexAttribPointer(i,i===0?4:1,g.FLOAT,false,20,i*16);
-     g.vertexAttribDivisor(i,1);
-   }
-   for(let row=0;row<n;row+=b){
-     const h=Math.min(n-row,b),top=2*row*step,bottom=2*(row+h)*step;
-     g.bindVertexArray(vao);
-     g.bindFramebuffer(g.FRAMEBUFFER,raw);
-     g.viewport(0,0,n*2,h*2);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
-     g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);
-     const p=program(cloudFragment,cloudVertex);
-     g.uniform2f(p('extent'),sideUm,bottom-top);
-     g.uniform1f(p('stepUm'),step);g.uniform1f(p('yOrigin'),top);
-     const count=c.x.length;
-     for(let i=0;i<count;){
-       let k=0,cost=0;
-       // Bound queued fragment work for dense or highly magnified samples.
-       while(i<count&&k<packed.length&&cost<64000000){
-         const j=i++,r=c.radius[j],y=c.y[j];
-         if(y+r<=top||y-r>=bottom)continue;
-         packed[k++]=c.x[j];packed[k++]=y;packed[k++]=r;
-         packed[k++]=c.mass[j];packed[k++]=c.channel[j];
-         cost+=(2*r/step+3)**2;
-       }
-       if(k){
-         g.bufferSubData(g.ARRAY_BUFFER,0,packed,0,k);
-         g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,k/5);
-         await fence(signal);
-       }
-       report('Accumulating overlapping dye clouds',(row+.84*h*i/count)/n*.95,i,count,'clouds');
-     }
-     g.disable(g.BLEND);g.bindVertexArray(null);
-     g.bindFramebuffer(g.FRAMEBUFFER,result);
-     g.viewport(0,0,n,h);
-     const q=program(transmitFragment);
-     use(0,q('density'),density);
-     g.uniform3fv(q('base'),stats.baseRGB);g.uniformMatrix3fv(q('direct'),false,stats.direct);
-     report('Integrating RGB transmission',(row+.85*h)/n*.95,row,n,'rows');
-     g.drawArrays(g.TRIANGLES,0,3);
-     await fence(signal);
-     read(dye,n,h,3*n*row,3,0,rgba);
-     read(transmission,n,h,3*n*row,3,1,rgba);
-     report('Integrating RGB transmission',(row+h)/n*.95,row+h,n,'rows');
-   }
- }
-
- async function projectCPU({size:n,sideUm,clouds:c,stats},dye,transmission,{report}){
-   const b=Math.min(n,Math.floor(1048576/n)),step=sideUm/(2*n);
-   const plane=new Float32Array(12*n*b),{baseRGB:base,direct:m}=stats;
-   let start=performance.now();
-   for(let row=0;row<n;row+=b){
-     const h=Math.min(b,n-row);
-     plane.fill(0);
-     for(let i=0;i<c.x.length;i++){
-       const x=c.x[i],y=c.y[i],r=c.radius[i],inv=1/(r*r),a=3/Math.PI*inv*c.mass[i];
-       const x0=Math.max(0,Math.ceil((x-r)/step-.5)),x1=Math.min(2*n-1,Math.floor((x+r)/step-.5));
-       const y0=Math.max(2*row,Math.ceil((y-r)/step-.5)),y1=Math.min(2*(row+h)-1,Math.floor((y+r)/step-.5));
-       for(let v=y0;v<=y1;v++){
-         const line=1-((v+.5)*step-y)**2*inv;
-         for(let u=x0,j=3*((v-2*row)*2*n+x0)+c.channel[i];u<=x1;u++,j+=3){
-           const t=line-((u+.5)*step-x)**2*inv;
-           if(t>0)plane[j]+=a*t*t;
-         }
-       }
-       if((i%128===0&&performance.now()-start>=12)||i+1===c.x.length){
-         report('Accumulating overlapping dye clouds',(row+.84*h*(i+1)/c.x.length)/n*.95,i+1,c.x.length,'clouds');
-         await tick();start=performance.now();
-       }
-     }
-     report('Integrating RGB transmission',(row+.85*h)/n*.95,row,n,'rows');
-     for(let v=0;v<h;v++){
-       for(let u=0;u<n;u++){
-         const id=3*((row+v)*n+u);
-         for(let sy=0;sy<2;sy++)for(let sx=0;sx<2;sx++){
-           const j=3*((2*v+sy)*2*n+2*u+sx);
-           for(let k=0;k<3;k++){
-             dye[id+k]+=.25*plane[j+k];
-             transmission[id+k]+=.25*Math.exp(-Math.LN10*(base[k]+m[k]*plane[j]+m[k+3]*plane[j+1]+m[k+6]*plane[j+2]));
-           }
-         }
-       }
-       if(performance.now()-start>=12||v+1===h){
-         report('Integrating RGB transmission',(row+.85*h+.15*(v+1))/n*.95,row+v+1,n,'rows');
-         await tick();start=performance.now();
-       }
-     }
-   }
- }
-
- function checkInput({size,sideUm}){
-   if(!Number.isInteger(size)||size<1||size>4096||!Number.isFinite(sideUm)||sideUm<=0)
-     throw Error('Invalid reference film patch.');
- }
- function project(result,options={}){
-   checkInput(result);
-   const {size,clouds,stats}=result;
-   if(!clouds?.x||['y','radius','mass','channel'].some(key=>clouds[key]?.length!==clouds.x.length)||
-     stats?.baseRGB?.length!==3||stats.direct?.length!==9)throw Error('Invalid dye cloud records.');
-   return run(options,async task=>{
-     task.report('Projecting developed dye clouds',0);
-     const dye=new Float32Array(3*size*size),transmission=new Float32Array(dye.length);
-     await (task.dev?projectGL:projectCPU)(result,dye,transmission,task);
-     task.report('Measuring negative density',.95);
-     let light=0,od=0,start=performance.now();
-     for(let i=0;i<transmission.length;i++){
-       const value=transmission[i];
-       if(!(value>0)||!Number.isFinite(value))throw Error('Invalid computed film transmission.');
-       light+=value;od-=Math.log10(value);
-       if((i&65535)===65535&&performance.now()-start>=12){
-         task.report('Measuring negative density',.95+.05*(i+1)/transmission.length,
-           i+1,transmission.length,'band samples');
-         await tick();start=performance.now();
-       }
-     }
-     stats.meanDensity=od/transmission.length;
-     stats.integratedDensity=-Math.log10(light/transmission.length);
-     stats.baseDensity=(stats.baseRGB[0]+stats.baseRGB[1]+stats.baseRGB[2])/3;
-     return {...result,dye,transmission};
-   });
- }
- // Build the finite source × detector integrals with the scanner's native
- // double-precision quadrature. Fold reflected edges before GPU conversion.
- // Remember just one small table across a whole-frame run. It depends
- // only on the geometry and wavelengths and contains no image samples.
- let lastTable;
- async function detector({size,sideUm},n,channels,{dev:gl,report}){
-   const key=[size,sideUm,n,channels,!!gl].join('/');
-   if(lastTable?.key===key)return lastTable;
-   const {weights,reach,mirror}=physicalScanner,step=sideUm/size,pixel=sideUm/n;
-   const nm=channels===1?[550]:[650,550,450],rad=reach(step,pixel,nm[0]);
-   const taps=Math.min(size,2*rad+1);
-   const first=new Int32Array(n),line=new Float64Array(2*rad+1),row=new Float64Array(taps);
-   const coeff=gl?new Float32Array(n*taps*4):new Float64Array(n*taps*channels);
-   let start=performance.now();
-   for(let j=0;j<n;j++){
-     const center=(j+.5)*size/n-.5,base=Math.floor(center);
-     const origin=first[j]=Math.max(0,Math.min(size-taps,base-rad));
-     if(gl)coeff[4*j*taps+3]=origin;
-     for(let k=0;k<channels;k++){
-       weights(line,0,1,rad,center-base,step,pixel,nm[k]);
-       row.fill(0);
-       for(let i=-rad;i<=rad;i++)row[mirror(base+i,size)-origin]+=line[i+rad];
-       if(gl){
-         for(let i=0;i<taps;i++)coeff[(j*taps+i)*4+k]=row[i];
-       }else coeff.set(row,(j*channels+k)*taps);
-     }
-     if((j&15)===15&&performance.now()-start>=12){
-       report('Integrating aperture and detector footprints',.1*(j+1)/n,j+1,n,'positions');
-       await tick();start=performance.now();
-     }
-   }
-   const table={key,first,coeff,taps};
-   if(coeff.byteLength<=4194304)lastTable=table;
-   return table;
- }
-
- const scanFragment=`
- uniform sampler2D film,coeff;
- uniform bool vertical;
- uniform int taps;
- out vec4 readout;
- void main(){
-   ivec2 p=ivec2(gl_FragCoord.xy);
-   int j=vertical?p.y:p.x;
-   int first=int(texelFetch(coeff,ivec2(0,j),0).a);
-   vec3 sum=vec3(0.);
-   for(int k=0;k<taps;k++){
-     ivec2 src=vertical?ivec2(p.x,first+k):ivec2(first+k,p.y);
-     sum+=texelFetch(film,src,0).rgb*texelFetch(coeff,ivec2(k,j),0).rgb;
-   }
-   readout=vec4(sum,1.);
- }`;
- const scanLabel=['Integrating horizontal diffraction','Integrating vertical diffraction'];
- async function scanGL({transmission,size},out,n,channels,{coeff,taps},{dev,report,signal}){
-   const {g,texture,program,target,use,read,fence}=dev;
-   let raw=transmission;
-   if(channels===3){
-     raw=new Float32Array(4*size*size);
-     for(let i=0,j=0;i<raw.length;i+=4){
-       raw[i]=transmission[j++];raw[i+1]=transmission[j++];raw[i+2]=transmission[j++];
-     }
-   }
-   const input=texture(size,size,raw,channels===1),lut=texture(taps,n,coeff);
-   const tmp=texture(n,size),result=texture(n,n);
-   const p=program(scanFragment);
-   use(1,p('coeff'),lut);g.uniform1i(p('taps'),taps);
-   // Limit the work between GPU fences on slow or shared devices.
-   const rows=Math.max(1,Math.floor(64000000/(n*taps)));
-   for(let axis=0;axis<2;axis++){
-     target(axis?result:tmp);
-     use(0,p('film'),axis?tmp:input);
-     g.uniform1i(p('vertical'),axis);
-     const height=axis?n:size;
-     for(let y=0;y<height;y+=rows){
-       report(scanLabel[axis],.1+.85*((axis?size:0)+y)/(size+n),y,height,'rows');
-       g.viewport(0,y,n,Math.min(rows,height-y));
-       g.drawArrays(g.TRIANGLES,0,3);
-       await fence(signal);
-     }
-     report(scanLabel[axis],.1+.85*((axis?size:0)+height)/(size+n),height,height,'rows');
-   }
-   report('Reading optical detector',.95);
-   read(out,n,n,0,channels,0,new Float32Array(4*n*n));
- }
- async function scanCPU({transmission,size},out,n,channels,{first,coeff,taps},{report}){
-   // Transposed intermediate for contiguous CPU sweeps along both axes.
-   const tmp=new Float32Array(size*n*channels);
-   let start=performance.now();
-   for(let axis=0;axis<2;axis++){
-     const src=axis?tmp:transmission,dst=axis?out:tmp,height=axis?n:size;
-     for(let j=0;j<n;j++){
-       if(j===0||performance.now()-start>=12){
-         report(scanLabel[axis],.1+.85*((axis?size:0)+height*j/n)/(size+n),j,n,axis?'rows':'columns');
-         await tick();start=performance.now();
-       }
-       for(let k=0;k<channels;k++){
-         const offset=(j*channels+k)*taps;
-         for(let y=0;y<height;y++){
-           let light=0;
-           for(let i=0,p=(y*size+first[j])*channels+k;i<taps;i++,p+=channels)
-             light+=coeff[offset+i]*src[p];
-           dst[(j*height+y)*channels+k]=light;
-         }
-       }
-     }
-     report(scanLabel[axis],.1+.85*((axis?size:0)+height)/(size+n),n,n,axis?'rows':'columns');
-   }
- }
- function scan(result,n=result.size,options={}){
-   checkInput(result);
-   const {transmission,size,sideUm,stats}=result,channels=transmission.length/(size*size);
-   if((channels!==1&&channels!==3)||!Number.isInteger(n)||n<1||n>4096)
-     throw Error('Invalid reference detector dimensions.');
-   return run(options,async task=>{
-     task.report('Integrating aperture and detector footprints',0);
-     const table=await detector(result,n,channels,task),out=new Float32Array(n*n*channels);
-     await (task.dev?scanGL:scanCPU)(result,out,n,channels,table,task);
-     return {transmission:out,size:n,sideUm,stats};
-   });
- }
- return Object.freeze({project,scan});
+ return {patch,scan,scanAsync,weights,reach,mirror,reset};
 })();
 
 // Fauxtonic Film • GPL-3.0-or-later
-// HP5 Plus reference patch. Coordinates are dry µm, concentrations mol/m³,
-// time seconds and optical density log10. See HP5.md for sources and limits.
-const HP5=(()=>{
- 'use strict';
- // Entire numerical kernel is self-contained so it can run in a disposable
- // local worker or, for reproducibility tests, synchronously in Node.
- function solve(input,progress=()=>{},reuse=null,observe=null){
-  const started=performance.now();
-  const {field,settings:s,stock,sideUm:side,size,samples,storage}=input;
-  const model=stock.model;
-  const pi=Math.PI,tau=2*pi,ln10=Math.LN10;
-  const floor=Math.floor,min=Math.min,max=Math.max,abs=Math.abs,sqrt=Math.sqrt;
-  const clamp=(v,lo,hi)=>min(hi,max(lo,v));
-  const float=n=>new Float64Array(n);
-  const f32=n=>new Float32Array(n);
-  const u8=n=>new Uint8Array(n);
-  const width=1000*s.format*min(1,field.w/field.h),height=1000*s.format*min(1,field.h/field.w);
-  if(!input.allowOutside&&side>min(width,height))throw Error('Choose a smaller patch for this image.');
-  // The requested center may land on a submicrometre position. Round only
-  // the origin to a nanometre so adjacent UI selections use identical edges.
-  function origin(fraction,extent){
-   const x=Math.round(1000*(fraction*extent-side/2))/1000;
-   return input.allowOutside?x:clamp(x,0,extent-side);
-  }
-  const x0=origin(input.center[0],width),y0=origin(input.center[1],height);
-  const center=[(x0+side/2)/width,(y0+side/2)/height];
-  const tile=64,guard=16,span=tile+2*guard,block=8;
-  const zMax=model.depth;
-  const agBr=6473/.1877722, ag=10490/.1078682; // mol/m³ in solid
-  // Hydrogen, oxygen and other elements in the binder are outside the
-  // mass balance. One mole AgBr can produce at most one mole of Ag.
-  const silverYield=agBr/ag;
-  const seed=s.seed|0;
-  function mix(v){
-   v=Math.imul(v^(v>>>16),0x7feb352d);
-   v=Math.imul(v^(v>>>15),0x846ca68b);
-   return (v^(v>>>16))>>>0;
-  }
-  function hash(x,y,key){
-   return mix(seed^Math.imul(x,0x9e3779b1)^Math.imul(y,0x85ebca6b)^key);
-  }
-  function rand(key){return (mix(key)+.5)*2.3283064365386963e-10}
-  let stream=0;
-  function random(){return rand(stream=stream+0x9e3779b9|0)}
-  // Exact inversion at low dose, transformed rejection at high dose.
-  // Streams for capture counts, material packing, rays and fog are separate.
-  function poisson(lambda){
-   if(lambda<=0)return 0;
-   if(lambda<30){
-    let mass=Math.exp(-lambda),x=random(),k=0;
-    while(x>mass&&k<160){x-=mass;mass*=lambda/++k}
-    return k;
-   }
-   const b=.931+2.53*sqrt(lambda),a=-.059+.02483*b;
-   const inv=1.1239+1.1328/(b-3.4),vr=.9277-3.6224/(b-2);
-   for(;;){
-    const u=random()-.5,v=random(),us=.5-abs(u);
-    const k=floor((2*a/us+b)*u+lambda+.43);
-    if(us>=.07&&v<=vr)return k;
-    if(k<0||(us<.013&&v>us))continue;
-    let lf=0;
-    if(k<20){for(let q=2;q<=k;q++)lf+=Math.log(q)}
-    else lf=(k+.5)*Math.log(k)-k+.9189385332046727+1/(12*k)-1/(360*k**3)+1/(1260*k**5);
-    if(Math.log(v*inv/(a/(us*us)+b))<=-lambda+k*Math.log(lambda)-lf)return k;
-   }
-  }
+// Optical readout of the persistent WebGL negative on capable WebGPU adapters.
+// Addressing, compact mass kernels and spectral transmission match physical-scanner.js.
+// The paper response stays in WebGL, shared by both backends and cached scans.
+const opticalCompute=(()=>{
+ const code=`
+struct Params {
+ grid: vec4f,   // nx, ny, pitch, step / pitch
+ stock: vec4f,  // seed, spread, size factor, width factor
+ mass: vec4f,   // mass by class, mono
+ cloud: vec4f,  // cloud radius by class, volume samples
+ split: vec4f,  // cumulative population probabilities
+ gain: vec4f, c0: vec4f, c1: vec4f, c2: vec4f,
+ origin: vec4f, // tile origin + samples including the full PSF halo
+ dest: vec4f,   // output offset and tile dimensions
+ sweep: vec4f,  // source coordinate of first pixel, x & y increments
+ stride: vec4f, // x and y filter widths, detector width, y weight offset
+};
+@group(0) @binding(0) var<uniform> p:Params;
+@group(0) @binding(1) var<storage,read> mask:array<vec2u>;
+@group(0) @binding(2) var<storage,read> bath:array<vec4f>;
+@group(0) @binding(3) var<storage,read_write> field:array<vec2u>;
+@group(0) @binding(4) var<storage,read> weights:array<vec4f>;
+@group(0) @binding(5) var<storage,read_write> rows:array<vec2u>;
+@group(0) @binding(6) var<storage,read_write> result:array<vec2u>;
 
-  const roll=s.format===56,sheet=s.format===120;
-  // The catalog's OD parameter represents total backing attenuation. Treat
-  // the rear coat of 35 mm as an effective absorber, not a literal recipe.
-  const ah=s.halo>0?max(0,model.od-.5*Math.log10(s.halo/100)):8;
-  const layers=[];
-  function layer(name,um,n,od,scatter,swelling,E,strain){
-   layers.push({name,um,n,od,scatter,swelling,E,strain,wetUm:um});
-  }
-  layer('Protective gelatin',1.15,1.52,.001,.004,.91,2.1,.038);
-  layer('Silver halide emulsion',zMax,1.56,.003,.010,.68,2.6,.025);
-  layer('Front adhesion',.23,1.505,.0005,.0003,.19,1.8,.010);
-  layer(sheet?'Polyester base':'Acetate base',sheet?180:roll?110:125,sheet?1.585:1.48,
-        sheet?.019:roll?.016:.083,.00015,0,sheet?4.5:3.1,sheet?.0005:.003);
-  layer('Rear adhesion',.23,1.505,.0005,.0003,.19,1.8,.010);
-  layer('Anti-curl backing',5.2,1.52,.001,.0008,.93,2.1,.046);
-  layer('Anti-halation backing',1.6,1.515,ah,.001,.82,2.1,.04);
-  // Unit-width bonded laminate, free force and moment. A flat holder
-  // constrains the reference patch during exposure and optical readout.
-  function curvature(){
-   let A=0,B=0,D=0,N=0,M=0,z=0;
-   for(const l of layers){
-    const t=l.um*1e-6,c=z+.5*t,et=l.E*t;
-    const free=l.strain*(s.humidity-45)/100;
-    A+=et;B+=et*c;D+=et*(c*c+t*t/12);N+=et*free;M+=et*free*c;z+=t;
-   }
-   const k=(A*M-B*N)/(A*D-B*B);
-   return abs(k)<1e-10?null:1000/k;
-  }
-  const stats={sites:0,latent:0,fogged:0,developed:0,absorbed:0,reflected:0,transmitted:0,
-   lost:0,residual:0,packets:0,meanDensity:0,baseDensity:0,curlRadiusMm:curvature(),
-   storageLossEV:-Math.log2(storage.sensitivity[0]),fixResidual:0,silverMassMgM2:0,
-   radiusPitchUm:side/size,samples,modelVersion:1};
-  let energy,layerLoss;
-  const totalEnergy=float(5),totalLoss=float(7);
-  // Three narrow-band surrogates for unknown incident spectra. Coefficients
-  // S and OD are integrated independently of illustrative display colors.
-  const bands=[620,555,460].map((nm,c)=>{
-   const f=555/nm,indices=[1],scattering=[],absorption=[];
-   for(let k=0;k<7;k++){
-    const l=layers[k];
-    indices.push(l.n+.011*(f*f-1));
-    scattering.push(l.scatter*f**2);
-    absorption.push(ln10*l.od*(k===6?[.92,1,1.09][c]:1)/l.um);
-   }
-   indices.push(1);
-   return {nm,c,indices,scattering,absorption,agBrAbsorb:[.39,.53,.73][c]};
-  });
-  const meter=stock.iso/(s.ei||stock.iso);
-  const warmth=2**(s.warmth/200);
-  // At box speed, assign 18% gray an equivalent monochromatic exposure
-  // of 10 / ISO lx·s at 555 nm. The original scene illuminance is unknown.
-  const photons=(10/stock.iso)/.18/(683*(6.62607015e-34*299792458/555e-9))*1e-12;
-  const gains=stock.monoWeights.map((w,i)=>photons*meter*2**s.ev*w*[warmth,1,1/warmth][i]);
-  const W=field.w,H=field.h,lin=field.lin;
-  function incident(x,y,c){
-   const u=clamp(x*W/width-.5,0,W-1),v=clamp(y*H/height-.5,0,H-1);
-   const i=floor(u),j=floor(v),fx=u-i,fy=v-j;
-   const a=(i+j*W)*3+c,b=i+1===W?0:3,d=j+1===H?0:3*W;
-   return max(0,(lin[a]*(1-fx)+lin[a+b]*fx)*(1-fy)+(lin[a+d]*(1-fx)+lin[a+d+b]*fx)*fy)*gains[c];
-  }
+fn hash(v:u32)->u32{
+ var x=v;
+ x=(x^(x>>16u))*0x7feb352du;
+ x=(x^(x>>15u))*0x846ca68bu;
+ return x^(x>>16u);
+}
+fn hash4(v:vec4u)->vec4u{
+ var x=v;
+ x=(x^(x>>vec4u(16u)))*0x7feb352du;
+ x=(x^(x>>vec4u(15u)))*0x846ca68bu;
+ return x^(x>>vec4u(16u));
+}
+fn point(id:u32,k:u32,mirror:vec2<bool>)->vec2f{
+ var pt=(vec2f(vec2u(id&65535u,id>>16u))+0.5)/65536.;
+ if(p.stock.y==0.){pt=(vec2f(vec2u(k&3u,k>>2u))+pt)*.25;}
+ return select(pt,1.-pt,mirror);
+}
+fn encode(a:vec3f)->vec2u{
+ return vec2u(pack2x16float(a.xy),pack2x16float(vec2f(a.z,1.)));
+}
+fn decode(a:vec2u)->vec3f{
+ return vec3f(unpack2x16float(a.x),unpack2x16float(a.y).x);
+}
 
-  // Hard spheres are packed in deterministic four-color block order.
-  // Neighboring blocks constrain any sphere which straddles their boundary.
-  // No block boundary is a wall and a block never depends on evaluation order.
-  const cache=new Map(),blockCount=block*block*stock.density;
-  const blockKey=(x,y)=>(y+512)*32768+x+512;
-  const color=(x,y)=>(x&1)+2*(y&1);
-  function pack(bx,by){
-   const key=blockKey(bx,by);
-   if(cache.has(key))return cache.get(key);
-   const priority=color(bx,by),neighbors=[];
-   for(let j=by-1;j<=by+1;j++)for(let i=bx-1;i<=bx+1;i++){
-    if(color(i,j)<priority)neighbors.push(pack(i,j));
-   }
-   const num=floor(blockCount+rand(hash(bx,by,3127)));
-   const cell={num,x:float(num),y:float(num),z:f32(num),r:f32(num),group:u8(num),key};
-   const x0=bx*block,y0=by*block;
-   // Two-micrometre bins expanded by the maximum collision distance.
-   const grid=new Int32Array(8*8*8),next=new Int32Array(2500),X=f32(2500),Y=f32(2500),Z=f32(2500),R=f32(2500);
-   let k=0;
-   function insert(x,y,z,r){
-    if(x< -3||x>block+3||y< -3||y>block+3)return;
-    const idx=floor(x/2)+2+(floor(y/2)+2)*8+floor(z/2)*64;
-    k++;next[k]=grid[idx];grid[idx]=k;X[k]=x;Y[k]=y;Z[k]=z;R[k]=r;
-   }
-   for(const cell of neighbors)for(let i=0;i<cell.num;i++){
-    insert(cell.x[i]-x0,cell.y[i]-y0,cell.z[i],cell.r[i]);
-   }
-   function overlaps(x,y,z,r){
-    const ext=r+1.42;
-    const xlo=floor((x-ext)/2)+2,xhi=floor((x+ext)/2)+2;
-    const ylo=floor((y-ext)/2)+2,yhi=floor((y+ext)/2)+2;
-    const zlo=max(0,floor((z-ext)/2)),zhi=min(6,floor((z+ext)/2));
-    for(let t=zlo;t<=zhi;t++)for(let j=ylo;j<=yhi;j++)for(let i=xlo;i<=xhi;i++){
-     for(let q=grid[t*64+j*8+i];q;q=next[q]){
-      const dx=x-X[q],dy=y-Y[q],dz=z-Z[q],a=R[q]+r;
-      if(dx*dx+dy*dy+dz*dz<a*a)return true;
+// Evaluate the same 2 by 2 block as the fragment path. Enumerate just
+// the exposed bits of each channel in ascending site order.
+@compute @workgroup_size(8,8)
+fn transmit(@builtin(global_invocation_id) gid:vec3u){
+ let at=gid.xy*2u;
+ let extent=vec2u(p.origin.zw);
+ if(any(at>=extent)){return;}
+ let step=p.grid.w;
+ let q=(p.origin.xy+vec2f(at)+1.)*step;
+ let lo=vec2i(floor(q-.5*step))-1;
+ let hi=vec2i(floor(q+.5*step))+1;
+ let dx=step*vec4f(-.5,.5,-.5,.5);
+ let dy=step*vec4f(-.5,-.5,.5,.5);
+ let grid=vec2i(p.grid.xy);
+ let seeded=hash(u32(p.stock.x));
+ let mono=p.mass.w>0.;
+ var volume:array<vec4f,3>;
+ for(var y=lo.y;y<=hi.y;y++){
+  for(var x=lo.x;x<=hi.x;x++){
+   let cell=vec2i(x,y);
+   let here=q-vec2f(cell);
+   let near=max(vec2f(0.),abs(here-.5)-.5-step*.5);
+   let d2=dot(near,near);
+   if(d2>.96){continue;}
+   let safe=min(max(cell,-cell-1),2*grid-1-cell);
+   let mirror=safe!=cell;
+   let bits=mask[u32(safe.y*grid.x+safe.x)];
+   if((bits.x|(bits.y&65535u))==0u){continue;}
+   let growth=bath[u32((safe.y/2)*(grid.x/2)+(safe.x/2))].xyz;
+   let flags=vec3u(bits.x&65535u,bits.x>>16u,bits.y&65535u);
+   let key=u32(safe.x+safe.y*8192)*64u;
+   for(var ch=0u;ch<select(3u,1u,mono);ch++){
+    var activeBits=flags[ch];
+    if(activeBits==0u){continue;}
+    let r=growth[ch];
+    let scale=.67+.33*r;
+    let base=key+ch*16u;
+    let v=hash(hash((base+7u)^seeded)^0x03df8359u);
+    var accumulated=vec4f(0.);
+    while(activeBits!=0u){
+     let k=firstTrailingBit(activeBits);
+     activeBits=activeBits&(activeBits-1u);
+     let id=hash((base+k)^seeded);
+     var mass=1.;
+     var support=p.stock.w*scale;
+     if(p.stock.y>0.){
+      var j=((k^(v>>24u))*(v|1u)+(v>>10u))&15u;
+      j=j^(j>>1u);
+      let u=(f32(j)+f32(hash(id^0x65a831cbu)>>8u)/16777216.)/16.;
+      let species=select(select(2u,1u,u<p.split.x+p.split.y),0u,u<p.split.x);
+      let h=hash(id^0x28eb730au);
+      let z=f32((h&1023u)+((h>>10u)&1023u)+((h>>20u)&1023u));
+      let ratio=exp(p.stock.y*((z+1.5)/512.-3.));
+      mass=p.mass[species]*ratio*ratio;
+      support=2.82842712*p.cloud[species]*p.stock.z*sqrt(ratio)*scale/p.grid.z;
      }
-    }
-    return false;
-   }
-   stream=hash(bx,by,0x3af7c82b);
-   // Stratified population shares. Largest grains settle first, including
-   // those in overlapping tails of different size distributions.
-   for(let i=0;i<num;i++){
-    const f=(i+random())/num;
-    const g=f<model.fractions[0]?0:(f<model.fractions[0]+model.fractions[1]?1:2);
-    let r=.5*model.diameters[g]*Math.exp((random()+random()+random()-1.5)*2*model.spread);
-    cell.r[i]=min(1.42,r);cell.group[i]=g;
-   }
-   const order=Array.from(cell.r,(_,i)=>i).sort((a,b)=>cell.r[b]-cell.r[a]);
-   for(const i of order){
-    const r=cell.r[i];
-    let x,y,z,attempt=0;
-    do{
-     x=random()*block;y=random()*block;z=r+random()*(zMax-2*r);
-     if(++attempt>12000)throw Error('Crystal packing did not converge.');
-    }while(overlaps(x,y,z,r));
-    insert(x,y,z,r);
-    cell.x[i]=x0+x;cell.y[i]=y0+y;cell.z[i]=z;
-   }
-   cache.set(key,cell);
-   return cell;
-  }
-  function populate(left,top){
-   const cap=Math.ceil(blockCount)*(span/block)**2;
-   const data={x:f32(cap),y:f32(cap),z:f32(cap),r:f32(cap),group:u8(cap),id:float(cap),
-    dose:float(cap),hits:new Uint32Array(cap),latent:u8(cap),fogged:u8(cap),silver:f32(cap)};
-   let n=0;
-   for(let j=top/block;j<(top+span)/block;j++)for(let i=left/block;i<(left+span)/block;i++){
-    const b=pack(i,j);
-    for(let k=0;k<b.num;k++){
-     data.x[n]=b.x[k]-left;data.y[n]=b.y[k]-top;data.z[n]=b.z[k];
-     data.r[n]=b.r[k];data.group[n]=b.group[k];data.id[n]=b.key*256+k;n++;
-    }
-   }
-   data.n=n;
-   return data;
-  }
-
-  function trace(data,left,top){
-   const {x:X,y:Y,z:Z,r:R,dose}=data;
-   // Bin grain projections into 1 µm columns. A ray walks the XY grid and
-   // each exact 3D sphere chord is clipped to the column's finite interval.
-   const head=new Int32Array(span*span).fill(-1),capacity=data.n*15;
-   const next=new Int32Array(capacity),item=new Int32Array(capacity);
-   let n=0;
-   for(let i=0;i<data.n;i++){
-    const x=X[i],y=Y[i],r=R[i];
-    for(let b=max(0,floor(y-r));b<=min(span-1,floor(y+r));b++)
-     for(let a=max(0,floor(x-r));a<=min(span-1,floor(x+r));a++){
-      const j=b*span+a;item[n]=i;next[n]=head[j];head[j]=n++;
-     }
-   }
-   if(n>=capacity)throw Error('Insufficient optical bin capacity.');
-   const ordered=new Int32Array(128),start=float(128),chord=float(128);
-   const reps=samples*4;
-   let sx,sy,c,coeff;
-   // Periodic continuation in the guard only. After a full span of travel,
-   // reevaluate the *source* at its true displaced position, rather than
-   // tiling the image. This includes off-patch point lights on rear returns.
-   function cross(x,y,z,dx,dy,dz,L,mu,w){
-    let last=0,ex=Infinity,ey=Infinity,light=0;
-    let t=0,ix=floor(x),iy=floor(y);
-    const stepx=dx>=0?1:-1,stepy=dy>=0?1:-1;
-    const tx=dx===0?Infinity:abs(1/dx),ty=dy===0?Infinity:abs(1/dy);
-    let ax=dx===0?Infinity:((dx>0?ix+1:ix)-x)/dx;
-    let ay=dy===0?Infinity:((dy>0?iy+1:iy)-y)/dy;
-    for(let step=0;t<L&&w>1e-10&&step<4096;step++){
-     const end=min(L,ax,ay),ox=span*floor(ix/span),oy=span*floor(iy/span);
-     let nc=0;
-     for(let b=head[(iy-oy)*span+ix-ox];b>=0;b=next[b]){
-      const i=item[b],xx=x-ox-X[i],yy=y-oy-Y[i],zz=z-Z[i];
-      const mid=-(dx*xx+dy*yy+dz*zz);
-      const disc=R[i]*R[i]-xx*xx-yy*yy-zz*zz+mid*mid;
-      if(disc<=0)continue;
-      const half=sqrt(disc),lo=max(t,mid-half),hi=min(end,mid+half);
-      if(hi<=lo)continue;
-      let j=nc++;
-      while(j>0&&start[j-1]>lo){
-       start[j]=start[j-1];ordered[j]=ordered[j-1];chord[j]=chord[j-1];j--;
-      }
-      start[j]=lo;ordered[j]=i;chord[j]=hi-lo;
-     }
-     // Competing grain and gelatin absorption along each chord. The
-     // light field changes image period only on periodic continuation.
-     if(nc&&(ex!==ox||ey!==oy)){
-      light=incident(sx-ox,sy-oy,c)/reps;ex=ox;ey=oy;
-     }
-     for(let j=0;j<nc;j++){
-      const before=w;
-      w*=Math.exp(-mu*max(0,start[j]-last));
-      const dw=w*(-Math.expm1(-(coeff+mu)*chord[j]));
-      const captured=dw*coeff/(coeff+mu);
-      dose[ordered[j]]+=captured*light;
-      w-=dw;energy[0]+=captured;energy[3]+=before-w-captured;
-      last=start[j]+chord[j];
-     }
-     t=end;
-     if(ax<=ay){ix+=stepx;ax+=tx}
-     else{iy+=stepy;ay+=ty}
-    }
-    const result=w*Math.exp(-mu*max(0,L-last));
-    energy[3]+=w-result;
-    return result;
-   }
-   // Fresnel packets use unpolarized power probabilities. Incoherent
-   // interfaces are separated by many wavelengths. There is no thin-film
-   // interference. Scattering distances are exponential optical depths.
-   for(const band of bands){
-    c=band.c;coeff=band.agBrAbsorb;
-    const indices=band.indices,scatter=band.scattering,absorb=band.absorption;
-    const n0=indices[1],roulette=hash(left,top,0x5dd3cda9^mix(c));
-    for(let k=0;k<reps;k++)for(let j=0;j<span;j++)for(let i=0;i<span;i++){
-     if(!i&&!j)update('Tracing light',.15+.55*(c+k/reps)/bands.length,
-       {nm:band.nm,substep:k+1,steps:reps,unit:'passes'});
-     stream=mix(roulette^mix((k*span+j)*span+i));
-     let x=i+((k&1)+random())*.5,y=j+(((k>>1)&1)+random())*.5;
-     sx=x+left;sy=y+top;
-     const az=tau*random(),tilt=sqrt(random()/(1+4*5.6*5.6));
-     let dx=tilt*Math.cos(az),dy=tilt*Math.sin(az),dz=sqrt(1-tilt*tilt);
-     let w=1,l=-1,z=0;
-     stats.packets++;
-     for(let step=0;step<128;step++){
-      if(w<1e-8){energy[4]+=w;break}
-      if(l>=0){
-       const depth=layers[l].um;
-       const bound=dz>0?(depth-z)/dz:dz<0?-z/dz:Infinity;
-       const travel=-Math.log(random())/scatter[l];
-       const L=max(0,min(bound,travel));
-       const initial=w;
-       if(l===1)w=cross(x,y,z,dx,dy,dz,L,absorb[l],w);
-       else{
-        w*=Math.exp(-absorb[l]*L);
-        energy[3]+=initial-w;
+     let rr=clamp(support*support,.0001,.96);
+     if(d2>rr){continue;}
+     var profile=vec4f(0.);
+     // Hash four neighboring population samples together, then sum in the
+     // same order as the reference. Process the remainder individually.
+     let count=u32(p.cloud.w);
+     var n=0u;
+     for(;n+4u<=count;n+=4u){
+       let indices=vec4u(n)+vec4u(0u,1u,2u,3u);
+       let hv=select(hash4(vec4u(id)^(0xc8ba9e25u*indices)),vec4u(id),indices==vec4u(0u));
+       var px=(vec4f(hv&vec4u(65535u))+.5)/65536.;
+       var py=(vec4f(hv>>vec4u(16u))+.5)/65536.;
+       if(p.stock.y==0.){
+         px=(f32(k&3u)+px)*.25;
+         py=(f32(k>>2u)+py)*.25;
        }
-       layerLoss[l]+=initial-w;
-       x+=dx*L;y+=dy*L;z=clamp(z+dz*L,0,depth);
-       if(travel<bound){
-        // Henyey–Greenstein phase function in the local ray frame.
-        const g=l===1?.82:.65;
-        const a=(1-g*g)/(1-g+2*g*random());
-        const ct=clamp((1+g*g-a*a)/(2*g),-1,1),st=sqrt(max(0,1-ct*ct));
-        const phi=tau*random(),cp=Math.cos(phi),sp=Math.sin(phi),h=sqrt(dx*dx+dy*dy);
-        if(h>1e-10){
-         const xx=dx,yy=dy;
-         dx=ct*xx+st*(dz*xx*cp-yy*sp)/h;
-         dy=ct*yy+st*(dz*yy*cp+xx*sp)/h;
-         dz=ct*dz-st*h*cp;
-        }else{dx=st*cp;dy=st*sp;dz=dz>0?ct:-ct}
-        if(step===127)energy[4]+=w;
-        continue;
+       let deltaX=here.x-select(px,1.-px,mirror.x);
+       let deltaY=here.y-select(py,1.-py,mirror.y);
+       for(var j=0u;j<4u;j++){
+         let ax=dx+deltaX[j];
+         let ay=dy+deltaY[j];
+         let b=max(vec4f(0.),1.-(ax*ax+ay*ay)/rr);
+         profile+=b*b;
        }
-      }
-      const direction=dz>0?1:-1,nextLayer=l+direction;
-      const n1=indices[l+1],n2=l<0?n0:indices[nextLayer+1];
-      const ratio=n1/n2,ci=abs(dz);
-      const sin2=ratio*ratio*(dx*dx+dy*dy);
-      let reflect=sin2>=1;
-      const ct=reflect?0:sqrt(1-sin2);
-      if(!reflect){
-       const rs=(n1*ci-n2*ct)/(n1*ci+n2*ct),rp=(n2*ci-n1*ct)/(n2*ci+n1*ct);
-       reflect=random()<.5*(rs*rs+rp*rp);
-      }
-      if(reflect){dz=-dz}
-      else{
-       dx*=ratio;dy*=ratio;dz=direction*ct;l=nextLayer;
-       if(l>=0&&l<layers.length)z=direction>0?0:layers[l].um;
-      }
-      if(l<0||l>=layers.length){energy[l<0?1:2]+=w;break}
-      if(step===127)energy[4]+=w;
      }
-    }
-   }
-   const cFactor=s.coating/100,age=storage.sensitivity[0];
-   const fog=1-(1-model.fog)*Math.exp(-storage.ageFog[0]);
-   for(let i=0;i<data.n;i++){
-    const id=data.id[i],g=data.group[i];
-    const key=hash(id,Math.floor(id/4294967296),0x64d74114);
-    stream=key;
-    const sensitivity=model.sensitivities[g];
-    // A fixed nanoscale defect field changes carrier trapping probability.
-    // The Poisson stream and dark nucleation event have separate addresses.
-    const defect=Math.exp(.095*cFactor*(2*rand(key^0xbf58476d)-1));
-    data.hits[i]=poisson(dose[i]*min(1,sensitivity*defect*age));
-    data.fogged[i]=Number(rand(key^0x547430e3)<fog);
-    data.latent[i]=Number(data.fogged[i]||data.hits[i]>=model.threshold[g]);
-   }
-  }
-
-  // An implicit finite-volume diffusion solve in dry material coordinates.
-  // Solutes are diluted as the wet volume changes. The front bath is a
-  // finite-rate Robin boundary and the substrate admits no through-flux.
-  const dx=8,N=span/dx,A=N*N,coat=2,depth=input.depthSlices,Z=coat+depth+1,vox=Z*A;
-  function factor(up,down){
-   const L=up.length,inv=float(L),upper=float(L);
-   for(let i=0;i<L;i++){
-    inv[i]=1/(1+up[i]+down[i]-(i?up[i]*upper[i-1]:0));
-    upper[i]=inv[i]*down[i];
-   }
-   return {up,inv,upper,L};
-  }
-  function line(v,offset,stride,f,bath){
-   const {up,inv,upper,L}=f;
-   let at=offset;
-   v[at]=(v[at]+up[0]*bath)*inv[0];
-   for(let i=1;i<L;i++){
-    at+=stride;
-    v[at]=(v[at]+up[i]*v[at-stride])*inv[i];
-   }
-   for(let i=L-2;i>=0;i--){
-    at-=stride;
-    v[at]+=upper[i]*v[at+stride];
-   }
-  }
-  function vertical(h,D,dt,flow){
-   const up=float(Z),down=float(Z);
-   let contact=1/(.5*h[0]/D[0]+1/flow);
-   for(let i=0;i<Z;i++){
-    up[i]=dt*contact/h[i];
-    contact=i+1===Z?0:2/(h[i]/D[i]+h[i+1]/D[i+1]);
-    down[i]=dt*contact/h[i];
-   }
-   return factor(up,down);
-  }
-  function operators(h,D,dt,flow){
-   const verticalOp=vertical(h,D,dt,flow),xy=[];
-   for(let i=0;i<Z;i++){
-    const q=dt*D[i]/(dx*dx),up=float(N).fill(q),down=float(N).fill(q);
-    up[0]=0;down[N-1]=0;xy.push(factor(up,down));
-   }
-   return {verticalOp,xy};
-  }
-  function disperse(v,op,bath){
-   for(let j=0;j<A;j++)line(v,j,A,op.verticalOp,bath);
-   for(let k=0;k<Z;k++){
-    const p=k*A;
-    for(let j=0;j<N;j++)line(v,p+j*N,1,op.xy[k],0);
-    for(let j=0;j<N;j++)line(v,p+j,N,op.xy[k],0);
-   }
-  }
-  const dry=float(Z),swelling=float(Z),permeability=float(Z);
-  for(let i=0;i<Z;i++){
-   const layer=i<coat?0:i<coat+depth?1:2;
-   dry[i]=layers[layer].um/[coat,depth,1][layer];
-   swelling[i]=layers[layer].swelling;permeability[i]=[.68,1,.065][layer];
-  }
-  const steps=[],activity=s.diffusion/65*.75+.25,flow=4+40*s.agitation/100;
-  const timeStep=input.stepSeconds;
-  function chemistrySchedule(){
-   const h=dry.slice(),water=float(Z),waterD=permeability.map(v=>v*40);
-   let backing=1;
-   for(const [stage,duration] of [['develop',s.time*60],['fix',180],['wash',240]]){
-    let t=0;
-    while(t<duration-1e-8){
-     const dt=min(duration-t,timeStep,t<2?.25:t<12?1:timeStep);
-     const ww=vertical(h,waterD,dt,flow*2);
-     line(water,0,1,ww,1);
-     const dil=float(Z),D=float(Z);
-     for(let z=0;z<Z;z++){
-      const wet=dry[z]*(1+swelling[z]*water[z]);
-      dil[z]=h[z]/wet;h[z]=wet;
-      D[z]=activity*permeability[z]*(.02+.98*water[z]**2);
+     for(;n<count;n++){
+      let h=select(hash(id^(0xc8ba9e25u*n)),id,n==0u);
+      let delta=here-point(h,k,mirror);
+      let ax=dx+delta.x;
+      let ay=dy+delta.y;
+      let b=max(vec4f(0.),1.-(ax*ax+ay*ay)/rr);
+      profile+=b*b;
      }
-     const carrier=operators(h,D.map(v=>v*(stage==='develop'?125:105)),dt,flow);
-     const product=operators(h,D.map(v=>v*(stage==='develop'?195:78)),dt,flow);
-     steps.push({stage,dt,t,duration,carrier,product,dil,h:h.slice()});
-     // Effective rear coating is directly in contact with the bath. Its
-     // dye clears by first-order dissolution from the surface inward.
-     backing*=Math.exp(-.037*dt*flow/(flow+6));
-     t+=dt;
+     accumulated+=mass*profile/(rr*p.cloud.w);
     }
-   }
-   layers[0].wetUm=h[0]+h[1];
-   layers[1].wetUm=h.slice(coat,coat+depth).reduce((a,b)=>a+b,0);
-   layers[2].wetUm=h[Z-1];
-   for(let i=4;i<7;i++)layers[i].wetUm=layers[i].um*(1+layers[i].swelling);
-   let base=0;
-   for(let i=0;i<7;i++){
-    const l=layers[i];
-    l.afterOd=i===6?l.od*backing:l.od;
-    base+=l.afterOd;
-   }
-   // Direct, normal-incidence transmission of clear support at scan time.
-   for(let i=0;i<=7;i++){
-    const a=i?layers[i-1].n:1,b=i<7?layers[i].n:1;
-    base-=Math.log10(1-((a-b)/(a+b))**2);
-   }
-   return base;
-  }
-  stats.baseDensity=chemistrySchedule();
-  const baseTau=ln10*stats.baseDensity;
-  stats.depthSlices=depth;stats.chemistrySteps=steps.length;
-  const profile={z:[],developer:float(Z),bromide:float(Z),conversion:float(Z),residual:float(Z)};
-  let dz=0;
-  for(let k=0;k<Z;k++){profile.z.push(dz+.5*dry[k]);dz+=dry[k]}
-  function develop(data,profile,left,top){
-   const salt=float(vox),active=float(vox),metal=float(vox),developer=float(vox),bromide=float(vox);
-   const bin=new Uint16Array(data.n);
-   for(let i=0;i<data.n;i++){
-    const z=coat+floor(data.z[i]*depth/zMax);
-    const j=bin[i]=z*A+floor(data.y[i]/dx)*N+floor(data.x[i]/dx);
-    // Each control volume carries moles in units of mol/m³ × µm. Wet
-    // thickness cancels when integrating through the moving mesh.
-    const m=(4*pi/3)*data.r[i]**3*agBr/(dx*dx);
-    salt[j]+=m;
-    if(data.latent[i])active[j]+=m;
-   }
-   const bath=120,halfRate=30,ki=8;
-   const chemical=.011*stock.development*(1-.12*s.developer);
-   const target=active.slice(),original=salt.slice();
-   let last='',iteration=0;
-   const labels={develop:'Developing silver',fix:'Fixing silver halide',wash:'Washing gelatin'};
-   for(const step of steps){
-    const {stage,dt,carrier,product,h,dil}=step;
-    if(stage!==last||iteration%8===0)update(labels[stage],.70+.27*iteration/steps.length,
-      {substep:step.t,steps:step.duration,unit:'s'});
-    iteration++;
-    if(stage!==last&&stage==='fix'){
-     for(let k=0;k<Z;k++)for(let j=0;j<A;j++){
-      profile.developer[k]+=developer[k*A+j];profile.bromide[k]+=bromide[k*A+j];
-      profile.conversion[k]+=target[k*A+j]?metal[k*A+j]/target[k*A+j]:0;
-     }
-     // Ideal stop and rinse between developer and fixer baths.
-     developer.fill(0);bromide.fill(0);
-    }
-    last=stage;
-    for(let k=0;k<Z;k++)if(dil[k]!==1){
-     for(let j=k*A;j<(k+1)*A;j++){developer[j]*=dil[k];bromide[j]*=dil[k]}
-    }
-    disperse(developer,carrier,stage==='develop'?bath:stage==='fix'?1000:0);
-    disperse(bromide,product,0);
-    if(stage==='wash')continue;
-    for(let k=coat;k<coat+depth;k++){
-     const vol=h[k];
-     for(let j=k*A;j<(k+1)*A;j++){
-      const d=developer[j];
-      if(stage==='develop'){
-       // Effective two-electron donor. Each AgBr reduced leaves one
-       // metallic Ag atom plus one mole-equivalent of mobile bromide.
-       const rate=chemical*d/(d+halfRate)*ki/(ki+bromide[j]);
-       const ds=min(2*d*vol,active[j]*(-Math.expm1(-rate*dt)));
-       active[j]-=ds;salt[j]-=ds;metal[j]+=ds;
-       developer[j]=max(0,d-.5*ds/vol);bromide[j]+=ds/vol;
-      }else{
-       // Two thiosulfate ligands per remaining AgBr. Dissolved silver
-       // leaves in a mobile complex. Metallic silver stays in place.
-       const rate=.068*d/(d+190);
-       const ds=min(.5*d*vol,salt[j]*(-Math.expm1(-rate*dt)));
-       salt[j]-=ds;
-       developer[j]=max(0,d-2*ds/vol);bromide[j]+=ds/vol;
-      }
-     }
-    }
-    // The offline guide generator observes the solved time series in place.
-    if(observe)observe({left,top,stage,dt,data,bin,salt,original,metal,target,developer});
-   }
-   for(let j=0;j<vox;j++){
-    if(metal[j]<0||salt[j]<0||metal[j]+salt[j]>original[j]+1e-7)throw Error('Silver mass balance failed.');
-    profile.residual[floor(j/A)]+=original[j]?salt[j]/original[j]:0;
-   }
-   for(let i=0;i<data.n;i++){
-    const j=bin[i];
-    data.silver[i]=data.latent[i]&&target[j]?metal[j]/target[j]:0;
+    volume[ch]+=accumulated*r*r*(2.46*3./(16.*3.14159265));
    }
   }
-
-  // Project the retained metal before the scanner. In the grain envelope
-  // use unresolved Ag particles with extinction cross section Q πr². Moles
-  // and the molar volumes determine their local volume filling fraction.
-  const sub=clamp(Math.ceil(side/(size*.145)),1,8),res=size*sub,ppum=res/side;
-  const opticalDepth=f32(res*res),extinction=3*1.6/(4*.115)*silverYield;
-  const capacity=input.includeGrains?Math.ceil(blockCount)*(Math.ceil(side/block)+2)**2:0;
-  const grains=input.includeGrains?{x:f32(capacity),y:f32(capacity),z:f32(capacity),
-    diameter:f32(capacity),group:u8(capacity),hits:new Uint32Array(capacity),latent:u8(capacity),
-    fogged:u8(capacity),silver:f32(capacity),id:float(capacity)}:null;
-  function project(data,left,top){
-   for(let i=0;i<data.n;i++){
-    if(data.x[i]<guard||data.x[i]>=tile+guard||data.y[i]<guard||data.y[i]>=tile+guard)continue;
-    const x=left+data.x[i]-x0,y=top+data.y[i]-y0,r=data.r[i],fraction=data.silver[i];
-    if(x>=0&&y>=0&&x<side&&y<side){
-     const j=stats.sites++;
-     if(grains){
-      grains.x[j]=x;grains.y[j]=y;grains.z[j]=data.z[i];grains.id[j]=data.id[i];
-      grains.diameter[j]=2*r;grains.silver[j]=fraction;grains.group[j]=data.group[i];
-      grains.hits[j]=data.hits[i];grains.latent[j]=data.latent[i];grains.fogged[j]=data.fogged[i];
-     }
-     stats.latent+=data.latent[i];stats.fogged+=data.fogged[i];
-     stats.developed+=Number(fraction>=.5);
-     stats.silverMassMgM2+=agBr*.1078682*fraction*(4*pi/3)*r*r*r/(side*side);
-    }
-    if(!fraction||x+r<=0||y+r<=0||x-r>=side||y-r>=side)continue;
-    const leftPx=max(0,Math.ceil((x-r)*ppum-.5)),rightPx=min(res-1,floor((x+r)*ppum-.5));
-    const topPx=max(0,Math.ceil((y-r)*ppum-.5)),bottomPx=min(res-1,floor((y+r)*ppum-.5));
-    for(let j=topPx;j<=bottomPx;j++){
-     const dy=(j+.5)/ppum-y,q=r*r-dy*dy;
-     for(let k=leftPx;k<=rightPx;k++){
-      const dx=(k+.5)/ppum-x,d=q-dx*dx;
-      if(d>0)opticalDepth[j*res+k]+=extinction*fraction*2*sqrt(d);
-     }
-    }
-   }
-  }
-  // A canonical tile owns all grains whose centers lie inside it, including
-  // projected edges outside its footprint. Simulate a neighbor when needed.
-  // Offset the global grid by one grain block so aligned 256 µm output
-  // tiles need just five solver intervals rather than six at their edges.
-  const guardGrain=1.42,shift=8;
-  const firstX=floor((x0+shift-guardGrain)/tile),lastX=floor((x0+shift+side+guardGrain)/tile);
-  const firstY=floor((y0+shift-guardGrain)/tile),lastY=floor((y0+shift+side+guardGrain)/tile);
-  const count=(lastX-firstX+1)*(lastY-firstY+1);
-  stats.tiles=count;
-  let done=0;
-  function update(stage,partial,info={}){
-   progress({...info,packets:stats.packets,sites:stats.sites,fraction:(done+partial)/count,stage,tile:done+1,tiles:count});
-  }
-  // Only batch sessions keep a bounded per-worker LRU. Each entry retains
-  // the dry projected state of one solved region at full precision. Resolution
-  // and center affect readout only. No photo data outlive the worker.
-  const cacheable=reuse&&!grains;
-  stats.cachedTiles=0;
-  function compact(data){
-   const ids=[];
-   for(let i=0;i<data.n;i++){
-    if(data.x[i]>=guard&&data.x[i]<tile+guard&&data.y[i]>=guard&&data.y[i]<tile+guard)ids.push(i);
-   }
-   const compacted={n:ids.length};
-   for(const k of ['x','y','r','silver','latent','fogged']){
-    const arr=data[k],out=compacted[k]=new arr.constructor(ids.length);
-    for(let i=0;i<out.length;i++)out[i]=arr[ids[i]];
-   }
-   return compacted;
-  }
-  for(let y=firstY;y<=lastY;y++){
-   for(let x=firstX;x<=lastX;x++){
-    const left=x*tile-guard-shift,top=y*tile-guard-shift;
-    const address=[samples,depth,timeStep,x,y].join('/');
-    let part=cacheable&&reuse.get(address);
-    if(part){
-     stats.cachedTiles++;
-     stats.packets+=part.packets;
-     reuse.delete(address);
-     update('Reusing developed silver',.5);
-    }else{
-     update('Placing crystals',0);
-     const data=populate(left,top);
-     const fields={developer:float(Z),bromide:float(Z),conversion:float(Z),residual:float(Z)};
-     const start=stats.packets;
-     energy=float(5);layerLoss=float(7);
-     trace(data,left,top);
-     develop(data,fields,left,top);
-     part={energy,layerLoss,fields,data:cacheable?compact(data):data,packets:stats.packets-start};
-    }
-    if(cacheable){
-     reuse.set(address,part);
-     if(reuse.size>56)reuse.delete(reuse.keys().next().value);
-    }
-    for(let i=0;i<5;i++)totalEnergy[i]+=part.energy[i];
-    for(let i=0;i<7;i++)totalLoss[i]+=part.layerLoss[i];
-    for(const k of ['developer','bromide','conversion','residual']){
-     for(let i=0;i<Z;i++)profile[k][i]+=part.fields[k][i];
-    }
-    update('Projecting metallic silver',.97);
-    project(part.data,left,top);
-    done++;
-   }
-  }
-  energy=totalEnergy;layerLoss=totalLoss;
-  if(grains)for(const k in grains)grains[k]=grains[k].subarray(0,stats.sites);
-  for(let i=0;i<Z;i++){
-   for(const key of ['developer','bromide','conversion','residual'])profile[key][i]/=A*count;
-  }
-  stats.fixResidual=profile.residual.reduce((a,b)=>a+b,0)/depth;
-  stats.absorbed=energy[0]/stats.packets;
-  stats.reflected=energy[1]/stats.packets;
-  stats.transmitted=energy[2]/stats.packets;
-  stats.lost=energy[3]/stats.packets;
-  stats.residual=energy[4]/stats.packets;
-  for(let i=0;i<layers.length;i++)layers[i].absorbed=layerLoss[i]/stats.packets;
-  const transmission=f32(size*size),density=f32(size*size);
-  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
-   let t=0;
-   for(let b=0;b<sub;b++)for(let a=0;a<sub;a++){
-    t+=Math.exp(-opticalDepth[(j*sub+b)*res+i*sub+a]);
-   }
-   const od=baseTau-Math.log(t/(sub*sub));
-   transmission[j*size+i]=Math.exp(-od);
-   density[j*size+i]=od/ln10;
-   stats.meanDensity+=od/ln10/(size*size);
-  }
-  stats.integratedDensity=-Math.log10(transmission.reduce((a,b)=>a+b,0)/(size*size));
-  stats.seconds=(performance.now()-started)/1000;
-  progress({fraction:1,stage:'Ready',tile:done,tiles:count});
-  return {density,transmission,size,sideUm:side,center,stats,layers,grains,profile};
  }
+ let stride=(extent.x+1u)&0xfffffffeu;
+ for(var k=0u;k<4u;k++){
+  let d=select(p.gain.xyz+p.c0.xyz*volume[0][k]+p.c1.xyz*volume[1][k]+p.c2.xyz*volume[2][k],
+    vec3f(p.gain.x+volume[0][k]),mono);
+  field[(at.y+(k>>1u))*stride+at.x+(k&1u)]=encode(exp(-2.302585093*d));
+ }
+}
 
- function worker(solve){
-  let source;
-  const reuse=new Map();
-  self.onmessage=({data})=>{
-   if(data.field){source=data;return}
+// Share the original finite-aperture integral and the 257 phases. Convert
+// to the same precision as the WebGL floating-point filter textures.
+fn tap(base:u32,width:u32,k:u32,phase:f32)->vec3f{
+ let f=phase*256.;
+ let off=base+u32(floor(f))*width+k;
+ return mix(quantizeToF16(weights[off].xyz),quantizeToF16(weights[off+width].xyz),fract(f));
+}
+@compute @workgroup_size(8,8)
+fn horizontal(@builtin(global_invocation_id) gid:vec3u){
+ if(gid.x>=u32(p.dest.z)||gid.y>=u32(p.origin.w)){return;}
+ let center=p.sweep.x+f32(gid.x)*p.sweep.z;
+ let width=u32(p.stride.x);
+ let stride=(u32(p.origin.z)+1u)&0xfffffffeu;
+ let first=gid.y*stride+u32(floor(center))-width/2u;
+ var light=vec3f(0.);var sum=vec3f(0.);
+ for(var k=0u;k<width;k++){
+  let w=tap(0u,width,k,fract(center));
+  light+=w*decode(field[first+k]);sum+=w;
+ }
+ rows[gid.y*u32(p.dest.z)+gid.x]=encode(light/sum);
+}
+@compute @workgroup_size(8,8)
+fn vertical(@builtin(global_invocation_id) gid:vec3u){
+ if(any(gid.xy>=vec2u(p.dest.zw))){return;}
+ let center=p.sweep.y+f32(gid.y)*p.sweep.w;
+ let width=u32(p.stride.y);
+ let first=u32(floor(center))-width/2u;
+ var light=vec3f(0.);var sum=vec3f(0.);
+ for(var k=0u;k<width;k++){
+  let w=tap(u32(p.stride.w),width,k,fract(center));
+  light+=w*decode(rows[(first+k)*u32(p.dest.z)+gid.x]);sum+=w;
+ }
+ result[(gid.y+u32(p.dest.y))*u32(p.stride.z)+gid.x+u32(p.dest.x)]=encode(light/sum);
+}
+`;
+
+ const snapshots=new WeakMap();
+ let pending,unavailable='';
+ function invalidate(lab){
+   const old=snapshots.get(lab);
+   if(!old)return;
+   old.mask.destroy();old.bath.destroy();snapshots.delete(lab);
+ }
+ async function initialize(){
+   if(!navigator.gpu)return null;
+   const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+   if(!adapter||adapter.info?.isFallbackAdapter||adapter.isFallbackAdapter)return null;
+   const maximum=Math.min(adapter.limits.maxStorageBufferBindingSize,
+     adapter.limits.maxBufferSize,5120*5120*8);
+   const device=await adapter.requestDevice({requiredLimits:{maxStorageBufferBindingSize:maximum}});
+   device.lost.then(()=>{unavailable='Compute device lost'});
+   const module=device.createShaderModule({code,label:'Optical transmission and detector'});
+   const passes=await Promise.all(['transmit','horizontal','vertical'].map(entryPoint=>
+     device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint},label:entryPoint})));
+   return {device,passes};
+ }
+ function start(){
+   if(unavailable||!navigator.gpu)return null;
+   return pending??=initialize().catch(e=>{unavailable=e.message||'WebGPU unavailable';return null});
+ }
+ function storage(device,size,usage=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST){
+   return device.createBuffer({size,usage});
+ }
+ function negative(lab,device){
+   const previous=snapshots.get(lab);
+   if(previous?.revision===lab.revisions&&previous.device===device)return previous;
+   invalidate(lab);
+   const w=lab.nx,h=lab.ny;
+   // Read the existing integer masks and half-precision bath without
+   // recalculating exposure. Reuse these on every rescan of this revision.
+   const mask=storage(device,w*h*8),bath=storage(device,w*h*4);
    try{
-    let sent=-Infinity,lastStage;
-    const result=solve({...source,...data},status=>{
-     const now=performance.now();
-     const key=status.stage+'-'+status.nm;
-     if(key!==lastStage||now-sent>100){self.postMessage({status});sent=now;lastStage=key}
-    },reuse);
-    const buffers=[result.density.buffer,result.transmission.buffer];
-    if(result.grains)for(const v of Object.values(result.grains))buffers.push(v.buffer);
-    self.postMessage({result},buffers);
-   }catch(e){self.postMessage({error:e.message||String(e)})}
-  };
- }
- function source({field,settings,stock}){
-  const {w,h,lin}=field||{};
-  if(!Number.isSafeInteger(w)||!Number.isSafeInteger(h)||w<1||h<1||lin?.length!==w*h*3)
-    throw Error('HP5 requires a linear RGB field.');
-  if(stock?.id!=='hp5plus'||!stock?.model?.silver)throw Error('Choose Ilford HP5 Plus.');
-  const s={format:36,ei:0,ev:0,warmth:0,halo:100,coating:100,age:0,humidity:45,storageTemp:21,
-   time:8,developer:0,agitation:50,diffusion:65,seed:17461,...settings};
-  if(!Number.isFinite(s.time)||s.time<=0||s.time>30||![36,56,120].includes(s.format))
-   throw Error('Invalid HP5 development settings.');
-  const storage=s.age?storageEffects(stock,s):{sensitivity:[1],ageFog:[0]};
-  return {field:{w,h,lin},settings:s,stock,storage};
- }
- function params({center=[.5,.5],sideUm=256,size=512,samples=1,includeGrains=true,allowOutside=false,
-                  stepSeconds=4,depthSlices=10}={}){
-  if(!Number.isInteger(size)||size<32||size>2048||!Number.isFinite(sideUm)||sideUm<32||sideUm>512||
-     !Number.isInteger(samples)||samples<1||samples>16||!Number.isInteger(depthSlices)||depthSlices<4||depthSlices>40||
-     !Number.isFinite(stepSeconds)||stepSeconds<.25||stepSeconds>8||center.length!==2||!center.every(Number.isFinite))
-   throw Error('Invalid HP5 patch resolution, coordinates or integration settings.');
-  return {center,sideUm,size,samples,includeGrains,allowOutside,stepSeconds,depthSlices};
- }
- function session(args){
-  const src=source(args);
-  const blob=new Blob(['"use strict";(',worker.toString(),')(',solve.toString(),');'],{type:'text/javascript'});
-  const url=URL.createObjectURL(blob);
-  let w=null,pending=null;
-  try{w=new Worker(url)}finally{URL.revokeObjectURL(url)}
-  function finish(result,error){
-   const job=pending;
-   if(!job)return;
-   pending=null;job.signal?.removeEventListener('abort',close);
-   if(error)job.reject(error);else job.resolve(result);
-  }
-  function close(){
-   w?.terminate();w=null;
-   finish(null,new DOMException('HP5 simulation stopped.','AbortError'));
-  }
-  w.onerror=e=>{finish(null,Error(e.message||'HP5 worker failed.'));close()};
-  w.onmessage=({data})=>{
-   if(data.status){pending?.onProgress?.(data.status);return}
-   finish(data.result,data.error?Error(data.error):null);
-  };
-  try{w.postMessage(src)}catch(e){close();throw e}
-  function render(options, {onProgress,signal}={}){
-   return new Promise((resolve,reject)=>{
-    if(!w||pending)throw Error('This HP5 session is closed or busy.');
-    const request=params(options);
-    pending={resolve,reject,signal,onProgress};
-    if(signal?.aborted){close();return}
-    signal?.addEventListener('abort',close,{once:true});
-    try{w.postMessage(request)}catch(e){finish(null,e)}
-   });
-  }
-  return {render,close};
- }
- async function render(args,hooks){
-  const job=session(args);
-  try{return await job.render(args,hooks)}finally{job.close()}
- }
- function image(result,mode='positive'){
-  const {transmission,size,stats}=result;
-  const pixels=new Uint8ClampedArray(size*size*4),clear=10**(-stats.baseDensity);
-  for(let i=0;i<transmission.length;i++){
-   const t=transmission[i],relative=Math.min(1,t/clear);
-   // Unit-white inspection inversion. No per-patch normalization or curve.
-   const v=mode==='negative'?t:mode==='silver'?relative:1-relative;
-   const display=255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055);
-   pixels[4*i]=pixels[4*i+1]=pixels[4*i+2]=display;pixels[4*i+3]=255;
-  }
-  return pixels;
- }
- return Object.freeze({version:1,render,session,image,
-  reference:(args,progress,observe)=>solve({...source(args),...params(args)},progress,null,observe)});
-})();
-
-// Fauxtonic Film • GPL-3.0-or-later
-// Portra 400 research model, using HP5's deterministic worker, ray traversal
-// and diffusion integrator. Dry µm, wet mol/m³, s, log10 optical density.
-// PORTRA.md distinguishes published properties from assumed coefficients.
-const Portra=(()=>{
- 'use strict';
- // Entire numerical kernel is self-contained so it can run in a disposable
- // local worker or, for reproducibility tests, synchronously in Node.
- function solve(input,progress=()=>{},reuse=null,observe=null){
-  const started=performance.now();
-  const {field,settings:s,stock,sideUm:side,size,samples,storage}=input;
-  const model=stock.model;
-  const pi=Math.PI,tau=2*pi,ln10=Math.LN10;
-  const floor=Math.floor,min=Math.min,max=Math.max,abs=Math.abs,sqrt=Math.sqrt;
-  const clamp=(v,lo,hi)=>min(hi,max(lo,v));
-  const float=n=>new Float64Array(n);
-  const f32=n=>new Float32Array(n);
-  const u8=n=>new Uint8Array(n);
-  const width=1000*s.format*min(1,field.w/field.h),height=1000*s.format*min(1,field.h/field.w);
-  if(!input.allowOutside&&side>min(width,height))throw Error('Choose a smaller patch for this image.');
-  // The requested center may land on a submicrometre position. Round only
-  // the origin to a nanometre so adjacent UI selections use identical edges.
-  function origin(fraction,extent){
-   const x=Math.round(1000*(fraction*extent-side/2))/1000;
-   return input.allowOutside?x:clamp(x,0,extent-side);
-  }
-  const x0=origin(input.center[0],width),y0=origin(input.center[1],height);
-  const center=[(x0+side/2)/width,(y0+side/2)/height];
-  const tile=64,guard=16,span=tile+2*guard,block=8;
-  const agBr=6473/.1877722; // AgBr-equivalent solid, mol/m³
-  const seed=s.seed|0;
-  function mix(v){
-   v=Math.imul(v^(v>>>16),0x7feb352d);
-   v=Math.imul(v^(v>>>15),0x846ca68b);
-   return (v^(v>>>16))>>>0;
-  }
-  function hash(x,y,key){
-   return mix(seed^Math.imul(x,0x9e3779b1)^Math.imul(y,0x85ebca6b)^key);
-  }
-  function rand(key){return (mix(key)+.5)*2.3283064365386963e-10}
-  let stream=0;
-  function random(){return rand(stream=stream+0x9e3779b9|0)}
-  // Exact inversion at low dose, transformed rejection at high dose.
-  // Streams for capture counts, material packing, rays and fog are separate.
-  function poisson(lambda){
-   if(lambda<=0)return 0;
-   if(lambda<30){
-    let mass=Math.exp(-lambda),x=random(),k=0;
-    while(x>mass&&k<160){x-=mass;mass*=lambda/++k}
-    return k;
-   }
-   const b=.931+2.53*sqrt(lambda),a=-.059+.02483*b;
-   const inv=1.1239+1.1328/(b-3.4),vr=.9277-3.6224/(b-2);
-   for(;;){
-    const u=random()-.5,v=random(),us=.5-abs(u);
-    const k=floor((2*a/us+b)*u+lambda+.43);
-    if(us>=.07&&v<=vr)return k;
-    if(k<0||(us<.013&&v>us))continue;
-    let lf=0;
-    if(k<20){for(let q=2;q<=k;q++)lf+=Math.log(q)}
-    else lf=(k+.5)*Math.log(k)-k+.9189385332046727+1/(12*k)-1/(360*k**3)+1/(1260*k**5);
-    if(Math.log(v*inv/(a/(us*us)+b))<=-lambda+k*Math.log(lambda)-lf)return k;
-   }
-  }
-
-
-  const layers=[],emulsions=[];
-  let totalDepth=0;
-  // Optical and swelling parameters are estimates. 'slug' is used for
-  // chemistry and spectral dispersion. n is the visible bulk index.
-  function add(name,slug,um,n,od,scatter,swelling,perm,E=2.3,strain=.031){
-   const l={name,slug,um,n,od,scatter,swelling,perm,E,strain,wetUm:um,
-    afterOd:od,top:totalDepth,index:layers.length,record:-1};
-   layers.push(l);totalDepth+=um;
-   return l;
-  }
-  function record(c){
-   for(let g=0;g<3;g++){
-    const um=[1.95,2.36,1.69][g];
-    const name=['Red','Green','Blue'][c]+' • '+['fast','medium','slow'][g]+' / '+['cyan','magenta','yellow'][c];
-    const l=add(name,'emulsion',um,1.559,.001,.008*model.forward[c]/.78,.66,1);
-    // Equal aspect within a coating makes pairwise exclusion exact by
-    // stretching z. Larger, faster grains are the most tabular.
-    Object.assign(l,{record:c,group:g,aspect:[.115,.144,.19][g],
-      density:stock.density*model.fractions[g],order:emulsions.length});
-    emulsions.push(l);
-   }
-  }
-  add('Protective gelatin','coat',.96,1.521,.001,.003,.72,.68);
-  add('UV absorber','uv',.59,1.527,.001,.002,.71,.75);
-  record(2);
-  add('Yellow filter','yellow',.78,1.534,2.2,.002,.75,.81);
-  add('Oxidation scavenger B/G','trap',.73,1.522,.001,.001,.72,.94);
-  record(1);
-  add('Oxidation scavenger G/R','trap',.88,1.522,.001,.001,.72,.94);
-  record(0);
-  const ah=s.halo>0?max(0,model.od-.5*Math.log10(s.halo/100)):8;
-  add('Anti-halation undercoat','ah',1.06,1.52,ah,.004,.7,.81);
-  add('Front subbing','adhesion',.24,1.51,.0005,.0003,.19,.065,1.8,.01);
-  const wetLayers=layers.length;
-  add('ESTAR support','base',s.format===120?190:100,1.575,.005,.00018,0,0,4.5,.0005);
-  add('Rear subbing','adhesion',.22,1.51,.0005,.0003,.19,0,1.8,.01);
-  add('Anti-curl backing','back',3.25,1.52,.001,.0008,.84,0,2.1,.045);
-  // Unit-width bonded laminate, free force and moment. A flat holder
-  // constrains the reference patch during exposure and optical readout.
-  function curvature(){
-   let A=0,B=0,D=0,N=0,M=0,z=0;
-   for(const l of layers){
-    const t=l.um*1e-6,c=z+.5*t,et=l.E*t;
-    const free=l.strain*(s.humidity-45)/100;
-    A+=et;B+=et*c;D+=et*(c*c+t*t/12);N+=et*free;M+=et*free*c;z+=t;
-   }
-   const k=(A*M-B*N)/(A*D-B*B);
-   return abs(k)<1e-10?null:1000/k;
-  }
-  const stats={sites:0,latent:0,fogged:0,developed:0,absorbed:0,reflected:0,transmitted:0,
-   lost:0,residual:0,packets:0,meanDensity:0,baseDensity:0,curlRadiusMm:curvature(),
-   storageLossEV:-Math.log2(storage.sensitivity[0]),fixResidual:0,silverMassMgM2:0,
-   radiusPitchUm:side/size,samples,modelVersion:1,c41Seconds:s.c41Seconds,baseRGB:input.baseRGB.slice(),direct:input.direct.slice(),
-   dyeYield:[0,0,0],recordSites:[0,0,0],recordLatent:[0,0,0]};
-
-  // Integrate each of Film-Sim's three Gaussian incident spectra with
-  // three-point Gauss-Hermite quadrature. Table weights sum to one per
-  // primary. Intrinsic blue sensitivity in lower layers is also filtered.
-  const bands=[],peaks=[650,550,450],sigma=[50,45,55].map(v=>v/2.354820045);
-  const volume=emulsions.slice(0,3).reduce((sum,l)=>sum+l.density*pi/6*l.aspect*
-   model.diameters[l.group]**3*(Math.sinh(3*model.spread)/(3*model.spread))**3,0);
-  for(const c of [2,1,0])for(let node=-1;node<=1;node++){
-   const nm=peaks[c]+sigma[c]*node*sqrt(3),weight=node?1/6:2/3;
-   const f=555/nm,indices=[1],scattering=[],absorption=[],grain=[];
-   for(const l of layers){
-    indices.push(l.n+.011*(f*f-1));
-    scattering.push(l.scatter*f**2);
-    const od=l.slug==='yellow'?l.od/(1+Math.exp((nm-495)/12)):
-     l.slug==='uv'?l.od+1.4/(1+Math.exp((nm-391)/7)):l.slug==='ah'?l.od*f**.38:l.od;
-    absorption.push(ln10*od/l.um);
-    const r=l.record;
-    let q=r<0?0:Math.exp(-.5*((nm-peaks[r])/sigma[r])**2);
-    if(r===0||r===1)q+=.5*Math.exp(-.5*((nm-421)/25)**2);
-    // Peak optical depth from film_sim.spectral's Portra catalog model.
-    grain.push(q*1.56055713/volume);
-   }
-   indices.push(1);
-   bands.push({nm,c,weight,indices,scattering,absorption,grain});
-  }
-  stats.wavelengths=bands.map(b=>b.nm);
-  const meter=stock.iso/(s.ei||stock.iso),warmth=2**(s.warmth/200);
-  // Unit-balanced primary exposures. A gray patch supplies 10/ISO lx·s
-  // in 555 nm equivalent photons across all three illuminating bands.
-  const photons=(10/stock.iso)/.18/(683*(6.62607015e-34*299792458/555e-9))*1e-12;
-  const gains=[warmth,1,1/warmth].map(k=>photons*meter*2**s.ev*k/3);
-  const W=field.w,H=field.h,lin=field.lin;
-  function incident(x,y,c){
-   const u=clamp(x*W/width-.5,0,W-1),v=clamp(y*H/height-.5,0,H-1);
-   const i=floor(u),j=floor(v),fx=u-i,fy=v-j;
-   const a=(i+j*W)*3+c,b=i+1===W?0:3,d=j+1===H?0:3*W;
-   return max(0,(lin[a]*(1-fx)+lin[a+b]*fx)*(1-fy)+(lin[a+d]*(1-fx)+lin[a+d+b]*fx)*fy)*gains[c];
-  }
-
-
-  let energy,layerLoss;
-  const totalEnergy=float(5),totalLoss=float(layers.length);
-  // Four-colour packing includes lower-priority neighbors across blocks.
-  // Within each separate sublayer coordinates are local dry µm.
-  const cache=new Map();
-  const blockKey=(x,y)=>(y+4096)*32768+x+4096;
-  const color=(x,y)=>(x&1)+2*(y&1);
-  function pack(bx,by,l){
-   const key=blockKey(bx,by)*16+l.order;
-   if(cache.has(key))return cache.get(key);
-   const priority=color(bx,by),neighbors=[];
-   for(let j=by-1;j<=by+1;j++)for(let i=bx-1;i<=bx+1;i++){
-    if(color(i,j)<priority)neighbors.push(pack(i,j,l));
-   }
-   const num=floor(block*block*l.density+rand(hash(bx,by,3127+l.index)));
-   const cell={num,x:f32(num),y:f32(num),z:f32(num),r:f32(num),key};
-   const grid=new Int32Array(8*8*10),next=new Int32Array(2200);
-   const X=f32(2200),Y=f32(2200),Z=f32(2200),R=f32(2200);
-   let k=0;
-   function insert(x,y,z,r){
-    if(x< -3||x>block+3||y< -3||y>block+3)return;
-    const idx=floor(x/2)+2+(floor(y/2)+2)*8+floor(z/2)*64;
-    k++;next[k]=grid[idx];grid[idx]=k;X[k]=x;Y[k]=y;Z[k]=z;R[k]=r;
-   }
-   for(const c of neighbors){
-    const delta=(c.key-key)/16,dy=Math.round(delta/32768),dx=delta-dy*32768;
-    for(let i=0;i<c.num;i++)insert(c.x[i]+dx*block,c.y[i]+dy*block,c.z[i],c.r[i]);
-   }
-   function overlaps(x,y,z,r){
-    const ext=r+1.42;
-    const xlo=floor((x-ext)/2)+2,xhi=floor((x+ext)/2)+2;
-    const ylo=floor((y-ext)/2)+2,yhi=floor((y+ext)/2)+2;
-    const zlo=max(0,floor((z-ext)/2)),zhi=min(9,floor((z+ext)/2));
-    for(let t=zlo;t<=zhi;t++)for(let j=ylo;j<=yhi;j++)for(let i=xlo;i<=xhi;i++){
-     for(let q=grid[t*64+j*8+i];q;q=next[q]){
-      const dx=x-X[q],dy=y-Y[q],dz=z-Z[q],a=R[q]+r;
-      if(dx*dx+dy*dy+dz*dz<a*a)return true;
+     const band=Math.min(h,512);
+     for(let y=0;y<h;y+=band){
+       const n=Math.min(h-y,band);
+       device.queue.writeBuffer(mask,y*w*8,lab.flags(0,y,w,n));
+       device.queue.writeBuffer(bath,y*w*4,lab.pixels('bath',w/2,n/2,0,y/2));
      }
-    }
-    return false;
+   }catch(e){mask.destroy();bath.destroy();throw e}
+   const entry={mask,bath,device,revision:lab.revisions};
+   snapshots.set(lab,entry);
+   return entry;
+ }
+ async function run(ctx,state,keep){
+   const {lab,s,st,model,rect,w,h,parts,optics,axis,progress}=ctx;
+   const {device,passes}=state,g=lab.g;
+   const queue=device.queue,buf=(size,usage)=>keep(storage(device,size,usage));
+   const pitch=lab.pitch,step=2,mono=st.mono||0;
+   const spanX=pitch*lab.nx,spanY=pitch*lab.ny;
+   const budget=Math.max(256,Math.floor(1088*Math.sqrt(64/parts)));
+   const ax=axis(null,'x',mono,spanX*rect[2],spanX*rect[0],w,step,budget);
+   const ay=axis(null,'y',mono,spanY*rect[3],spanY*rect[1],h,step,budget);
+   const total=ax.chunks.length*ay.chunks.length;
+   const stride=Math.max(256,device.limits.minUniformBufferOffsetAlignment);
+   const data=new Float32Array(total*stride/4);
+   const tiles=[];
+   for(const y of ay.chunks)for(const x of ax.chunks){
+     data.set([lab.nx,lab.ny,pitch,step/pitch,
+       s.seed,model.spread,model.sizeFactor,widthFor(s),
+       ...model.popMass,mono,...model.clouds,parts,...model.fractions,0,
+       ...optics.gain,0,...optics.direct.slice(0,3),0,...optics.direct.slice(3,6),0,...optics.direct.slice(6),0,
+       x.lower,y.lower,x.cells,y.cells,x.i,y.i,x.n,y.n,
+       x.params.start,y.params.start,x.params.stepSample,y.params.stepSample,
+       ax.width,ay.width,w,ax.samples.length/4],tiles.length*stride/4);
+     tiles.push([[Math.ceil(x.cells/16),Math.ceil(y.cells/16)],
+        [Math.ceil(x.n/8),Math.ceil(y.cells/8)],[Math.ceil(x.n/8),Math.ceil(y.n/8)]]);
    }
-
-   stream=hash(bx,by,0x3af7c82b^mix(l.index));
-   const height=l.um/l.aspect;
-   for(let i=0;i<num;i++){
-    cell.r[i]=.5*model.diameters[l.group]*Math.exp((random()+random()+random()-1.5)*2*model.spread);
-   }
-   const order=Array.from(cell.r,(_,i)=>i).sort((a,b)=>cell.r[b]-cell.r[a]);
-   for(const i of order){
-    const r=cell.r[i];
-    let x,y,z,attempt=0;
-    do{
-     x=random()*block;y=random()*block;z=r+random()*(height-2*r);
-     if(++attempt>12000)throw Error('Crystal packing did not converge.');
-    }while(overlaps(x,y,z,r));
-    insert(x,y,z,r);
-    cell.x[i]=x;cell.y[i]=y;cell.z[i]=z;
-   }
-   cache.set(key,cell);
-   return cell;
-  }
-
-  function populate(left,top){
-   const cells=(span/block)**2;
-   const cap=emulsions.reduce((n,l)=>n+Math.ceil(block*block*l.density)*cells,0);
-   const data={x:f32(cap),y:f32(cap),z:f32(cap),r:f32(cap),layer:u8(cap),id:float(cap),
-    dose:float(cap),hits:new Uint32Array(cap),latent:u8(cap),fogged:u8(cap),silver:f32(cap),
-    dye:f32(cap),voxel:new Uint32Array(cap)};
-   let n=0;
-   for(const l of emulsions){
-    update('Packing tabular crystals',.17*l.order/9,l.order,9,'layers');
-    // Keep at most one coating's neighborhood in memory.
-    cache.clear();
-    for(let j=0;j<span/block;j++)for(let i=0;i<span/block;i++){
-     const b=pack(i+left/block,j+top/block,l);
-     for(let k=0;k<b.num;k++){
-      data.x[n]=b.x[k]+i*block;data.y[n]=b.y[k]+j*block;data.z[n]=b.z[k]*l.aspect;
-      data.r[n]=b.r[k];data.layer[n]=l.index;data.id[n]=b.key*256+k;n++;
-     }
-    }
-   }
-   cache.clear();data.n=n;return data;
-  }
-
-  function trace(data,left,top){
-   const {x:X,y:Y,z:Z,r:R,dose}=data;
-   // Bin grain projections into 1 µm columns. A ray walks the XY grid and
-   // each exact 3D oblate ellipsoid chord is clipped to the column's finite interval.
-   const head=new Int32Array(span*span*9).fill(-1),capacity=data.n*6;
-   const next=new Int32Array(capacity),item=new Int32Array(capacity);
-   let n=0;
-   for(let i=0;i<data.n;i++){
-    const x=X[i],y=Y[i],r=R[i];
-    for(let b=max(0,floor(y-r));b<=min(span-1,floor(y+r));b++)
-     for(let a=max(0,floor(x-r));a<=min(span-1,floor(x+r));a++){
-      const j=layers[data.layer[i]].order*span*span+b*span+a;item[n]=i;next[n]=head[j];head[j]=n++;
-     }
-   }
-   if(n>=capacity)throw Error('Insufficient optical bin capacity.');
-   const ordered=new Int32Array(128),start=float(128),chord=float(128);
-   const reps=samples*4;
-   let sx,sy,c,coeff,weight;
-   // Periodic continuation in the guard only. After a full span of travel,
-   // reevaluate the *source* at its true displaced position, rather than
-   // tiling the image. This includes off-patch point lights on rear returns.
-   function cross(x,y,z,dx,dy,dz,L,mu,w,l){
-    const coat=layers[l],base=coat.order*span*span,scale=1/coat.aspect;
-    const uz=dz*scale,inv=1/(dx*dx+dy*dy+uz*uz);
-    let last=0,ex=Infinity,ey=Infinity,light=0;
-    let t=0,ix=floor(x),iy=floor(y);
-    const stepx=dx>=0?1:-1,stepy=dy>=0?1:-1;
-    const tx=dx===0?Infinity:abs(1/dx),ty=dy===0?Infinity:abs(1/dy);
-    let ax=dx===0?Infinity:((dx>0?ix+1:ix)-x)/dx;
-    let ay=dy===0?Infinity:((dy>0?iy+1:iy)-y)/dy;
-    for(let step=0;t<L&&w>1e-10&&step<4096;step++){
-     const end=min(L,ax,ay),ox=span*floor(ix/span),oy=span*floor(iy/span);
-     let nc=0;
-     for(let b=head[base+(iy-oy)*span+ix-ox];b>=0;b=next[b]){
-      const i=item[b],xx=x-ox-X[i],yy=y-oy-Y[i],zz=(z-Z[i])*scale;
-      const mid=-(dx*xx+dy*yy+uz*zz)*inv;
-      const disc=(R[i]*R[i]-xx*xx-yy*yy-zz*zz)*inv+mid*mid;
-      if(disc<=0)continue;
-      const half=sqrt(disc),lo=max(t,mid-half),hi=min(end,mid+half);
-      if(hi<=lo)continue;
-      let j=nc++;
-      while(j>0&&start[j-1]>lo){
-       start[j]=start[j-1];ordered[j]=ordered[j-1];chord[j]=chord[j-1];j--;
-      }
-      start[j]=lo;ordered[j]=i;chord[j]=hi-lo;
-     }
-     // Competing grain and gelatin absorption along each chord. The
-     // light field changes image period only on periodic continuation.
-     if(nc&&(ex!==ox||ey!==oy)){
-      light=incident(sx-ox,sy-oy,c)*weight/reps;ex=ox;ey=oy;
-     }
-     for(let j=0;j<nc;j++){
-      const before=w;
-      w*=Math.exp(-mu*max(0,start[j]-last));
-      const dw=w*(-Math.expm1(-(coeff+mu)*chord[j]));
-      const captured=dw*coeff/(coeff+mu);
-      dose[ordered[j]]+=captured*light;
-      w-=dw;energy[0]+=captured;energy[3]+=before-w-captured;
-      last=start[j]+chord[j];
-     }
-     t=end;
-     if(ax<=ay){ix+=stepx;ax+=tx}
-     else{iy+=stepy;ay+=ty}
-    }
-    const result=w*Math.exp(-mu*max(0,L-last));
-    energy[3]+=w-result;
-    return result;
-   }
-   // Fresnel packets use unpolarized power probabilities. Incoherent
-   // interfaces are separated by many wavelengths. There is no thin-film
-   // interference. Scattering distances are exponential optical depths.
-   for(let b=0;b<bands.length;b++){
-    const band=bands[b];
-    const prior=energy.slice(),priorLoss=layerLoss.slice();
-    c=band.c;weight=band.weight;
-    const indices=band.indices,scatter=band.scattering,absorb=band.absorption;
-    const n0=indices[1],roulette=hash(left,top,0x5dd3cda9^mix(b));
-    for(let k=0;k<reps;k++)for(let j=0;j<span;j++)for(let i=0;i<span;i++){
-     if(!i&&!j)update('Tracing photons',.17+.47*(b+k/reps)/bands.length,
-       b*reps+k+1,bands.length*reps,'passes',band.nm);
-     stream=mix(roulette^mix((k*span+j)*span+i));
-     let x=i+((k&1)+random())*.5,y=j+(((k>>1)&1)+random())*.5;
-     sx=x+left;sy=y+top;
-     const az=tau*random(),tilt=sqrt(random()/(1+4*5.6*5.6));
-     let dx=tilt*Math.cos(az),dy=tilt*Math.sin(az),dz=sqrt(1-tilt*tilt);
-     let w=1,l=-1,z=0;
-     stats.packets++;
-     for(let step=0;step<128;step++){
-      if(w<1e-8){energy[4]+=w;break}
-      if(l>=0){
-       const depth=layers[l].um;
-       const bound=dz>0?(depth-z)/dz:dz<0?-z/dz:Infinity;
-       const travel=-Math.log(random())/scatter[l];
-       const L=max(0,min(bound,travel));
-       const initial=w;
-       if((coeff=band.grain[l])>1e-10)w=cross(x,y,z,dx,dy,dz,L,absorb[l],w,l);
-       else{
-        w*=Math.exp(-absorb[l]*L);
-        energy[3]+=initial-w;
+   const {mask,bath}=negative(lab,device);
+   const uniform=buf(data.byteLength,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+   queue.writeBuffer(uniform,0,data);
+   const kernel=buf(ax.samples.byteLength+ay.samples.byteLength);
+   queue.writeBuffer(kernel,0,ax.samples);queue.writeBuffer(kernel,ax.samples.byteLength,ay.samples);
+   const scratch=buf((ax.extent+1)*(ay.extent+1)*8);
+   const rows=buf(ax.length*ay.extent*8);
+   const dest=buf(w*h*8,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC);
+   const read=buf(w*h*8,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+   const buffers=[uniform,mask,bath,scratch,kernel,rows,dest];
+   const used=[[1,2,3],[3,4,5],[4,5,6]];
+   const layouts=passes.map(pass=>pass.getBindGroupLayout(0));
+   let batch=parts>96?1:4,done=0;
+   while(done<total){
+     const t=performance.now();
+     const encoder=device.createCommandEncoder();
+     const stop=Math.min(total,done+batch);
+     const pass=encoder.beginComputePass();
+     for(;done<stop;done++){
+       for(let k=0;k<3;k++){
+         const entries=[{binding:0,resource:{buffer:uniform,offset:done*stride,size:208}},
+           ...used[k].map(binding=>({binding,resource:{buffer:buffers[binding]}}))];
+         pass.setPipeline(passes[k]);
+         pass.setBindGroup(0,device.createBindGroup({layout:layouts[k],entries}));
+         pass.dispatchWorkgroups(...tiles[done][k]);
        }
-       layerLoss[l]+=initial-w;
-       x+=dx*L;y+=dy*L;z=clamp(z+dz*L,0,depth);
-       if(travel<bound){
-        // Henyey–Greenstein phase function in the local ray frame.
-        const g=layers[l].record>=0?.82:.65;
-        const a=(1-g*g)/(1-g+2*g*random());
-        const ct=clamp((1+g*g-a*a)/(2*g),-1,1),st=sqrt(max(0,1-ct*ct));
-        const phi=tau*random(),cp=Math.cos(phi),sp=Math.sin(phi),h=sqrt(dx*dx+dy*dy);
-        if(h>1e-10){
-         const xx=dx,yy=dy;
-         dx=ct*xx+st*(dz*xx*cp-yy*sp)/h;
-         dy=ct*yy+st*(dz*yy*cp+xx*sp)/h;
-         dz=ct*dz-st*h*cp;
-        }else{dx=st*cp;dy=st*sp;dz=dz>0?ct:-ct}
-        if(step===127)energy[4]+=w;
-        continue;
-       }
-      }
-      const direction=dz>0?1:-1,nextLayer=l+direction;
-      const n1=indices[l+1],n2=l<0?n0:indices[nextLayer+1];
-      const ratio=n1/n2,ci=abs(dz);
-      const sin2=ratio*ratio*(dx*dx+dy*dy);
-      let reflect=sin2>=1;
-      const ct=reflect?0:sqrt(1-sin2);
-      if(!reflect){
-       const rs=(n1*ci-n2*ct)/(n1*ci+n2*ct),rp=(n2*ci-n1*ct)/(n2*ci+n1*ct);
-       reflect=random()<.5*(rs*rs+rp*rp);
-      }
-      if(reflect){dz=-dz}
-      else{
-       dx*=ratio;dy*=ratio;dz=direction*ct;l=nextLayer;
-       if(l>=0&&l<layers.length)z=direction>0?0:layers[l].um;
-      }
-      if(l<0||l>=layers.length){energy[l<0?1:2]+=w;break}
-      if(step===127)energy[4]+=w;
      }
-    }
-    // The transport ledger is for an equal-energy, three-primary test
-    // source. Normalize each band's share by its quadrature weight.
-    for(let i=0;i<5;i++)energy[i]=prior[i]+3*weight*(energy[i]-prior[i]);
-    for(let i=0;i<layers.length;i++)layerLoss[i]=priorLoss[i]+3*weight*(layerLoss[i]-priorLoss[i]);
+     pass.end();
+     if(done===total)encoder.copyBufferToBuffer(dest,0,read,0,w*h*8);
+     queue.submit([encoder.finish()]);
+     await queue.onSubmittedWorkDone();
+     if(done<total)progress(done/total,{done,total});
+     const ms=performance.now()-t;
+     batch=ms>60?Math.max(1,batch>>1):ms<25?Math.min(64,batch*2):batch;
    }
-
-   update('Forming latent image',.64);
-   const cFactor=s.coating/100;
-   const fogs=storage.ageFog.map(v=>1-(1-model.fog)*Math.exp(-v));
-   for(let i=0;i<data.n;i++){
-    const id=data.id[i],l=layers[data.layer[i]],c=l.record,g=l.group;
-    const key=hash(id,Math.floor(id/4294967296),0x64d74114);
-    stream=key;
-    const defect=Math.exp(.095*cFactor*(2*rand(key^0xbf58476d)-1));
-    const efficiency=min(1,model.sensitivities[g]*defect*storage.sensitivity[c]);
-    data.hits[i]=poisson(data.dose[i]*efficiency);
-    data.fogged[i]=Number(rand(key^0x547430e3)<fogs[c]);
-    data.latent[i]=Number(data.fogged[i]||data.hits[i]>=model.threshold[g]);
-   }
-  }
-  // The front coating is accessible to the baths, the support is a closed
-  // boundary. No common z cell is shared between two coatings.
-  const dx=8,N=span/dx,A=N*N,depth=input.depthSlices;
-  const zLayer=[],dry=[];
-  for(const l of layers.slice(0,wetLayers)){
-   l.first=zLayer.length;l.slices=l.record>=0?Math.ceil(depth/9):1;
-   for(let j=0;j<l.slices;j++){zLayer.push(l);dry.push(l.um/l.slices)}
-  }
-  const Z=zLayer.length,vox=A*Z;
-  function factor(up,down){
-   const L=up.length,inv=float(L),upper=float(L);
-   for(let i=0;i<L;i++){
-    inv[i]=1/(1+up[i]+down[i]-(i?up[i]*upper[i-1]:0));
-    upper[i]=inv[i]*down[i];
-   }
-   return {up,inv,upper,L};
-  }
-  function line(v,offset,stride,f,bath){
-   const {up,inv,upper,L}=f;
-   let at=offset;
-   v[at]=(v[at]+up[0]*bath)*inv[0];
-   for(let i=1;i<L;i++){
-    at+=stride;
-    v[at]=(v[at]+up[i]*v[at-stride])*inv[i];
-   }
-   for(let i=L-2;i>=0;i--){
-    at-=stride;
-    v[at]+=upper[i]*v[at+stride];
-   }
-  }
-  function vertical(h,D,dt,flow){
-   const up=float(Z),down=float(Z);
-   let contact=1/(.5*h[0]/D[0]+1/flow);
-   for(let i=0;i<Z;i++){
-    up[i]=dt*contact/h[i];
-    contact=i+1===Z?0:2/(h[i]/D[i]+h[i+1]/D[i+1]);
-    down[i]=dt*contact/h[i];
-   }
-   return factor(up,down);
-  }
-  function operators(h,D,dt,flow){
-   const verticalOp=vertical(h,D,dt,flow),xy=[];
-   for(let i=0;i<Z;i++){
-    const q=dt*D[i]/(dx*dx),up=float(N).fill(q),down=float(N).fill(q);
-    up[0]=0;down[N-1]=0;xy.push(factor(up,down));
-   }
-   return {verticalOp,xy};
-  }
-  function disperse(v,op,bath){
-   for(let j=0;j<A;j++)line(v,j,A,op.verticalOp,bath);
-   for(let k=0;k<Z;k++){
-    const p=k*A;
-    for(let j=0;j<N;j++)line(v,p+j*N,1,op.xy[k],0);
-    for(let j=0;j<N;j++)line(v,p+j,N,op.xy[k],0);
-   }
-  }
-
-  const steps=[],activity=s.diffusion/65*.75+.25,flow=4+40*s.agitation/100;
-  const timeStep=input.stepSeconds;
-  const stages=[
-   ['Developing dyes',s.c41Seconds,.66,.80],
-   ['Bleaching silver',390,.80,.865],
-   ['Fixing silver halide',390,.865,.93],
-   ['Washing gelatin',180,.93,.96]
-  ];
-  function schedule(){
-   const h=Float64Array.from(dry),water=float(Z);
-   const waterD=Float64Array.from(zLayer,l=>l.perm*46);
-   for(let phase=0;phase<stages.length;phase++){
-    const [stage,duration]=stages[phase];
-    let t=0;
-    while(t<duration-1e-8){
-     // Keep the fast color reaction/split transport interval <= 1 s.
-     const dt=min(duration-t,timeStep,t<2?.25:t<12||phase===0?1:timeStep);
-     line(water,0,1,vertical(h,waterD,dt,flow*2),1);
-     const dil=float(Z),D=float(Z);
-     for(let z=0;z<Z;z++){
-      const l=zLayer[z],wet=dry[z]*(1+l.swelling*water[z]);
-      dil[z]=h[z]/wet;h[z]=wet;
-      D[z]=activity*l.perm*(.02+.98*water[z]**2);
-     }
-     const op=d=>operators(h,D.map(v=>v*d),dt,flow);
-     const item={stage,phase,t:t+dt,dt,dil,h:h.slice(),bath:op([156,88,170,250][phase])};
-     if(!phase){
-      item.oxidized=op(.48);item.inhibitor=op(6);item.bromide=op(202);
-     }
-     steps.push(item);t+=dt;
-    }
-   }
-   for(const l of layers.slice(0,wetLayers)){
-    l.wetUm=h.slice(l.first,l.first+l.slices).reduce((sum,t)=>sum+t,0);
-   }
-   layers[layers.length-1].wetUm=layers.at(-1).um*(1+layers.at(-1).swelling);
-   return h;
-  }
-  const wet=schedule();
-  const metrics=['developer','oxidized','bromide','inhibitor','coupler','dye','conversion','residual'];
-  function newProfile(){return Object.fromEntries(metrics.map(k=>[k,float(Z)]))}
-  const profile=newProfile();
-  profile.layer=Uint8Array.from(zLayer,l=>l.index);
-  profile.depth=Float64Array.from(zLayer,(l,i)=>l.top+(i-l.first+.5)*dry[i]);
-  profile.wet=wet;
-  profile.dry=Float64Array.from(dry);
-
-
-  // Reacting inventories are concentrations per wet coating volume.
-  // Trapped centres select developable AgX. Couplers and silver are
-  // immobile. Only soluble material traverses a layer boundary.
-  const extinction=[.0061,.0059,.0058]; // base-ten OD / (mol/m³ µm)
-  const couplerLoading=[59,63,65];
-  const ledgerNames=['silver','reduced','remainingMetal','remainingHalide','removed','coupler',
-    'couplerLeft','formed','developerOxidized','bleachConsumed','fixerConsumed','retainedComplex'];
-  function develop(data,fields,left,top){
-   const silver=float(vox),active=float(vox),metal=float(vox),converted=float(vox);
-   const coupler=float(vox),dye=float(vox),remaining=float(vox),clearing=float(vox);
-   const developer=float(vox),oxidized=float(vox),bromide=float(vox),inhibitor=float(vox);
-   const bleach=float(vox),fixer=float(vox),complex=float(vox);
-   const ledger=Object.fromEntries(ledgerNames.map(k=>[k,0]));
-   for(let i=0;i<data.n;i++){
-    const l=layers[data.layer[i]],r=data.r[i];
-    const z=l.first+min(l.slices-1,floor(data.z[i]*l.slices/l.um));
-    const j=z*A+min(N-1,floor(data.x[i]/dx))+N*min(N-1,floor(data.y[i]/dx));
-    data.voxel[i]=j;
-    const amount=4*pi/3*r*r*r*l.aspect*agBr/(dry[z]*dx*dx);
-    silver[j]+=amount;
-    if(data.latent[i])active[j]+=amount;
-   }
-   for(let z=0;z<Z;z++){
-    const l=zLayer[z];
-    for(let j=z*A;j<(z+1)*A;j++){
-     remaining[j]=silver[j];ledger.silver+=silver[j]*dry[z];
-     if(l.record>=0&&silver[j]>0){
-      coupler[j]=couplerLoading[l.record];
-      ledger.coupler+=coupler[j]*dry[z];
-     }
-     if(l.slug==='yellow'||l.slug==='ah')clearing[j]=1;
-    }
-   }
-   for(let i=0;i<steps.length;i++){
-    const step=steps[i],{stage,phase,t,dt,h,dil,bath}=step;
-    const [_,duration,start,end]=stages[phase],final=t>=duration-1e-8;
-    if(i===0||steps[i-1].phase!==phase||final||!(i%6)){
-     update(stage,start+(end-start)*(t/duration),t,duration,'s');
-    }
-    for(let z=0;z<Z;z++){
-     const f=dil[z];
-     if(f===1)continue;
-     for(let j=z*A;j<(z+1)*A;j++){
-      silver[j]*=f;active[j]*=f;metal[j]*=f;converted[j]*=f;remaining[j]*=f;
-      coupler[j]*=f;dye[j]*=f;developer[j]*=f;oxidized[j]*=f;bromide[j]*=f;
-      inhibitor[j]*=f;bleach[j]*=f;fixer[j]*=f;complex[j]*=f;
-     }
-    }
-    if(phase===0){
-     disperse(developer,bath,15.4);
-     disperse(bromide,step.bromide,0);
-     disperse(inhibitor,step.inhibitor,0);
-     for(let z=0;z<Z;z++){
-      const l=zLayer[z];
-      for(let j=z*A;j<(z+1)*A;j++){
-       if(clearing[j])clearing[j]*=Math.exp(-.014*dt*developer[j]);
-       if(!active[j])continue;
-       const rate=.011/(1+.006*bromide[j]+.36*inhibitor[j]);
-       const reduced=min(2*developer[j],(active[j]-metal[j])*(-Math.expm1(-dt*rate*developer[j]/15.4)));
-       metal[j]+=reduced;remaining[j]-=reduced;
-       developer[j]-=.5*reduced;oxidized[j]+=.5*reduced;
-       bromide[j]+=reduced;
-       ledger.developerOxidized+=.5*reduced*h[z];
-      }
-     }
-     disperse(oxidized,step.oxidized,0);
-     for(let z=0;z<Z;z++){
-      const l=zLayer[z],decay=l.slug==='trap'?6:.75;
-      for(let j=z*A;j<(z+1)*A;j++){
-       // Effective two-equivalent coupler. Oxidation scavengers in the
-       // spacers reduce interimage coupling. DIR byproduct is mobile.
-       const k=.0037*coupler[j],kAll=decay+k;
-       const reacted=oxidized[j]*(-Math.expm1(-dt*kAll));
-       const paired=min(coupler[j],reacted*k/kAll);
-       oxidized[j]-=reacted;coupler[j]-=paired;dye[j]+=paired;
-       inhibitor[j]=inhibitor[j]*Math.exp(-.12*dt)+.045*paired;
-       if(final){
-        converted[j]=metal[j];
-        fields.developer[z]+=developer[j];fields.bromide[z]+=bromide[j];
-        fields.oxidized[z]+=oxidized[j];fields.inhibitor[z]+=inhibitor[j];
-        fields.coupler[z]+=coupler[j];fields.dye[z]+=dye[j];
-        fields.conversion[z]+=silver[j]>0?converted[j]/silver[j]:0;
-       }
-      }
-     }
-    }else if(phase===1){
-     disperse(bleach,bath,160);
-     for(let z=0;z<Z;z++)for(let j=z*A;j<(z+1)*A;j++){
-      // One ferric ion oxidizes one silver atom. Bromide in excess.
-      const n=min(bleach[j],metal[j]*(-Math.expm1(-dt*.0007*bleach[j])));
-      metal[j]-=n;remaining[j]+=n;bleach[j]-=n;
-      ledger.bleachConsumed+=n*h[z];
-      if(clearing[j])clearing[j]*=Math.exp(-.0005*dt*bleach[j]);
-     }
-    }else{
-     disperse(complex,bath,0);
-     if(phase===2){
-      disperse(fixer,bath,975);
-      for(let z=0;z<Z;z++)for(let j=z*A;j<(z+1)*A;j++){
-       const n=min(.5*fixer[j],remaining[j]*(-Math.expm1(-dt*.00013*fixer[j])));
-       remaining[j]-=n;fixer[j]-=2*n;complex[j]+=n;
-       ledger.removed+=n*h[z];ledger.fixerConsumed+=2*n*h[z];
-      }
-     }
-    }
-    if(observe&&final)observe({stage,t,left,top,h,developer,bromide,inhibitor,oxidized,
-     coupler,dye,metal,remaining,complex,active,silver});
-   }
-   for(let z=0;z<Z;z++){
-    const l=zLayer[z],h=wet[z];
-    for(let j=z*A;j<(z+1)*A;j++){
-     ledger.reduced+=converted[j]*h;ledger.remainingMetal+=metal[j]*h;
-     ledger.remainingHalide+=remaining[j]*h;ledger.couplerLeft+=coupler[j]*h;
-     ledger.formed+=dye[j]*h;ledger.retainedComplex+=complex[j]*h;
-     fields.residual[z]+=silver[j]?(remaining[j]+metal[j])/silver[j]:0;
-     if(j===z*A&&(l.slug==='ah'||l.slug==='yellow')){
-      l.afterOd=l.od*clearing[j];
-     }
-    }
-   }
-   // Assign the actual quantity coupled in a cell in proportion to
-   // activated AgBr volume. In a neighboring cell reached by migrating
-   // oxidized developer only, all local sites share the dye instead.
-   for(let i=0;i<data.n;i++){
-    const j=data.voxel[i],l=layers[data.layer[i]],r=data.r[i];
-    if(data.latent[i]&&active[j])data.silver[i]=converted[j]/active[j];
-    if(!dye[j]||(!data.latent[i]&&active[j]))continue;
-    const amount=4*pi/3*r*r*r*l.aspect*agBr;
-    data.dye[i]=amount*dye[j]/(active[j]||silver[j])*extinction[l.record];
-   }
-   return ledger;
-  }
-
-
-  const guardGrain=7.9,shift=8;
-  const firstX=floor((x0+shift-guardGrain)/tile),lastX=floor((x0+shift+side+guardGrain)/tile);
-  const firstY=floor((y0+shift-guardGrain)/tile),lastY=floor((y0+shift+side+guardGrain)/tile);
-  const count=(lastX-firstX+1)*(lastY-firstY+1);
-  stats.tiles=count;stats.cachedTiles=0;
-  let done=0;
-  function update(stage,partial,substep=0,steps=1,unit='tiles',nm){
-   progress({packets:stats.packets,fraction:(.96*done+partial)/count,stage,tile:done+1,tiles:count,substep,steps,unit,nm});
-  }
-  const maxPerBlock=emulsions.reduce((sum,l)=>sum+Math.ceil(l.density*block*block),0);
-  const cap=maxPerBlock*(Math.ceil(side/block)+1)**2;
-  const grains=input.includeGrains?{x:f32(cap),y:f32(cap),z:f32(cap),diameter:f32(cap),
-   thickness:f32(cap),group:u8(cap),hits:new Uint32Array(cap),latent:u8(cap),fogged:u8(cap),
-   silver:f32(cap),id:float(cap),layer:u8(cap),channel:u8(cap),dye:f32(cap)}:null;
-  const capacity=maxPerBlock*(Math.ceil((side+2*guardGrain)/block)+1)**2;
-  const clouds={x:f32(capacity),y:f32(capacity),radius:f32(capacity),mass:f32(capacity),channel:u8(capacity)};
-  let nCloud=0;
-  const radii=model.clouds.map(sigma=>clamp(Math.sqrt(8)*sigma,1.25,guardGrain));
-  const ledger=Object.fromEntries(ledgerNames.map(k=>[k,0]));
-  const cacheable=reuse&&!grains;
-  function dryTile(data){
-   const ids=[];
-   for(let i=0;i<data.n;i++){
-    if(data.x[i]>=guard&&data.x[i]<tile+guard&&data.y[i]>=guard&&data.y[i]<tile+guard)ids.push(i);
-   }
-   const compacted={n:ids.length};
-   for(const k of ['x','y','r','silver','latent','fogged','layer','dye']){
-    const arr=data[k],out=compacted[k]=new arr.constructor(ids.length);
-    for(let j=0;j<out.length;j++)out[j]=arr[ids[j]];
-   }
-   return compacted;
-  }
-  function collect(data,left,top){
-   for(let i=0;i<data.n;i++){
-    if(data.x[i]<guard||data.x[i]>=tile+guard||data.y[i]<guard||data.y[i]>=tile+guard)continue;
-    const x=left+data.x[i]-x0,y=top+data.y[i]-y0,l=layers[data.layer[i]];
-    const c=l.record,g=l.group,r=data.r[i],mass=data.dye[i],radius=radii[g];
-    if(x>=0&&y>=0&&x<side&&y<side){
-     const j=stats.sites++;
-     if(grains){
-      grains.x[j]=x;grains.y[j]=y;grains.z[j]=l.top+data.z[i];grains.id[j]=data.id[i];
-      grains.diameter[j]=2*r;grains.thickness[j]=2*r*l.aspect;grains.silver[j]=data.silver[i];
-      grains.group[j]=g;grains.hits[j]=data.hits[i];grains.latent[j]=data.latent[i];
-      grains.fogged[j]=data.fogged[i];grains.channel[j]=c;grains.layer[j]=l.index;grains.dye[j]=mass;
-     }
-     stats.recordSites[c]++;stats.recordLatent[c]+=data.latent[i];
-     stats.latent+=data.latent[i];stats.fogged+=data.fogged[i];
-     stats.developed+=Number(data.silver[i]>=.5);
-     stats.dyeYield[c]+=mass/(side*side);
-     stats.silverMassMgM2+=agBr*.1078682*data.silver[i]*4*pi/3*r*r*r*l.aspect/(side*side);
-    }
-    if(!mass||x+radius<=0||y+radius<=0||x-radius>=side||y-radius>=side)continue;
-    clouds.x[nCloud]=x;clouds.y[nCloud]=y;clouds.radius[nCloud]=radius;
-    clouds.mass[nCloud]=mass;clouds.channel[nCloud]=c;nCloud++;
-   }
-  }
-  for(let y=firstY;y<=lastY;y++)for(let x=firstX;x<=lastX;x++){
-   const left=x*tile-guard-shift,top=y*tile-guard-shift;
-   const address=[samples,depth,timeStep,x,y].join('/');
-   let part=cacheable&&reuse.get(address);
-   if(part){
-    stats.cachedTiles++;
-    stats.packets+=part.packets;
-    reuse.delete(address);
-    update('Reusing developed dyes',.5);
-   }else{
-    const data=populate(left,top),fields=newProfile();
-    const start=stats.packets;
-    energy=float(5);layerLoss=float(layers.length);
-    trace(data,left,top);
-    const balance=develop(data,fields,left,top);
-    part={energy,layerLoss,fields,balance,data:cacheable?dryTile(data):data,packets:stats.packets-start,
-     clear:layers.map(l=>l.afterOd)};
-   }
-   if(cacheable){
-    reuse.set(address,part);
-    if(reuse.size>42)reuse.delete(reuse.keys().next().value);
-   }
-   for(let i=0;i<5;i++)totalEnergy[i]+=part.energy[i];
-   for(let i=0;i<layers.length;i++){
-    totalLoss[i]+=part.layerLoss[i];layers[i].afterOd=part.clear[i];
-   }
-   for(const k of ledgerNames)ledger[k]+=part.balance[k]/(A*count);
-   for(const k of metrics)for(let i=0;i<Z;i++)profile[k][i]+=part.fields[k][i]/(A*count);
-   collect(part.data,left,top);done++;
-  }
-  if(grains)for(const k in grains)grains[k]=grains[k].subarray(0,stats.sites);
-  for(const k in clouds)clouds[k]=clouds[k].subarray(0,nCloud);
-  stats.chemistry=ledger;
-  stats.silverResidual=ledger.remainingMetal/ledger.silver;
-  stats.fixResidual=(ledger.remainingHalide+ledger.retainedComplex)/ledger.silver;
-  stats.absorbed=totalEnergy[0]/stats.packets;stats.reflected=totalEnergy[1]/stats.packets;
-  stats.transmitted=totalEnergy[2]/stats.packets;stats.lost=totalEnergy[3]/stats.packets;
-  stats.residual=totalEnergy[4]/stats.packets;
-  for(let i=0;i<layers.length;i++)layers[i].absorbed=totalLoss[i]/stats.packets;
-  stats.baseDensity=stats.baseRGB.reduce((a,b)=>a+b,0)/3;
-  stats.clouds=nCloud;
-  const result={size,sideUm:side,center,stats,layers,grains,profile};
-  // The accelerated path uses these same centers, radii, masses and
-  // four subpixel samples. Integrate in linear light, never in density.
-  function project(){
-   const res=size*2,pitch=side/res,sub=f32(res*res*3);
-   const dye=result.dye=f32(size*size*3),transmission=result.transmission=f32(size*size*3);
-   for(let i=0;i<nCloud;i++){
-    if(!(i%8192))progress({stage:'Projecting dye clouds',tile:count,tiles:count,
-      fraction:.96+.03*i/nCloud,substep:i,steps:nCloud,unit:'clouds'});
-    const x=clouds.x[i],y=clouds.y[i],r=clouds.radius[i],c=clouds.channel[i];
-    const inv=1/(r*r),k=3/pi*inv*clouds.mass[i];
-    const i0=max(0,Math.ceil((x-r)/pitch-.5)),i1=min(res-1,floor((x+r)/pitch-.5));
-    const j0=max(0,Math.ceil((y-r)/pitch-.5)),j1=min(res-1,floor((y+r)/pitch-.5));
-    for(let b=j0;b<=j1;b++){
-     const dy=(b+.5)*pitch-y,t=1-dy*dy*inv;
-     for(let a=i0;a<=i1;a++){
-      const dx=(a+.5)*pitch-x,v=t-dx*dx*inv;
-      if(v>0)sub[3*(b*res+a)+c]+=k*v*v;
-     }
-    }
-   }
-   const D=stats.direct,base=stats.baseRGB;
-   let total=0,log=0;
-   for(let j=0;j<size;j++){
-    if(!(j%32))progress({stage:'Reading transmission',tile:count,tiles:count,
-     fraction:.99+.01*j/size,substep:j,steps:size,unit:'rows'});
-    for(let i=0;i<size;i++){
-     const out=(j*size+i)*3;
-     for(let a=0;a<4;a++){
-      const q=3*((2*j+(a>>1))*res+2*i+(a&1));
-      for(let c=0;c<3;c++){
-       dye[out+c]+=.25*sub[q+c];
-       const od=base[c]+D[c]*sub[q]+D[3+c]*sub[q+1]+D[6+c]*sub[q+2];
-       transmission[out+c]+=.25*Math.exp(-ln10*od);
-      }
-     }
-     for(let c=0;c<3;c++){const t=transmission[out+c];total+=t;log-=Math.log10(t)}
-    }
-   }
-   stats.integratedDensity=-Math.log10(total/transmission.length);stats.meanDensity=log/transmission.length;
-  }
-  if(input.deferProjection)result.clouds=clouds;
-  else project();
-  stats.seconds=(performance.now()-started)/1000;
-  progress({fraction:1,stage:input.deferProjection?'Dyes ready':'Ready',tile:done,tiles:count,
-   substep:done,steps:count,unit:'tiles'});
-  return result;
- }
-
- function worker(solve){
-  let source;
-  const reuse=new Map();
-  self.onmessage=({data})=>{
-   if(data.field){source=data;return}
+   await read.mapAsync(GPUMapMode.READ);
    try{
-    let sent=-Infinity,lastStage;
-    const result=solve({...source,...data},status=>{
-     const now=performance.now();
-     const key=status.stage+'-'+status.nm;
-     if(key!==lastStage||now-sent>100){self.postMessage({status});sent=now;lastStage=key}
-    },reuse);
-    const buffers=result.clouds?Object.values(result.clouds).map(a=>a.buffer):[result.dye.buffer,result.transmission.buffer];
-    if(result.grains)for(const v of Object.values(result.grains))buffers.push(v.buffer);
-    self.postMessage({result},buffers);
-   }catch(e){self.postMessage({error:e.message||String(e)})}
-  };
+     const values=new Uint16Array(read.getMappedRange());
+     if(values[3]!==0x3c00||values.at(-1)!==0x3c00)throw Error('Incomplete detector readout');
+     g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,lab.tex.resolved);
+     g.texSubImage2D(g.TEXTURE_2D,0,0,0,w,h,g.RGBA,g.HALF_FLOAT,values);
+     lab.check();
+   }finally{read.unmap()}
+   progress(1,{done,total});
  }
- function materials(stock){
-  // Use the same readout coefficients as the physical scanner. Fallback
-  // entries are exact samples of film_sim.spectral's masked stock table.
-  const sample=stock&&typeof scannerFor==='function'?scannerFor(stock).samples:null;
-  const indices=sample&&[650,550,450].map(n=>sample.wavelength.indexOf(n));
-  const baseRGB=sample?indices.map(i=>sample.support[i]):
-   [.08642107351909165,.30549435030149535,.7838316636668248];
-  const direct=sample?[2,1,0].flatMap(layer=>indices.map(i=>sample.dyes[layer][i])):
-   [.48923359912497044,.2224774980298983,.07721029267478814,
-    .04347782030274932,.9614778391901166,.24106614355037084,
-    .0003577465396236214,.03311478750178978,.9773645408783199];
-  return {baseRGB,direct};
- }
- function source({field,settings,stock}){
-  const {w,h,lin}=field||{};
-  if(!Number.isSafeInteger(w)||!Number.isSafeInteger(h)||w<1||h<1||lin?.length!==w*h*3)
-    throw Error('Portra requires a linear RGB field.');
-  if(stock?.id!=='portra400'||!stock?.model?.diameters)throw Error('Choose Kodak Portra 400.');
-  const s={format:36,ei:0,ev:0,warmth:0,halo:100,coating:100,age:0,humidity:45,storageTemp:21,
-   time:8,agitation:50,diffusion:65,seed:17461,...settings};
-  s.c41Seconds??=195*s.time/8;
-  if(!(s.c41Seconds>0&&s.c41Seconds<=900)||!Number.isFinite(s.time)||s.time<=0||s.time>30||![36,56,120].includes(s.format))
-   throw Error('Invalid Portra development settings.');
-  const storage=s.age?storageEffects(stock,s):{sensitivity:[1,1,1],ageFog:[0,0,0]};
-  return {field:{w,h,lin},settings:s,stock,storage,...materials(stock)};
- }
- function params({center=[.5,.5],sideUm=64,size=256,samples=1,includeGrains=true,allowOutside=false,
-                  stepSeconds=4,depthSlices=18,deferProjection=false}={}){
-  if(!Number.isInteger(size)||size<32||size>2048||!Number.isFinite(sideUm)||sideUm<32||sideUm>512||
-     !Number.isInteger(samples)||samples<1||samples>16||!Number.isInteger(depthSlices)||depthSlices<4||depthSlices>40||
-     !Number.isFinite(stepSeconds)||stepSeconds<.25||stepSeconds>8||center.length!==2||!center.every(Number.isFinite))
-   throw Error('Invalid Portra patch resolution, coordinates or integration settings.');
-  return {center,sideUm,size,samples,includeGrains,allowOutside,stepSeconds,depthSlices,deferProjection};
- }
- function session(args){
-  const src=source(args);
-  const blob=new Blob(['"use strict";(',worker.toString(),')(',solve.toString(),');'],{type:'text/javascript'});
-  const url=URL.createObjectURL(blob);
-  let w=null,pending=null;
-  try{w=new Worker(url)}finally{URL.revokeObjectURL(url)}
-  function finish(result,error){
-   const job=pending;
-   if(!job)return;
-   pending=null;job.signal?.removeEventListener('abort',close);
-   if(error)job.reject(error);else job.resolve(result);
-  }
-  function close(){
-   w?.terminate();w=null;
-   finish(null,new DOMException('Portra simulation stopped.','AbortError'));
-  }
-  w.onerror=e=>{finish(null,Error(e.message||'Portra worker failed.'));close()};
-  w.onmessage=({data})=>{
-   if(data.status){pending?.onProgress?.(data.status);return}
-   finish(data.result,data.error?Error(data.error):null);
-  };
-  try{w.postMessage(src)}catch(e){close();throw e}
-  function render(options, {onProgress,signal}={}){
-   return new Promise((resolve,reject)=>{
-    if(!w||pending)throw Error('This Portra session is closed or busy.');
-    const request=params(options);
-    pending={resolve,reject,signal,onProgress};
-    if(signal?.aborted){close();return}
-    signal?.addEventListener('abort',close,{once:true});
-    try{w.postMessage(request)}catch(e){finish(null,e)}
-   });
-  }
-  return {render,close};
- }
- async function render(args,hooks){
-  const job=session(args);
-  try{return await job.render(args,hooks)}finally{job.close()}
- }
-
- function image(result,mode='positive'){
-  const {transmission,dye,size,stats}=result;
-  if(!transmission)throw Error('Project the dye clouds before readout.');
-  // Unmix spectral cross-absorption in base-subtracted OD before the
-  // inspection inversion. No patch-level extrema or fitted tone curve.
-  const [a,d,g,b,e,h,c,f,j]=stats.direct||materials().direct;
-  const det=a*(e*j-f*h)-b*(d*j-f*g)+c*(d*h-e*g);
-  const inv=[e*j-f*h,c*h-b*j,b*f-c*e,f*g-d*j,a*j-c*g,c*d-a*f,d*h-e*g,b*g-a*h,a*e-b*d].map(v=>v/det);
-  const pixels=new Uint8ClampedArray(size*size*4);
-  const od=[0,0,0];
-  for(let i=0;i<size*size;i++){
-   for(let k=0;k<3;k++)od[k]=-Math.log10(Math.max(1e-16,transmission[i*3+k]))-stats.baseRGB[k];
-   for(let c=0;c<3;c++){
-    const mass=Math.max(0,od[0]*inv[3*c]+od[1]*inv[3*c+1]+od[2]*inv[3*c+2]);
-    const v=mode==='negative'?transmission[i*3+c]:mode==='dye'?10**(-(dye?.[3*i+c]??mass)):
-     1-10**(-mass);
-    pixels[4*i+c]=255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055);
+ async function tryScan(ctx){
+   const {lab,s,w,h,rect,progress,parts}=ctx;
+   // A small crop is already resident in WebGL. Avoid copying a large
+   // negative for a small zoomed area. Guard large allocations as well.
+   const area=lab.pitch**2*lab.nx*lab.ny*rect[2]*rect[3];
+   if(!navigator.gpu||unavailable||s.scannerStep&&s.scannerStep!==2||
+       area<80e6||w*h>24e6||parts>512||
+       (navigator.deviceMemory&&navigator.deviceMemory<=4))return false;
+   progress(0,{note:'Preparing the optical detector'});
+   const state=await start();
+   if(!state||unavailable)return false;
+   if(Math.max(w*h,lab.nx*lab.ny)*8>state.device.limits.maxStorageBufferBindingSize)return false;
+   if((navigator.maxTouchPoints>0||navigator.deviceMemory<=8)&&
+      (lab.nx*lab.ny>16e6||w*h>8e6||parts>96))return false;
+   const {device}=state,buffers=[];
+   device.pushErrorScope('out-of-memory');
+   device.pushErrorScope('validation');
+   let failure;
+   try{
+     progress(0,{note:'Reading developed grains'});
+     await run(ctx,state,b=>{buffers.push(b);return b});
+   }catch(e){failure=e}
+   finally{
+     const errors=await Promise.all([device.popErrorScope(),device.popErrorScope()]);
+     for(const b of buffers)b.destroy();
+     failure??=errors.find(Boolean);
    }
-   pixels[4*i+3]=255;
-  }
-  return pixels;
+   if(failure?.name==='AbortError')throw failure;
+   if(failure||unavailable){
+     invalidate(lab);
+     unavailable=lab.opticalReason=failure?.message||unavailable;
+     console.warn('WebGPU optical readout unavailable. Using WebGL 2.',unavailable);
+     return false;
+   }
+   return true;
  }
- return Object.freeze({version:1,render,session,image,
-  reference:(args,progress,observe)=>solve({...source(args),...params(args)},progress,null,observe)});
+ return {start,tryScan,invalidate};
 })();
-
-
 
 // The stage bar counts finished optical tiles. Work with no observable
 // denominator (such as decoding and PNG compression) stays indeterminate.
@@ -4611,8 +2761,10 @@ function previewProgress(){
      entries.push({label,note});
    }
    function scan(f,tile){
-     step('Optical scan',tile?tile.done.toLocaleString()+' / '+tile.total.toLocaleString()+
-       ' tiles · Diffraction and detector area':'Preparing aperture and detector weights',f);
+     const note=tile?.cached?'Reusing detector measurement':tile?.total?
+       tile.done.toLocaleString()+' / '+tile.total.toLocaleString()+' tiles · Diffraction and detector area':
+       tile?.note||'Preparing aperture and detector weights';
+     step('Optical scan',tile?.backend?tile.backend+' · '+note:note,f);
    }
    function end(success=true){
      if(current!==task)return;
@@ -4629,116 +2781,6 @@ function previewProgress(){
    return task;
  }
  return {start,clear(){current?.end(false)}};
-}
-
-// The same physical stages recur for each guarded region. Keep one bounded
-// history per run, even when many thousands of tiles are being processed.
-function labProgress(){
- const seen=new Map(),devices=new Set(),warnings=new Set();
- const elapsed=()=>(performance.now()-started)/1000;
- let started,timer,whole,duration;
- const explain={
-   'Preparing film':'Loading the linear image and setting up the film layers.',
-   'Placing crystals':'Placing silver halide grains at fixed locations in the emulsion.',
-   'Packing tabular crystals':'Placing thin grains at different depths in the nine sensitive coatings.',
-   'Tracing light':'Following light through the film and counting absorption in silver halide.',
-   'Tracing photons':'Following reflection, scattering and absorption through the layer stack.',
-   'Forming latent image':'Counting which grains received enough light to develop.',
-   'Developing silver':'Diffusing developer through swollen gelatin and growing metallic silver.',
-   'Developing dyes':'Tracking developer oxidation, local inhibition and dye formation.',
-   'Bleaching silver':'Oxidizing metallic silver so the fixer can remove it.',
-   'Fixing silver halide':'Binding the remaining silver halide into soluble complexes.',
-   'Washing gelatin':'Diffusing residual chemicals out of the wet layers.',
-   'Projecting metallic silver':'Adding optical depth along paths through developed silver.',
-   'Dyes ready':'Passing the developed dye clouds to the projection step.',
-   'Projecting developed dye clouds':'Reading cloud positions, sizes and dye content.',
-   'Accumulating overlapping dye clouds':'Combining cyan, magenta and yellow densities where clouds overlap.',
-   'Integrating RGB transmission':'Measuring how much light passes through the dye and film base.',
-   'Measuring negative density':'Calculating optical density from transmitted light.',
-   'Integrating aperture and detector footprints':'Computing diffraction weights and the area of each detector pixel.',
-   'Integrating horizontal diffraction':'Spreading transmitted light across the detector columns.',
-   'Integrating vertical diffraction':'Combining the light across detector rows.',
-   'Reading optical detector':'Transferring the integrated light values from the GPU.'
- };
- const bar=$('hpProgress');
- const number=x=>x.toLocaleString(undefined,{maximumFractionDigits:1});
- const text=p=>p.stage+(p.nm?' · '+number(p.nm)+' nm':'');
- const counter=p=>[p.tile&&('Region '+p.tile+' / '+p.tiles),p.steps&&(
-   number(p.substep)+' / '+number(p.steps)+(p.unit==='s'?' simulated s':' '+(p.unit||'steps')))].filter(Boolean).join(' · ');
- function clock(){
-   const s=elapsed();
-   $('hpElapsed').textContent=s<60?s.toFixed(1)+' s':Math.floor(s/60)+'m '+Math.floor(s%60)+'s';
- }
- function clear(){
-   clearInterval(timer);seen.clear();devices.clear();warnings.clear();
-   $('hpTrack').hidden=$('hpHistory').hidden=$('hpLive').hidden=true;
-   $('hpHistory').open=false;
-   for(const id of ['hpHistoryList','hpWorkers','hpStepList'])$(id).replaceChildren();
-   bar.value=0;
- }
- function meter(f,final=false){
-   bar.value=final?1:Math.min(.99999,Math.max(bar.value,f));
-   $('hpPercent').textContent=final?'100% complete':(bar.value<.01&&bar.value>0?'<1':Math.floor(100*bar.value))+'% of work · est.';
- }
- function start(frame){
-   whole=frame;started=performance.now();
-   $('hpTrack').hidden=$('hpHistory').hidden=false;
-   $('hpPlaceholder').hidden=true;$('hpLive').hidden=whole;
-   $('hpDevices').textContent='Steps repeat for each film region. The bar estimates work completed. The clock shows elapsed time.';
-   clock();timer=setInterval(clock,200);meter(0);
- }
- function record({phase,backend,reason}){
-   if(backend)devices.add(phase+' · '+backend);
-   if(reason)warnings.add(String(reason));
- }
- function visit(p){
-   record(p);
-   if(p.stage==='Complete')return;
-   const key=text(p)+' · '+p.backend;
-   if(!seen.has(key)){
-     const li=document.createElement('li');li.textContent=key;
-     $('hpHistoryList').append(li);seen.set(key,li);
-   }
- }
- function detail(p){
-   meter(p.fraction);
-   visit(p);
-   if(p.stage==='Complete')return;
-   const label=text(p);
-   $('hpWorkers').textContent=p.phase+' · '+p.backend;
-   $('hpStatus').textContent=counter(p)||p.phase;
-   $('hpNow').textContent=label;
-   $('hpDetailInfo').textContent=[explain[p.stage],p.packets&&p.packets.toLocaleString()+' packets traced',p.reason].filter(Boolean).join(' ');
-   const list=$('hpStepList');
-   if(list.lastElementChild?.textContent===label)return;
-   list.lastElementChild?.classList.remove('current');
-   const el=document.createElement('div');el.textContent=label;el.className='current';
-   list.append(el);if(list.children.length>5)list.firstElementChild.remove();
- }
- function frame({done,total,restored,seconds,workers,checking}){
-   const partial=workers.reduce((v,p)=>v+p.fraction,0);
-   meter((done+partial)/total);
-   const rows=[];
-   for(const p of workers.sort((a,b)=>a.worker-b.worker)){
-     visit(p);
-     const div=document.createElement('div'),note=document.createElement('span');
-     div.textContent='Worker '+p.worker+' · Tile '+number(p.index+1)+' · '+p.backend;
-     note.textContent=[text(p),counter(p)].filter(Boolean).join(' · ');
-     div.append(note);rows.push(div);
-   }
-   $('hpWorkers').replaceChildren(...rows);
-   const eta=seconds>0&&done-restored>=Math.max(2,2*workers.length)?' · ~'+(seconds<3600?Math.ceil(seconds/60)+' min':(seconds/3600).toFixed(1)+' h')+' left':'';
-   $('hpStatus').textContent=(checking?'Checking storage · ':'')+number(done)+' / '+number(total)+' tiles'+(restored?' · '+number(restored)+' restored':'')+eta;
- }
- function finish(ok){
-   clearInterval(timer);clock();duration=elapsed();
-   if(ok)meter(1,true);
-   $('hpWorkers').replaceChildren();
-   $('hpLive').hidden=true;
-   $('hpDevices').textContent=[...devices,...warnings].join('  /  ')||'No new processing stages recorded.';
- }
- function report(){return {elapsedSeconds:duration,stages:Array.from(seen.keys()),devices:[...devices],warnings:[...warnings]}}
- return {start,clear,detail,frame,finish,report};
 }
 
 // Lathed 135 cassette, light trap and curved, perforated leader in mm.
@@ -5232,7 +3274,6 @@ function initFilms(){
  }
  function open(){
    if(busy)return;
-   if(source)selectPoint(false);
    document.body.classList.add('inPicker');
    for(const el of all('body > header,body > main'))el.inert=true;
    gate.hidden=false;note();gate.scrollTop=0;
@@ -5872,401 +3913,6 @@ function filmTour({pause,enter}){
  window.addEventListener('hashchange',route);route();
 }
 
-// One solver and detector path for a selected detail or a whole-frame tile.
-// Progress weights partition the *work*, never an estimate of elapsed time.
-const referenceRun=(()=>{
- const color=args=>args.stock.id==='portra400';
- const solver=args=>color(args)?Portra:HP5;
- async function render(args,parameters,n,{signal,onProgress},job=null){
-   const rgb=color(args),backend=args.backend||'auto',deviceLog=[];
-   const solve=job?job.render:solver(args).render;
-   const notify=(phase,start,weight)=>p=>{
-     signal.throwIfAborted();
-     onProgress?.({...p,phase,backend:p.backend||'CPU',fraction:start+weight*p.fraction});
-   };
-   const compute=notify('Emulsion',0,rgb ? .82 : .93);
-   compute({fraction:0,stage:'Preparing film'});
-   let raw=await solve({...(job?{}:args),...parameters,deferProjection:rgb},
-     {signal,onProgress:p=>{if(p.stage!=='Ready')compute(p)}});
-   signal.throwIfAborted();
-   if(rgb){
-     const onProgress=notify('Dye projection',.82,.11);
-     raw=await ReferenceGPU.project(raw,{backend,signal,onProgress});
-     deviceLog.push({phase:'Dye projection',backend:raw.backend,reason:raw.reason});
-     delete raw.clouds;
-   }
-   signal.throwIfAborted();
-   const scan=await ReferenceGPU.scan(raw,n,{backend,signal,onProgress:notify('Optical scan',.93,.07)});
-   deviceLog.push({phase:'Optical scan',backend:scan.backend,reason:scan.reason});
-   signal.throwIfAborted();
-   const optical={size:n,sideUm:raw.sideUm,stats:raw.stats,transmission:scan.transmission};
-   return {raw,optical,deviceLog};
- }
- return {color,solver,render};
-})();
-
-// Anchor the solver in dry film space. Crop the guard after detector integration.
-const hpFrameJob=(()=>{
- function geometry({field,settings,stock}){
-   const {w,h}=field,long=settings.format*1000;
-   const W=long*Math.min(1,w/h),H=long*Math.min(1,h/w);
-   let pitch=8;
-   while(Math.ceil(W/pitch)*Math.ceil(H/pitch)>16500000||long/pitch>5000)pitch*=2;
-   const width=Math.ceil(W/pitch),height=Math.ceil(H/pitch);
-   const cols=Math.ceil(W/256),rows=Math.ceil(H/256);
-   const rgb=stock?.id==='portra400';
-   const workers=Math.max(1,Math.min(navigator.maxTouchPoints>0?1:rgb?2:4,
-     Math.floor((navigator.hardwareConcurrency||2)/2),
-     Math.floor(Math.min(550e6,(navigator.deviceMemory||4)*110e6)/(field.lin.byteLength+(rgb?240e6:100e6)))));
-   // The red pupil reaches 52 µm before detector integration, so the
-   // largest color detector needs more than the usual 64 µm margin.
-   const guard=rgb&&pitch===32?96:64;
-   return {W,H,width,height,cols,rows,pitch,workers,guard,side:256/pitch};
- }
- function open(){
-   return new Promise((resolve,reject)=>{
-     const r=indexedDB.open('fauxtonic-hp5',1);
-     r.onupgradeneeded=()=>r.result.createObjectStore('tiles');
-     r.onerror=()=>reject(r.error);
-     r.onsuccess=()=>resolve(r.result);
-   });
- }
- function store(db,value,key){
-   return new Promise((resolve,reject)=>{
-     const t=db.transaction('tiles','readwrite'),s=t.objectStore('tiles');
-     if(value)s.put(value,key);else s.clear();
-     t.oncomplete=resolve;t.onabort=()=>reject(t.error);
-   });
- }
- async function clear(){const db=await open();try{await store(db)}finally{db.close()}}
- async function signature(args,pitch){
-   const {field,settings,stock,samples}=args;
-   // Hash the linear input without copying the full-resolution original to storage.
-   const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',field.lin));
-   const keys=['seed','format','ei','ev','warmth','halo','coating','age','humidity',
-     'storageTemp','time','developer','agitation','diffusion'];
-   // The default HP5 path can read previous monochrome detector checkpoints.
-   if(!referenceRun.color(args)&&(args.backend||'auto')==='auto')
-     return JSON.stringify([1,HP5.version,stock.id,pitch,field.w,field.h,Array.from(hash),
-       samples,keys.map(k=>settings[k])]);
-   keys.push('c41Seconds');
-   return JSON.stringify([2,referenceRun.solver(args).version,stock.id,args.backend||'auto',pitch,field.w,field.h,Array.from(hash),
-     samples,keys.map(k=>settings[k])]);
- }
- function restore(db,key,total,accept,signal){
-   return new Promise((resolve,reject)=>{
-     const t=db.transaction('tiles'),r=t.objectStore('tiles').openCursor(IDBKeyRange.bound([key,0],[key,total-1]));
-     r.onsuccess=()=>{
-       const c=r.result;
-       if(signal.aborted){t.abort();return}
-       if(!c)return;
-       try{accept(c.key[1],c.value)}catch(e){reject(e);t.abort();return}
-       c.continue();
-     };
-     t.oncomplete=resolve;
-     t.onabort=()=>reject(signal.aborted?signal.reason:t.error);
-   });
- }
- function read(result,pitch,scan,guard=64){
-   const n=(256+guard*2)/pitch,side=256/pitch,margin=guard/pitch;
-   const pixels=scan||physicalScanner.patch(result,n);
-   const channels=pixels.length===3*n*n?3:1;
-   const t=new Float32Array(side*side*channels);
-   for(let i=0;i<side;i++){
-     const a=(i+margin)*n+margin;
-     t.set(pixels.subarray(a*channels,(a+side)*channels),i*side*channels);
-   }
-   return channels===3?{t,base:result.stats.baseDensity,baseRGB:result.stats.baseRGB,direct:result.stats.direct}:{t,base:result.stats.baseDensity};
- }
- // A test or a crop render may schedule a subset with the same physical origin.
- async function run(args,{signal,save=false,onTile,onProgress,indices}){
-   const geom=geometry(args),{cols,rows,W,H,workers,pitch,side,guard}=geom;
-   const rgb=referenceRun.color(args),span=256+2*guard;
-   const remaining=new Set(indices??Array.from({length:cols*rows},(_,i)=>i));
-   const total=remaining.size;
-   const sessions=[],active=new Map();
-   const stop=new AbortController(),cancel=()=>stop.abort();
-   signal.throwIfAborted();
-   signal.addEventListener('abort',cancel,{once:true});
-   let done=0,first=0,begin=0,db,key;
-   const state=()=>({done,total,restored:begin?first:done,checking:!begin,workers:[...active.values()],
-     seconds:begin&&done>first?(performance.now()-begin)/1000*(total-done)/(done-first):null});
-   const accept=(i,tile)=>{
-     if(!remaining.has(i)||tile.t?.length!==side*side*(rgb?3:1)||!Number.isFinite(tile.base)||
-       (rgb&&(tile.direct?.length!==9||!tile.direct.every(Number.isFinite)||tile.baseRGB?.length!==3||!tile.baseRGB.every(Number.isFinite))))return;
-     remaining.delete(i);done++;
-     onTile(i,tile,geom);
-     if(begin||done%50===0)onProgress(state());
-   };
-   try{
-     if(save){
-       key=await signature(args,pitch);
-       signal.throwIfAborted();
-       db=await open();
-       await restore(db,key,cols*rows,accept,signal);
-     }
-     first=done;begin=performance.now();onProgress(state());
-     signal.throwIfAborted();
-     const work=Array.from(remaining);
-     const count=Math.min(work.length,workers);
-     async function batch(k){
-       // Contiguous rows retain both the optical guard and chemistry tile cache.
-       const job=referenceRun.solver(args).session(args);
-       sessions.push(job);
-       for(let j=Math.floor(k*work.length/count);j<Math.floor((k+1)*work.length/count);j++){
-         signal.throwIfAborted();
-         const i=work[j],x=i%cols,y=Math.floor(i/cols);
-         const progress=p=>{
-           active.set(k,{...p,worker:k+1,index:i});onProgress(state());
-         };
-         const {raw,optical,deviceLog}=await referenceRun.render(args,
-           {center:[(x*256+128)/W,(y*256+128)/H],sideUm:span,size:span*2,
-             includeGrains:false,allowOutside:true,samples:args.samples},
-           span/pitch,{signal:stop.signal,onProgress:progress},job);
-         const tile=read(raw,pitch,optical.transmission,guard);
-         tile.deviceLog=deviceLog;
-         if(db){
-           progress({stage:'Saving tile locally',fraction:1,phase:'Storage',backend:'IndexedDB'});
-           await store(db,tile,[key,i]);
-         }
-         stop.signal.throwIfAborted();
-         active.delete(k);
-         accept(i,tile);
-       }
-     }
-     await Promise.all(Array.from({length:count},(_,k)=>batch(k)));
-     signal.throwIfAborted();
-     return state();
-   }finally{
-     signal.removeEventListener('abort',cancel);
-     stop.abort();
-     for(const job of sessions)job.close();
-     db?.close();
-   }
- }
- return {run,geometry,clear,read};
-})();
-
-// Separate from the stored preview roll. A lab run always starts from linear light.
-function initializeBench(){
- const dialog=$('hpLab'),map=$('hpMap'),canvas=$('hpScan');
- const ctx=canvas.getContext('2d'),status=$('hpStatus'),readout=$('hpReadout');
- let args,geo,where,whole=false,controller=null,detail=null,tiles=null,mode=0;
- const tracker=labProgress(),hpIntro=$('hpIntro').textContent,hpNote=$('hpNote').textContent;
- let confirmed=0,rgb=false,solver,stockName;
- const num=n=>n.toLocaleString(),pct=x=>(100*x).toFixed(2)+'%';
- function lockInputs(running){
-   dialog.classList.toggle('hpRunning',running);
-   if(running){
-     $('hpSetup').textContent=(whole?'Whole frame':$('hpWidth').value+' µm detail')+' · '+$('hpSamples').value+'× sampling';
-     dialog.scrollTop=0;
-   }
-   for(const el of dialog.querySelectorAll('.hpOptions :is(select,input,button):not(#hpStop)'))el.disabled=running;
-   map.inert=running;
-   $('hpRun').hidden=running;$('hpStop').hidden=!running;
-   $('hpSave').disabled=running||!(detail||tiles?.complete);
-   for(const el of $('hpViews').children)el.disabled=(!detail&&!tiles?.complete)||(whole&&+el.dataset.val===0);
- }
- function reset(){
-   tracker.clear();
-   detail=tiles=null;mode=whole?2:0;
-   active('hpViews',mode);
-   canvas.hidden=true;canvas.width=canvas.height=1;
-   $('hpPlaceholder').hidden=false;
-   $('hpPlaceholder').innerHTML=whole?'The scan will appear tile by tile.':'Choose a spot on the photo.<br>Simulate it to inspect the grains.';
-   $('hpStats').hidden=true;readout.textContent=status.textContent='';
-   lockInputs(false);
- }
- function pick(point){
-   if(controller||!args)return;
-   reset();
-   const side=+$('hpWidth').value;
-   where=point.map((p,i)=>{
-     const b=side/(2*(i?geo.H:geo.W));
-     return b>=.5 ? .5 : clamp(p,b,1-b);
-   });
-   const {w,h}=args.field;
-   const k=Math.min(760/w,450/h);
-   map.width=Math.max(1,Math.round(w*k));map.height=Math.max(1,Math.round(h*k));
-   const x=where[0]*map.width,y=where[1]*map.height,m=map.height/17;
-   const g=map.getContext('2d');g.drawImage(originalRaster,0,0,map.width,map.height);
-   for(const [color,line] of [['#17121a',7],['#fff5cf',3]]){
-     g.beginPath();g.strokeStyle=color;g.lineWidth=line;
-     g.arc(x,y,m*.6,0,Math.PI*2);g.stroke();
-     for(const [a,b] of [[0,1],[1,0],[-1,0],[0,-1]]){
-       g.beginPath();g.moveTo(x+m*a*.6,y+m*b*.6);g.lineTo(x+m*a,y+m*b);g.stroke();
-     }
-   }
-   $('hpCoord').textContent='Tap to move · '+where.map((p,i)=>(p*(i?geo.H:geo.W)/1000).toFixed(3)).join(' × ')+' mm';
- }
- function area(v){
-   whole=!!v;active('hpArea',v);
-   $('hpDetail').hidden=whole;$('hpFrame').hidden=!whole;
-   $('hpRun').textContent=whole?'Simulate whole frame':'Simulate detail';
-   $('hpEstimate').textContent=geo.width+' × '+geo.height+' px · '+geo.pitch+' µm detector · '+num(geo.cols*geo.rows)+' tiles · '+geo.workers+(geo.workers===1?' worker':' workers');
-   pick(where);
- }
- function open(whereOnFilm){
-   if(controller||!lab?.hp5Field||busy)return;
-   args={field:lab.hp5Field,settings:{...settings},stock:stockList[settings.stock]};
-   rgb=referenceRun.color(args);solver=referenceRun.solver(args);
-   stockName=rgb?'Portra 400':'HP5';
-   views[0]=rgb?'dye':'silver';
-   $('hpViews').firstElementChild.textContent=rgb?'Dye clouds':'Silver';
-   $('hpStock').textContent=(rgb?'Kodak Portra 400':'Ilford HP5 Plus')+' · Experimental';
-   $('hpTitle').textContent=rgb?'Color physics lab':'Seven-layer physics lab';
-   $('hpIntro').textContent=rgb?'Trace light through 19 modeled layers, including nine emulsion coatings. Develop dyes, bleach, fix and scan from your original photo. The layer recipe is an estimate.':hpIntro;
-   $('hpNote').textContent=rgb?'This is an estimated stack. Kodak’s exact formulation is proprietary. The lab uses your exposure, storage, agitation and diffusion. Development time scales from 195 seconds at the preview’s 8-minute setting. Grain scale and print controls apply only to the preview.':hpNote;
-   $('hpProcess').textContent=(rgb?'C-41 model · '+(195*settings.time/8).toFixed(1)+' s development':settings.time+' min development')+' · Grain exposure and chemistry run on the CPU.';
-   geo=hpFrameJob.geometry(args);
-   if(whereOnFilm||rgb)$('hpWidth').value='32';
-   where=whereOnFilm||[viewport[0]+viewport[2]/2,viewport[1]+viewport[3]/2];
-   area(0);dialog.showModal();dialog.scrollTop=0;
-   if(whereOnFilm)status.textContent=rgb?'Rocket nose · Start with a 32 µm detail.':'Rocket nose · Simulate detail to inspect the grain from How it works.';
- }
- $('hp5Open').onclick=()=>open();
- for(const el of $('hpArea').children)el.onclick=()=>area(+el.dataset.val);
- map.onpointerdown=map.onpointermove=e=>{
-   if(e.type==='pointermove'&&!(e.buttons&1))return;
-   if(e.type==='pointerdown')map.setPointerCapture(e.pointerId);
-   const r=map.getBoundingClientRect();
-   pick([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);
- };
- map.onkeydown=e=>{
-   const step=e.shiftKey ? .05 : .004;
-   const move={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
-   if(move){e.preventDefault();pick(where.map((p,i)=>p+move[i]))}
- };
- for(const id of ['hpWidth','hpSamples','hpCache','hpBackend'])$(id).onchange=()=>pick(where);
- $('hpClear').onclick=async()=>{
-   if(Date.now()>confirmed){
-     confirmed=Date.now()+5000;
-     $('hpClear').textContent='Confirm delete all tiles';
-     setTimeout(()=>{if(Date.now()>=confirmed)$('hpClear').textContent='Delete all saved lab tiles'},5050);
-     return;
-   }
-   confirmed=0;$('hpClear').textContent='Delete all saved lab tiles';
-   try{await hpFrameJob.clear();status.textContent='Local lab tiles deleted.'}catch(e){status.textContent=e.message}
- };
- function present(width,height){
-   $('hpPlaceholder').hidden=true;
-   canvas.width=width;canvas.height=height;canvas.hidden=false;
-   if(!canvas.getContext('2d')||canvas.width!==width)throw Error('The image is too large for this device.');
- }
- const views=['silver','negative','positive'];
- function tile(i,{t,base,baseRGB,direct}){
-   const n=geo.side;
-   const pixels=solver.image({transmission:t,size:n,stats:{baseDensity:base,baseRGB,direct}},views[mode]);
-   ctx.putImageData(new ImageData(pixels,n,n),n*(i%geo.cols),n*Math.floor(i/geo.cols));
- }
- function show(){
-   active('hpViews',mode);
-   if(detail){
-     const result=mode?detail.optical:detail.raw;
-     const n=result.size;
-     present(n,n);
-     ctx.putImageData(new ImageData(solver.image(result,views[mode]),n,n),0,0);
-     readout.textContent=mode?'Optical readout · '+(result.sideUm/n).toFixed(2)+' µm per pixel · '+n+' × '+n+' px':
-       (rgb?'Dye clouds before scanning':'Unfiltered silver transmission')+' · '+result.sideUm+' µm wide. Tap a grain for measurements.';
-   }else if(tiles?.complete){
-     for(const [i,value] of tiles.data)tile(i,value);
-   }
- }
- for(const el of $('hpViews').children)el.onclick=()=>{mode=+el.dataset.val;show()};
- canvas.onpointerdown=e=>{
-   if(!detail||mode!==0)return;
-   const r=canvas.getBoundingClientRect(),{grains:g,sideUm:side}=detail.raw;
-   const x=side*(e.clientX-r.left)/r.width,y=side*(e.clientY-r.top)/r.height;
-   let k=-1,d=Infinity;
-   for(let i=0;i<g.x.length;i++){
-     const q=(g.x[i]-x)**2+(g.y[i]-y)**2;
-     if(q<d){d=q;k=i}
-   }
-   if(k<0)return;
-   readout.textContent='Nearest grain '+g.id[k].toString(16).toUpperCase()+' · Ø '+g.diameter[k].toFixed(2)+' µm · Depth '+g.z[k].toFixed(2)+' µm · '+num(g.hits[k])+(g.hits[k]===1?' hit':' hits')+' · '+pct(g.silver[k])+' developed'+
-     (rgb?' · '+['Cyan','Magenta','Yellow'][g.channel[k]]+' · '+detail.raw.layers[g.layer[k]].name:'');
- };
- function stats(result){
-   const s=result.stats;
-   $('hpStats').hidden=false;
-   $('hpTotals').textContent=num(s.sites)+' grains · '+num(s.latent)+' latent · '+num(s.fogged)+' fogged · '+num(s.packets)+' light packets incl. guard · Mean density '+s.meanDensity.toFixed(3);
-   if(rgb)$('hpTotals').textContent+=' · '+result.layers.length+' layers · '+num(s.developed)+' developed';
-   const table=$('hpLayers');table.replaceChildren();
-   for(const l of result.layers){
-     const r=table.insertRow();
-     for(const v of [l.name,l.um.toFixed(2),l.wetUm.toFixed(2),l.n.toFixed(3),pct(l.absorbed)])r.insertCell().textContent=v;
-   }
-   const curl=s.curlRadiusMm==null?'Flat at this humidity.':'Estimated free curl radius '+Math.abs(s.curlRadiusMm).toFixed(1)+' mm.';
-   $('hpEnergy').textContent=pct(s.absorbed)+' absorbed by grains · '+pct(s.lost)+' other absorption · '+pct(s.reflected)+' reflected · '+pct(s.transmitted)+' transmitted · '+pct(s.residual)+' numerical loss. '+curl;
-   $('hpChemistry').hidden=!rgb;
-   if(rgb)$('hpChemistry').textContent='Mean dye density (C / M / Y) · '+s.dyeYield.map(v=>v.toFixed(3)).join(' / ')+
-     ' · Silver remaining after bleach '+pct(s.silverResidual)+' · Fixing residual '+pct(s.fixResidual);
- }
- async function region(signal){
-   const sideUm=+$('hpWidth').value,size=Math.max(512,sideUm*4);
-   detail=await referenceRun.render(args,{center:where,sideUm,size,includeGrains:true,samples:args.samples},sideUm*2,
-     {signal,onProgress:tracker.detail});
-   const {raw}=detail;
-   $('hpLive').hidden=true;
-   show();stats(raw);
-   if(!rgb&&source.sample==='rocket'){
-     const g=raw.grains,i=g.id.indexOf(ASSETS.tourPatch.hero[7]);
-     if(i>=0)readout.textContent='Tour grain · Ø '+g.diameter[i].toFixed(2)+' µm · '+g.hits[i]+' hits · '+pct(g.silver[i])+' developed. Tap to inspect other grains.';
-   }
-   status.textContent=detail.deviceLog.map(d=>d.phase+' · '+d.backend).join(' / ')+
-     (detail.deviceLog.some(d=>d.reason)?' · CPU fallback. See Run details.':'');
- }
- async function frame(signal){
-   present(geo.width,geo.height);
-   tiles={data:new Map(),complete:false};
-   const saved=$('hpCache').checked;
-   readout.textContent='Each tile covers 256 × 256 µm. '+(saved?'Completed tiles are saved in this browser.':'This run is in memory only.');
-   const report=await hpFrameJob.run(args,{signal,save:saved,
-     onTile:(i,value)=>{tiles.data.set(i,value);tile(i,value)},
-     onProgress:tracker.frame});
-   tiles.complete=true;
-   status.textContent='Complete · '+num(report.done)+' tiles · '+num(report.restored)+' restored';
- }
- $('hpRun').onclick=async()=>{
-   if(controller||!dialog.open)return;
-   reset();
-   controller=new AbortController();
-   const {signal}=controller;
-   args.samples=+$('hpSamples').value;
-   args.backend=$('hpBackend').value;
-   lockInputs(true);tracker.start(whole);
-   status.textContent=whole&&$('hpCache').checked?'Checking saved tiles…':'Preparing the emulsion…';
-   let ok=false;
-   try{
-     if(whole)await frame(signal);else await region(signal);
-     ok=true;
-   }
-   catch(e){
-     status.textContent=signal.aborted?'Stopped.'+(whole&&$('hpCache').checked?' Saved tiles can be resumed.':''):e.message||'Could not simulate this area.';
-     if(whole){tiles=null;readout.textContent='Incomplete scan.'}
-     else{detail=null;$('hpPlaceholder').hidden=false;$('hpPlaceholder').textContent=signal.aborted?'Run stopped.':'No scan produced.'}
-   }finally{
-     tracker.finish(ok);controller=null;lockInputs(false);
-     if(!dialog.open)release();
-     else if(ok&&!whole&&matchMedia('(max-width:600px)').matches)$('hpResult').scrollIntoView({block:'center'});
-   }
- };
- $('hpStop').onclick=()=>controller?.abort();
- function release(){args=null;reset()}
- dialog.addEventListener('close',()=>{if(controller)controller.abort();else release()});
- $('hpSave').onclick=()=>{
-   const name=source.name+' - '+stockName+' '+(whole?'frame':'detail')+' '+views[mode]+'.png';
-   canvas.toBlob(blob=>{if(blob)download(blob,name);else status.textContent='Image too large for this browser.'},'image/png');
- };
- $('hpReport').onclick=()=>{
-   const {center,sideUm,size,stats,layers,profile}=detail.raw;
-   const report={version:solver.version,processing:tracker.report(),stock:args.stock.id,settings:args.settings,samples:args.samples,center,sideUm,size,stats,layers,profile};
-   const json=JSON.stringify(report,(k,v)=>ArrayBuffer.isView(v)?Array.from(v):v,2);
-   download(new Blob([json],{type:'application/json'}),stockName+'-measurements.json');
- };
- return open;
-}
-
 'use strict';
 const $=id=>document.getElementById(id),all=q=>Array.from(document.querySelectorAll(q));
 const films=initFilms();
@@ -6274,7 +3920,7 @@ const icons={
  info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 11v5 M12 7.5v.3',
  folder:'M3 19V5h7l2 3h9v11z M3 11h18',download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
  reset:'M3 10a9 9 0 1 1 2 8 M3 4v6h6',split:'M3 5h18v14H3z M12 2v20M6 9v6M9 9v6',
- loupe:'M10 17a7 7 0 1 0 0-14 7 7 0 1 0 0 14M15 15l6 6M7 9h.2m3.7-2h.2m-1 5h.2m3-2h.2',
+
  minus:'M5 12h14',plus:'M5 12h14M12 5v14',target:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M9 9h6v6H9z',
  sun:'M12 17a5 5 0 1 0 0-10 5 5 0 1 0 0 10M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
  bath:'M8 3h8M10 3v7l-6 9q-.8 2 2 2h12q2.8 0 2-2l-6-9V3M8 14h8',
@@ -6334,7 +3980,7 @@ for(const [key,name,min,max,step,value,unit,group,id=key] of controls){
 }
 const stage=$('stage'),frame=$('frame'),orig=$('original'),canvas=$('image');
 let lab,settings={...defaults},view=0,source,stats,preview,zoom=1,dx=0,dy=0,split=.5,fitScale=1;
-let busy=false,microPoint=[.5,.5],patch,marker=false,token=0,timer=0,queued=false,frameId=0;
+let busy=false,token=0,timer=0,queued=false,frameId=0;
 function message(msg,delay=0){
  clearTimeout(timer);$('message').textContent=msg;
  if(delay)timer=setTimeout(()=>message(''),delay);
@@ -6342,7 +3988,7 @@ function message(msg,delay=0){
 const scanProgress=previewProgress();
 function fail(e){scanProgress.clear();console.error(e);message(e.message||String(e),8000)}
 function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
-function lock(v){busy=v;for(const id of ['archive','save','open','reset','rocket','astronaut','chart','download','loupe','restore'])$(id).disabled=v;$('scroll').inert=v;$('views').inert=v}
+function lock(v){busy=v;for(const id of ['archive','save','open','reset','rocket','astronaut','chart','download','restore'])$(id).disabled=v;$('scroll').inert=v;$('views').inert=v}
 function active(seg,val){for(const el of $(seg).children){let on=+el.dataset.val===val;el.classList.toggle('on',on);el.setAttribute('aria-pressed',on)}}
 // Draw a meridional section of the same pairs of spherical surfaces used by
 // the tracer. Positive radii have their centre of curvature on the right.
@@ -6441,8 +4087,7 @@ function refresh(){
  $('scanExplain').textContent=st.reversal?'Slides use the fast scanner.':s.physicalScan?
    'Optical preview · Reads representative grains through a finite aperture. Large formats can take minutes.':
    'Optical mode scans transmitted light through a finite aperture.';
- $('hp5Open').hidden=!['hp5plus','portra400'].includes(st.id)||!!lab?.frozen||!!s.lens;
- $('labLabel').textContent=(st.id==='portra400'?'Portra 400':'HP5')+' physics lab';
+ bench?.refresh(st,s);
  $('lensPanel').hidden=!films.studio;
  showOptics(s);
  $('stock').value=s.stock;$('desc').textContent=st.desc;$('chip').style.setProperty('--chip',st.hue);
@@ -6457,7 +4102,6 @@ function refresh(){
  const filmView=st.reversal?'Slide':'Negative';
  $('views').querySelector('[data-val="1"]').textContent=filmView;
  $('outputType').options[1].text=filmView;
- $('layer').options[1].text=st.mono?'Monochrome layer':'Green-sensitive layer';
  $('row-coating').querySelector('label').title='Variation in sensitivity, fog and local light scattering. Double-click to reset.';
 
  $('seed').textContent=s.seed;
@@ -6673,7 +4317,7 @@ function layout(){
  Object.assign(frame.style,{width:sw+'px',height:sh+'px',left:((W-sw)/2)+'px',top:((H-sh)/2)+'px'});
  divider(split);
  $('fit').textContent=zoom===1?'Fit':zoom.toFixed(zoom<10?1:0)+'×';
- stage.style.cursor=marker?'crosshair':zoom>1?'grab':stage.classList.contains('compare')?'ew-resize':'default';
+ stage.style.cursor=zoom>1?'grab':stage.classList.contains('compare')?'ew-resize':'default';
  const perPixel=settings.format*1000/Math.max(fw,fh);
  const unit=10**Math.floor(Math.log10(perPixel*115));
  const size=[5,2,1].find(n=>n*unit/perPixel<=115)*unit;
@@ -6696,12 +4340,6 @@ function jump(x,y,side){
  dx=(.5-x)*preview.w*zoom*fitScale;dy=(.5-y)*preview.h*zoom*fitScale;
  layout();
 }
-function grainZoom(){
- if(!preview)return;
- if(zoom>60){fit();return}
- jump(viewport[0]+viewport[2]/2,viewport[1]+viewport[3]/2,135);
-}
-$('grainZoom').onclick=grainZoom;
 $('fit').onclick=fit;$('actual').onclick=()=>changeZoom(originalRaster.width/(preview.w*fitScale));
 $('in').onclick=()=>changeZoom(zoom*1.6);$('out').onclick=()=>changeZoom(zoom/1.6);
 new ResizeObserver(layout).observe(stage);
@@ -6739,12 +4377,6 @@ $('line').onkeydown=e=>{
  if(typeof next!=='number')return;
  e.preventDefault();e.stopPropagation();dismissCompareHint();divider(next);
 };
-function selectPoint(on=true){
- marker=on;$('loupe').classList.toggle('on',on);dismissCompareHint();
- message(on?'Choose a point on the image to inspect its crystals.':'');layout();
-}
-$('loupe').onclick=()=>selectPoint(!marker);
-$('pick').onclick=()=>{$('micro').close();selectPoint()};
 const pointers=new Map();
 let drag=null;
 function pinchMeasure(){
@@ -6758,11 +4390,7 @@ function moveDivider(x){
 }
 stage.onpointerdown=e=>{
  if(!preview||busy||e.button!==0||pointers.size>=2||e.target.closest('select,button'))return;
- const r=frame.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
- if(marker){
-   if(x<0||x>1||y<0||y>1)return;
-   selectPoint(false);microPoint=[viewport[0]+x*viewport[2],viewport[1]+y*viewport[3]];inspectArea();return;
- }
+ const r=frame.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
  stage.setPointerCapture(e.pointerId);
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  dismissCompareHint();
@@ -6798,12 +4426,11 @@ stage.onpointercancel=stage.onlostpointercapture=stage.onpointerup=e=>{
 };
 window.addEventListener('keydown',e=>{
  if(!$('splash').hidden||!$('filmGate').hidden||document.querySelector('dialog[open]')||busy||e.ctrlKey||e.metaKey||e.target.matches('select,input,textarea'))return;
- if(e.key==='Escape')selectPoint(false);
  if(e.code==='Space'&&!e.target.matches('button:focus-visible')){
    e.preventDefault();if(!e.repeat){drawOriginal();stage.classList.add('hold')}
  }
  if(e.repeat)return;
- if(e.code==='KeyG')grainZoom();if(e.code==='KeyC')compare();if(e.code==='KeyM')selectPoint(!marker);if(e.key==='0')fit();
+ if(e.code==='KeyC')compare();if(e.key==='0')fit();
 });
 window.addEventListener('keyup',e=>{if(e.code==='Space')stage.classList.remove('hold')});
 window.addEventListener('blur',()=>{stage.classList.remove('hold','dividing');pointers.clear();drag=null});
@@ -6864,8 +4491,7 @@ async function render(task){
    if($('after').textContent!==label){$('after').textContent=label;divider(split)}
    const n=lab.nx*lab.ny*16*(st.mono?1:3);
    $('traceInfo').textContent=n.toLocaleString()+' fixed sites · '+lab.pitch.toFixed(2)+' µm per 16-site cell. Zoom, pan and export scan this same negative.';
-   $('grainZoom').textContent=zoom>60?'Fit frame':'Grain zoom';
-   if(!marker)message('');
+   message('');
    task.end();
  }finally{task.end(false)}
 }
@@ -7055,7 +4681,7 @@ async function ensureNegative(){
 async function load(file){
  if(busy||!lab)return;
  const reading=isRawFile(file)?'Developing RAW on this device…':'Opening on this device…';
- films.pending(reading);lock(true);selectPoint(false);token++;message('');
+ films.pending(reading);lock(true);token++;message('');
  const job=scanProgress.start('Import',true);
  job.step(reading,'Local file · No upload');
  let next;
@@ -7234,108 +4860,24 @@ $('download').onclick=async()=>{
    download(file,file.name);message('Scan exported',2000);
  }catch(e){fail(e)}
 };
-let sampleRun=0;
-async function inspectArea(){
- const seq=++sampleRun;
- if(!source)return;
- if(!$('micro').open)$('micro').showModal();
- const st=stockList[settings.stock];
- $('layer').disabled=!!st.mono;
- if(st.mono)$('layer').value=1;
- $('microStats').textContent='Reading stored crystals…';
- try{
-  await render();
-  if(seq!==sampleRun)return;
-  patch=lab.inspect(...microPoint,+$('layer').value,settings,lab.pitch*6);
-  patch.grains.sort((a,b)=>b.z-a.z);
-  const distribution=$('grainClasses');
-  distribution.hidden=!st.model;
-  distribution.replaceChildren();
-  if(st.model){
-    ['Coarse','Medium','Fine'].forEach((name,i)=>{
-      const sites=patch.grains.filter(c=>c.population===i);
-      const active=sites.reduce((n,c)=>n+c.on,0);
-      const box=document.createElement('div'),count=document.createElement('b'),bar=document.createElement('i');
-      count.textContent=active+' / '+sites.length;
-      bar.style.setProperty('--fraction',100*active/Math.max(1,sites.length)+'%');
-      box.title=name+' sites exposed at all depths, nominal diameter '+(st.model.diameters[i]*(.45+.55*settings.grain/100)).toFixed(2)+' µm';
-      box.append(name,count,bar);distribution.append(box);
-    });
-  }
-  drawPatch();
- }catch(e){$('microStats').textContent=e.message}
-}
-function drawPatch(){
- if(!patch)return;
- $('siteRing').hidden=true;
- const p=patch,phase=+$('phase').value,st=stockList[settings.stock];
- const g=$('patch').getContext('2d'),allDepth=$('focus').value==='101';
- const focus=1+(p.depth-2)*$('focus').value/100;
- $('depthValue').value=allDepth?'All depths':focus.toFixed(1)+' µm';
- g.fillStyle=phase===2?'#eee6d5':'#101318';g.fillRect(0,0,720,720);
- for(let c of p.grains){
-   c.visible=!((phase===2&&!c.on)||(!allDepth&&Math.abs(c.z-focus)>1));
-   if(!c.visible)continue;
-   g.save();g.translate(720*c.x,720*c.y);g.rotate(2*Math.PI*c.z/p.depth);
-   g.globalAlpha=allDepth?.83:.93-.42*Math.abs(c.z-focus);
-   const r=c.core??(.102+.069*(hash(c.id^0x28eb730a)>>>8)/16777216);
-   const v=120*r*(phase===2?.67+.33*c.growth:1);
-   g.fillStyle=phase===0?(c.impurity>.35?'#f3c16e':(['#a3dcfa','#a3baca','#e1e7e9'][c.population]||'#a7c6d8')):phase===2?'#211915':c.on?'#ffaf50':'#39444e';
-   const facets=hash(c.id^0x86f00231),stretch=.72+.56*(facets&65535)/65536;
-   const cut=[.82,.60,.08][st.habit]+.52*(facets>>>16)/65536,t=1-cut;
-   g.scale(stretch,1/stretch);
-   g.beginPath();g.moveTo(-v,-t*v);g.lineTo(-t*v,-v);g.lineTo(v,-v);
-   g.lineTo(v,t*v);g.lineTo(t*v,v);g.lineTo(-v,v);g.closePath();
-   g.fill();g.restore();
- }
- g.fillStyle='#161617dd';g.fillRect(18,650,245,50);g.fillStyle='#fff';g.fillRect(31,672,120,4);g.font='20px monospace';g.fillText((p.side/6).toFixed(1)+' µm',162,681);
- $('microStats').textContent=p.active+' / '+p.grains.length.toLocaleString()+' active · '+p.side.toFixed(1)+' µm';
- $('microDesc').textContent=(st.model?'Point to a site for size and depth. ':'Move over a crystal to see its ID and depth. ')+[st.model?'Gold marks scattering inclusions.':'All sites in the emulsion.','Orange marks exposed crystals.','Silver deposits in the selected layer.'][phase];
-}
-$('patch').onpointerdown=$('patch').onpointermove=e=>{
- if(!patch)return;
- const r=$('patch').getBoundingClientRect(),l=Math.min(r.width,r.height);
- const x=(e.clientX-r.left-(r.width-l)/2)/l,y=(e.clientY-r.top-(r.height-l)/2)/l;
- let best=.04**2,site;
- for(let c of patch.grains){
-   const d=(x-c.x)**2+(y-c.y)**2;
-   if(c.visible&&d<best){best=d;site=c}
- }
- if(!site)return;
- const ring=$('siteRing');
- ring.hidden=false;ring.style.left=((r.width-l)*.5+site.x*l)+'px';ring.style.top=((r.height-l)*.5+site.y*l)+'px';
- $('microDesc').textContent='ID '+site.id.toString(16).padStart(8,'0').toUpperCase()+' · depth '+site.z.toFixed(2)+' µm · '+(site.on?'exposed':'clear')+(site.diameter?
-  ' · '+['coarse','medium','fine'][site.population]+' · Ø '+site.diameter.toFixed(2)+' µm · scatter '+site.deflection.toFixed(2)+' µm'+
-  (site.impurity>.35?' · scattering inclusion':''):' · cell '+site.cell.join(' / '));
-};
-$('here').onclick=()=>{
- if(!patch)return;
- const [x,y,w,h]=patch.rect;
- lab.layer=patch.channel;$('silverLayer').value=lab.layer;
- $('micro').close();setView(3);jump(x+w*.5,y+h*.5,patch.side);
-};
-$('focus').oninput=drawPatch;
-$('layer').onchange=inspectArea;$('phase').onchange=drawPatch;
-
-
 async function start(){
  stockPicker.init();
  const picking=films.init();
  refresh();
  try{
    lab=new Lab(canvas);
+   opticalCompute.start();
    canvas.addEventListener('webglcontextlost',()=>message('GPU context lost. Reload to restart.'));
    await $('rocket').querySelector('img').decode();
    if(exampleStock&&picking){
      films.show(stockList.findIndex(st=>st.id===exampleStock));
      await load('rocket');
-     if(source?.sample==='rocket'&&!$('hp5Open').hidden)openLab(ASSETS.tourPatch.center);
+     if(source?.sample==='rocket')bench.open(ASSETS.tourPatch.center);
    }else if(!picking)await load('rocket');
  }catch(e){films.failed(e);fail(e)}
 }
-const exampleQuery=new URLSearchParams(location.search).get('lab');
-const exampleStock=exampleQuery==='hp5'?'hp5plus':['portra','portra400'].includes(exampleQuery)?'portra400':'';
-const openLab=initializeBench();
+const bench=typeof initializeBench==='function'?initializeBench():null;
+const exampleStock=bench?.exampleStock||'';
 welcome(start);
 </script>
 </body></html>

@@ -1,6 +1,6 @@
 """Offline projection and diffraction checks on real WebGL 2 and CPU paths.
 
-Run python test_reference_gpu.py [docs/index.html]. Requires Chrome with
+Run python test_reference_gpu.py [target/labs.html]. Requires Chrome with
 EXT_color_buffer_float and EXT_float_blend to exercise the strict GPU branch.
 """
 import json

@@ -5,7 +5,7 @@ const icons={
  info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 11v5 M12 7.5v.3',
  folder:'M3 19V5h7l2 3h9v11z M3 11h18',download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
  reset:'M3 10a9 9 0 1 1 2 8 M3 4v6h6',split:'M3 5h18v14H3z M12 2v20M6 9v6M9 9v6',
- loupe:'M10 17a7 7 0 1 0 0-14 7 7 0 1 0 0 14M15 15l6 6M7 9h.2m3.7-2h.2m-1 5h.2m3-2h.2',
+
  minus:'M5 12h14',plus:'M5 12h14M12 5v14',target:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M9 9h6v6H9z',
  sun:'M12 17a5 5 0 1 0 0-10 5 5 0 1 0 0 10M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
  bath:'M8 3h8M10 3v7l-6 9q-.8 2 2 2h12q2.8 0 2-2l-6-9V3M8 14h8',
@@ -65,7 +65,7 @@ for(const [key,name,min,max,step,value,unit,group,id=key] of controls){
 }
 const stage=$('stage'),frame=$('frame'),orig=$('original'),canvas=$('image');
 let lab,settings={...defaults},view=0,source,stats,preview,zoom=1,dx=0,dy=0,split=.5,fitScale=1;
-let busy=false,microPoint=[.5,.5],patch,marker=false,token=0,timer=0,queued=false,frameId=0;
+let busy=false,token=0,timer=0,queued=false,frameId=0;
 function message(msg,delay=0){
  clearTimeout(timer);$('message').textContent=msg;
  if(delay)timer=setTimeout(()=>message(''),delay);
@@ -73,7 +73,7 @@ function message(msg,delay=0){
 const scanProgress=previewProgress();
 function fail(e){scanProgress.clear();console.error(e);message(e.message||String(e),8000)}
 function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
-function lock(v){busy=v;for(const id of ['archive','save','open','reset','rocket','astronaut','chart','download','loupe','restore'])$(id).disabled=v;$('scroll').inert=v;$('views').inert=v}
+function lock(v){busy=v;for(const id of ['archive','save','open','reset','rocket','astronaut','chart','download','restore'])$(id).disabled=v;$('scroll').inert=v;$('views').inert=v}
 function active(seg,val){for(const el of $(seg).children){let on=+el.dataset.val===val;el.classList.toggle('on',on);el.setAttribute('aria-pressed',on)}}
 // Draw a meridional section of the same pairs of spherical surfaces used by
 // the tracer. Positive radii have their centre of curvature on the right.
@@ -172,8 +172,7 @@ function refresh(){
  $('scanExplain').textContent=st.reversal?'Slides use the fast scanner.':s.physicalScan?
    'Optical preview · Reads representative grains through a finite aperture. Large formats can take minutes.':
    'Optical mode scans transmitted light through a finite aperture.';
- $('hp5Open').hidden=!['hp5plus','portra400'].includes(st.id)||!!lab?.frozen||!!s.lens;
- $('labLabel').textContent=(st.id==='portra400'?'Portra 400':'HP5')+' physics lab';
+ bench?.refresh(st,s);
  $('lensPanel').hidden=!films.studio;
  showOptics(s);
  $('stock').value=s.stock;$('desc').textContent=st.desc;$('chip').style.setProperty('--chip',st.hue);
@@ -188,7 +187,6 @@ function refresh(){
  const filmView=st.reversal?'Slide':'Negative';
  $('views').querySelector('[data-val="1"]').textContent=filmView;
  $('outputType').options[1].text=filmView;
- $('layer').options[1].text=st.mono?'Monochrome layer':'Green-sensitive layer';
  $('row-coating').querySelector('label').title='Variation in sensitivity, fog and local light scattering. Double-click to reset.';
 
  $('seed').textContent=s.seed;
@@ -404,7 +402,7 @@ function layout(){
  Object.assign(frame.style,{width:sw+'px',height:sh+'px',left:((W-sw)/2)+'px',top:((H-sh)/2)+'px'});
  divider(split);
  $('fit').textContent=zoom===1?'Fit':zoom.toFixed(zoom<10?1:0)+'×';
- stage.style.cursor=marker?'crosshair':zoom>1?'grab':stage.classList.contains('compare')?'ew-resize':'default';
+ stage.style.cursor=zoom>1?'grab':stage.classList.contains('compare')?'ew-resize':'default';
  const perPixel=settings.format*1000/Math.max(fw,fh);
  const unit=10**Math.floor(Math.log10(perPixel*115));
  const size=[5,2,1].find(n=>n*unit/perPixel<=115)*unit;
@@ -427,12 +425,6 @@ function jump(x,y,side){
  dx=(.5-x)*preview.w*zoom*fitScale;dy=(.5-y)*preview.h*zoom*fitScale;
  layout();
 }
-function grainZoom(){
- if(!preview)return;
- if(zoom>60){fit();return}
- jump(viewport[0]+viewport[2]/2,viewport[1]+viewport[3]/2,135);
-}
-$('grainZoom').onclick=grainZoom;
 $('fit').onclick=fit;$('actual').onclick=()=>changeZoom(originalRaster.width/(preview.w*fitScale));
 $('in').onclick=()=>changeZoom(zoom*1.6);$('out').onclick=()=>changeZoom(zoom/1.6);
 new ResizeObserver(layout).observe(stage);
@@ -470,12 +462,6 @@ $('line').onkeydown=e=>{
  if(typeof next!=='number')return;
  e.preventDefault();e.stopPropagation();dismissCompareHint();divider(next);
 };
-function selectPoint(on=true){
- marker=on;$('loupe').classList.toggle('on',on);dismissCompareHint();
- message(on?'Choose a point on the image to inspect its crystals.':'');layout();
-}
-$('loupe').onclick=()=>selectPoint(!marker);
-$('pick').onclick=()=>{$('micro').close();selectPoint()};
 const pointers=new Map();
 let drag=null;
 function pinchMeasure(){
@@ -489,11 +475,7 @@ function moveDivider(x){
 }
 stage.onpointerdown=e=>{
  if(!preview||busy||e.button!==0||pointers.size>=2||e.target.closest('select,button'))return;
- const r=frame.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
- if(marker){
-   if(x<0||x>1||y<0||y>1)return;
-   selectPoint(false);microPoint=[viewport[0]+x*viewport[2],viewport[1]+y*viewport[3]];inspectArea();return;
- }
+ const r=frame.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
  stage.setPointerCapture(e.pointerId);
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  dismissCompareHint();
@@ -529,12 +511,11 @@ stage.onpointercancel=stage.onlostpointercapture=stage.onpointerup=e=>{
 };
 window.addEventListener('keydown',e=>{
  if(!$('splash').hidden||!$('filmGate').hidden||document.querySelector('dialog[open]')||busy||e.ctrlKey||e.metaKey||e.target.matches('select,input,textarea'))return;
- if(e.key==='Escape')selectPoint(false);
  if(e.code==='Space'&&!e.target.matches('button:focus-visible')){
    e.preventDefault();if(!e.repeat){drawOriginal();stage.classList.add('hold')}
  }
  if(e.repeat)return;
- if(e.code==='KeyG')grainZoom();if(e.code==='KeyC')compare();if(e.code==='KeyM')selectPoint(!marker);if(e.key==='0')fit();
+ if(e.code==='KeyC')compare();if(e.key==='0')fit();
 });
 window.addEventListener('keyup',e=>{if(e.code==='Space')stage.classList.remove('hold')});
 window.addEventListener('blur',()=>{stage.classList.remove('hold','dividing');pointers.clear();drag=null});
@@ -595,8 +576,7 @@ async function render(task){
    if($('after').textContent!==label){$('after').textContent=label;divider(split)}
    const n=lab.nx*lab.ny*16*(st.mono?1:3);
    $('traceInfo').textContent=n.toLocaleString()+' fixed sites · '+lab.pitch.toFixed(2)+' µm per 16-site cell. Zoom, pan and export scan this same negative.';
-   $('grainZoom').textContent=zoom>60?'Fit frame':'Grain zoom';
-   if(!marker)message('');
+   message('');
    task.end();
  }finally{task.end(false)}
 }
@@ -786,7 +766,7 @@ async function ensureNegative(){
 async function load(file){
  if(busy||!lab)return;
  const reading=isRawFile(file)?'Developing RAW on this device…':'Opening on this device…';
- films.pending(reading);lock(true);selectPoint(false);token++;message('');
+ films.pending(reading);lock(true);token++;message('');
  const job=scanProgress.start('Import',true);
  job.step(reading,'Local file · No upload');
  let next;
@@ -965,106 +945,22 @@ $('download').onclick=async()=>{
    download(file,file.name);message('Scan exported',2000);
  }catch(e){fail(e)}
 };
-let sampleRun=0;
-async function inspectArea(){
- const seq=++sampleRun;
- if(!source)return;
- if(!$('micro').open)$('micro').showModal();
- const st=stockList[settings.stock];
- $('layer').disabled=!!st.mono;
- if(st.mono)$('layer').value=1;
- $('microStats').textContent='Reading stored crystals…';
- try{
-  await render();
-  if(seq!==sampleRun)return;
-  patch=lab.inspect(...microPoint,+$('layer').value,settings,lab.pitch*6);
-  patch.grains.sort((a,b)=>b.z-a.z);
-  const distribution=$('grainClasses');
-  distribution.hidden=!st.model;
-  distribution.replaceChildren();
-  if(st.model){
-    ['Coarse','Medium','Fine'].forEach((name,i)=>{
-      const sites=patch.grains.filter(c=>c.population===i);
-      const active=sites.reduce((n,c)=>n+c.on,0);
-      const box=document.createElement('div'),count=document.createElement('b'),bar=document.createElement('i');
-      count.textContent=active+' / '+sites.length;
-      bar.style.setProperty('--fraction',100*active/Math.max(1,sites.length)+'%');
-      box.title=name+' sites exposed at all depths, nominal diameter '+(st.model.diameters[i]*(.45+.55*settings.grain/100)).toFixed(2)+' µm';
-      box.append(name,count,bar);distribution.append(box);
-    });
-  }
-  drawPatch();
- }catch(e){$('microStats').textContent=e.message}
-}
-function drawPatch(){
- if(!patch)return;
- $('siteRing').hidden=true;
- const p=patch,phase=+$('phase').value,st=stockList[settings.stock];
- const g=$('patch').getContext('2d'),allDepth=$('focus').value==='101';
- const focus=1+(p.depth-2)*$('focus').value/100;
- $('depthValue').value=allDepth?'All depths':focus.toFixed(1)+' µm';
- g.fillStyle=phase===2?'#eee6d5':'#101318';g.fillRect(0,0,720,720);
- for(let c of p.grains){
-   c.visible=!((phase===2&&!c.on)||(!allDepth&&Math.abs(c.z-focus)>1));
-   if(!c.visible)continue;
-   g.save();g.translate(720*c.x,720*c.y);g.rotate(2*Math.PI*c.z/p.depth);
-   g.globalAlpha=allDepth?.83:.93-.42*Math.abs(c.z-focus);
-   const r=c.core??(.102+.069*(hash(c.id^0x28eb730a)>>>8)/16777216);
-   const v=120*r*(phase===2?.67+.33*c.growth:1);
-   g.fillStyle=phase===0?(c.impurity>.35?'#f3c16e':(['#a3dcfa','#a3baca','#e1e7e9'][c.population]||'#a7c6d8')):phase===2?'#211915':c.on?'#ffaf50':'#39444e';
-   const facets=hash(c.id^0x86f00231),stretch=.72+.56*(facets&65535)/65536;
-   const cut=[.82,.60,.08][st.habit]+.52*(facets>>>16)/65536,t=1-cut;
-   g.scale(stretch,1/stretch);
-   g.beginPath();g.moveTo(-v,-t*v);g.lineTo(-t*v,-v);g.lineTo(v,-v);
-   g.lineTo(v,t*v);g.lineTo(t*v,v);g.lineTo(-v,v);g.closePath();
-   g.fill();g.restore();
- }
- g.fillStyle='#161617dd';g.fillRect(18,650,245,50);g.fillStyle='#fff';g.fillRect(31,672,120,4);g.font='20px monospace';g.fillText((p.side/6).toFixed(1)+' µm',162,681);
- $('microStats').textContent=p.active+' / '+p.grains.length.toLocaleString()+' active · '+p.side.toFixed(1)+' µm';
- $('microDesc').textContent=(st.model?'Point to a site for size and depth. ':'Move over a crystal to see its ID and depth. ')+[st.model?'Gold marks scattering inclusions.':'All sites in the emulsion.','Orange marks exposed crystals.','Silver deposits in the selected layer.'][phase];
-}
-$('patch').onpointerdown=$('patch').onpointermove=e=>{
- if(!patch)return;
- const r=$('patch').getBoundingClientRect(),l=Math.min(r.width,r.height);
- const x=(e.clientX-r.left-(r.width-l)/2)/l,y=(e.clientY-r.top-(r.height-l)/2)/l;
- let best=.04**2,site;
- for(let c of patch.grains){
-   const d=(x-c.x)**2+(y-c.y)**2;
-   if(c.visible&&d<best){best=d;site=c}
- }
- if(!site)return;
- const ring=$('siteRing');
- ring.hidden=false;ring.style.left=((r.width-l)*.5+site.x*l)+'px';ring.style.top=((r.height-l)*.5+site.y*l)+'px';
- $('microDesc').textContent='ID '+site.id.toString(16).padStart(8,'0').toUpperCase()+' · depth '+site.z.toFixed(2)+' µm · '+(site.on?'exposed':'clear')+(site.diameter?
-  ' · '+['coarse','medium','fine'][site.population]+' · Ø '+site.diameter.toFixed(2)+' µm · scatter '+site.deflection.toFixed(2)+' µm'+
-  (site.impurity>.35?' · scattering inclusion':''):' · cell '+site.cell.join(' / '));
-};
-$('here').onclick=()=>{
- if(!patch)return;
- const [x,y,w,h]=patch.rect;
- lab.layer=patch.channel;$('silverLayer').value=lab.layer;
- $('micro').close();setView(3);jump(x+w*.5,y+h*.5,patch.side);
-};
-$('focus').oninput=drawPatch;
-$('layer').onchange=inspectArea;$('phase').onchange=drawPatch;
-
-
 async function start(){
  stockPicker.init();
  const picking=films.init();
  refresh();
  try{
    lab=new Lab(canvas);
+   opticalCompute.start();
    canvas.addEventListener('webglcontextlost',()=>message('GPU context lost. Reload to restart.'));
    await $('rocket').querySelector('img').decode();
    if(exampleStock&&picking){
      films.show(stockList.findIndex(st=>st.id===exampleStock));
      await load('rocket');
-     if(source?.sample==='rocket'&&!$('hp5Open').hidden)openLab(ASSETS.tourPatch.center);
+     if(source?.sample==='rocket')bench.open(ASSETS.tourPatch.center);
    }else if(!picking)await load('rocket');
  }catch(e){films.failed(e);fail(e)}
 }
-const exampleQuery=new URLSearchParams(location.search).get('lab');
-const exampleStock=exampleQuery==='hp5'?'hp5plus':['portra','portra400'].includes(exampleQuery)?'portra400':'';
-const openLab=initializeBench();
+const bench=typeof initializeBench==='function'?initializeBench():null;
+const exampleStock=bench?.exampleStock||'';
 welcome(start);

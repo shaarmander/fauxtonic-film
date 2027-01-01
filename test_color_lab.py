@@ -5,7 +5,7 @@ import sys
 from playwright.sync_api import sync_playwright
 from browser_checks import wait_for_state
 
-root=next((s for s in sys.argv if s.startswith("https://")),Path("docs/index.html").resolve().as_uri())
+root=next((s for s in sys.argv if s.startswith("https://")),Path("target/labs.html").resolve().as_uri())
 with sync_playwright() as pw:
     errors=[]
     b=pw.chromium.launch(channel='chrome')

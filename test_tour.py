@@ -54,12 +54,11 @@ with sync_playwright() as sp:
     p=browser.new_page()
     p.context.set_offline(True)
     p.on('pageerror',lambda e:errors.append(str(e)))
-    p.goto(url+'?lab=hp5')
-    wait_for_state(p,"$('hpLab').open",15000)
-    assert p.locator('#hpWidth').input_value()=='32'
-    p.click('#hpRun')
-    wait_for_state(p,"$('hpStop').hidden",30000)
-    assert p.evaluate('''$("hpReadout").textContent.includes(ASSETS.tourPatch.hero[4]+" hits")''')
+    for stock in ('hp5','portra400'):
+        p.goto(url+'?lab='+stock)
+        wait_for_state(p,"!$('splash').hidden")
+        assert not p.locator('#hpLab,#hp5Open,#micro,#grainZoom,#loupe').count()
+        assert p.evaluate("typeof initializeBench==='undefined' && typeof Portra==='undefined'")
     p.close()
     assert not errors,errors[:3]
     browser.close()

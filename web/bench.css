@@ -1,4 +1,4 @@
-#scanExplain,#hpLab small{display:block;font-size:13px;color:var(--muted);line-height:1.46;margin-top:8px}
+#hpLab small{display:block;font-size:13px;color:var(--muted);line-height:1.46;margin-top:8px}
 #hp5Open{margin-top:14px;width:100%;color:var(--accent);border-color:#876d99}
 #hpLab [hidden],#hp5Open[hidden]{display:none!important}
 #hpLab{width:min(830px,96vw);max-height:94dvh;padding:clamp(14px,3vw,26px);overscroll-behavior:contain;scrollbar-width:thin}
@@ -29,20 +29,6 @@
 #hpLab :is(td,th):first-child{text-align:left}
 #hpLab .hpNote{border-top:1px solid var(--line);padding-top:14px;font-size:12px;margin:17px 0 0;color:#b3a6bf}
 @media(max-width:600px){.hpLayout{grid-template-columns:minmax(0,1fr);gap:16px}#hpMap{max-height:156px}#hpLab{max-height:94dvh}#hpLab label{margin-top:10px}}
-
-#scanProgress:not([hidden]){z-index:9;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:min(345px,95%);background:#1e1926f7;border:1px solid #55445e;box-shadow:0 8px 24px #08040f77;border-radius:11px;padding:11px 14px;color:var(--paper);pointer-events:none}
-#scanProgress .row{justify-content:space-between;gap:8px}
-#scanProgress b{font-weight:500;font-size:14px}
-#scanUnits{font:13px var(--mono);color:var(--accent)}
-#scanBar{height:10px;display:block;margin:5px 0;width:100%}
-#scanInfo,#scanLog{font-size:12px;color:var(--muted)}
-#stage:has(#scanProgress:not([hidden])) :is(#compareHint,#message){display:none}
-#filmGate #scanProgress{position:fixed}
-#exportDialog #scanProgress:not([hidden]){position:static;width:100%;transform:none;margin:10px 0;box-shadow:none}
-#scanLog{margin-top:10px}
-#scanLog summary{color:var(--accent);cursor:pointer}
-#scanEvents{padding-left:17px;margin:8px 0 2px}
-#scanEvents li+li{margin-top:5px}
 
 #hpTrack{margin:13px 0 4px;font-variant-numeric:tabular-nums}
 #hpTrack .row{color:var(--accent);font:12px var(--mono);justify-content:space-between}

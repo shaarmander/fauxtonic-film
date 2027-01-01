@@ -40,6 +40,7 @@ def check_patch(p):
         assert abs(sum(r[field]) * 256 - 1) < 1e-6
     print('HP5 768 -> 48, 384 um, %.2f ms. Max impulse error %.3g.' %
           (r['ms'], np.abs(impulse-expected).max()))
+    if not p.evaluate("typeof HP5!=='undefined'"):return
     real = p.evaluate("""async ()=>{
         const stock=stockList.find(st=>st.id==='hp5plus');
         const field={w:96,h:64,lin:new Float32Array(96*64*3).fill(.18)};

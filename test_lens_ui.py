@@ -82,7 +82,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     update(lambda:page.click('#formats [data-val="36"]'))
     for key,button in [('lensFocus','End'),('dispersion','Home'),('polish','End')]:
         update(lambda:page.press('#'+key,button))
-    assert page.evaluate("settings.focus===300 && settings.dispersion===0 && settings.polish===200 && $('focus').value==='101'")
+    assert page.evaluate("settings.focus===300 && settings.dispersion===0 && settings.polish===200 && $('lensFocus').value==='300' && !$('focus')")
     modified=page.evaluate('checksum(window.opticalScan=scanPixels())')
     assert original!=modified
     choose('lens',0)

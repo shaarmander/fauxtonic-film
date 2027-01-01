@@ -10,7 +10,7 @@ def main():
         browser=pw.chromium.launch(channel='chrome',headless=True)
         page=browser.new_page()
         page.context.set_offline(True)
-        page.goto(Path('docs/index.html').resolve().as_uri()+'?studio=1')
+        page.goto(Path('target/labs.html').resolve().as_uri()+'?studio=1')
         wait_for_state(page,'frameId>0 && !busy')
         for stock in ('portra400','cinestill800t','hp5plus','daylight400'):
             url=page.evaluate("""async id=>{

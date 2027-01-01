@@ -613,6 +613,7 @@ class Lab {
    }
  }
  index(s){
+   physicalScanner.reset(this);
    const g=this.g;
    this.pass(2,'mass',{sites:'sites',tank:'bath'},{...stockParams(s),mono:stockList[s.stock].mono||0},this.nx,this.ny);
    g.bindFramebuffer(g.FRAMEBUFFER,null);g.activeTexture(g.TEXTURE0);

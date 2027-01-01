@@ -9,7 +9,7 @@ This is a static, offline-capable WebGL 2 app. Run commands from the repository 
 - To deploy, serve **only the contents of docs/** from the target path as static files. Set the publish directory to `docs` and leave the build command empty. Serve `index.html` as UTF-8 HTML. The bundle supports a subdirectory and needs no backend, environment variables, remote APIs or database.
 - The repository is private. GitHub Pages is off. Keep builds local unless the owner requests publication.
 - A host that adds a restrictive content security policy can block the inline JavaScript, inline styles, WebAssembly, blob workers or data images. Test the deployed page with browser developer tools. Leave the in-page policy intact.
-- Verify the URL returns HTML, the rocket comparison and magnified detail appear, and **Let's go** opens the film picker. Select a stock and click **Try a sample**. Check that the negative develops and the split view appears. Press G, inspect a grain with M, export a PNG and save and reopen a negative. If the app cannot make a floating-point framebuffer, check browser GPU acceleration, WebGL 2 and EXT_color_buffer_float.
+- Verify the URL returns HTML, the rocket comparison and magnified detail appear, and **Let's go** opens the film picker. Select a stock and click **Try a sample**. Check that the negative develops and the split view appears. Pinch or scroll to zoom, try both scanner modes, export a PNG and save and reopen a negative. If the app cannot make a floating-point framebuffer, check browser GPU acceleration, WebGL 2 and EXT_color_buffer_float.
 
 ## Hosting and film controls
 
@@ -35,11 +35,14 @@ python test_lenses.py docs/index.html
 python test_lens_ui.py docs/index.html
 python test_compare.py docs/index.html
 python test_splash.py docs/index.html
-python test_hp5.py docs/index.html
 python test_scanner.py docs/index.html
+python test_optical.py docs/index.html
+python build.py --labs
+python test_hp5.py target/labs.html
+python test_scanner.py target/labs.html
 python test_lab.py --frame
-python test_portra.py docs/index.html
-python test_reference_gpu.py docs/index.html
+python test_portra.py target/labs.html
+python test_reference_gpu.py target/labs.html
 python test_color_lab.py --frame
 python test_tour.py
 python test_raw.py docs/index.html
@@ -55,7 +58,7 @@ python test_sponsor.py
 
 ## Guide and sponsor builds
 
-Use `python guide_samples.py` with a current build to regenerate the three guide scans, the launch print and its grain detail. The inset reads its source pixel rectangle from `data-region` in `web/splash.html`. After changing that rectangle, build once to update the region, regenerate the scans and rebuild to embed the result. Keep `docs/` and offline releases clean. [Direct sponsorship](SPONSORSHIP.md) uses separate staging and a time-limited, exact-origin configuration.
+Use `python build.py --labs` followed by `python guide_samples.py` to regenerate the three guide scans, the launch print and its grain detail. The inset reads its source pixel rectangle from `data-region` in `web/splash.html`. After changing that rectangle, build once to update the region, regenerate the scans and rebuild to embed the result. Keep `docs/` and offline releases clean. [Direct sponsorship](SPONSORSHIP.md) uses separate staging and a time-limited, exact-origin configuration.
 
 ## Comparison and phone export
 
@@ -72,6 +75,6 @@ Add brand-inspired profiles to `film_sim/catalog.py` and record the primary refe
 
 ## Optical scanner, reference labs and walkthrough
 
-The splash and walkthrough headings use the embedded MobiCat Ink font. The pixel lettering and unrolling film strip use inline SVG in `web/splash.html`. To refresh the photo comparison or walkthrough plates, build first, run `python guide_samples.py`, then build again. The `#how-it-works` route in `web/how.*` drives the projected stack and light front in `web/tour-art.js`. The guide generator runs `guide_loupe.js` on the bundled sample to refresh `web/loupe.json`. It records a small HP5 field around one exposed grain, with silver conversion and fixing curves for the corresponding chemical control volumes. The particle paths, facets and interface drawings are explanatory.
+The splash and walkthrough headings use the embedded MobiCat Ink font. The pixel lettering and unrolling film strip use inline SVG in `web/splash.html`. To refresh the photo comparison or walkthrough plates, run `python build.py --labs`, then `python guide_samples.py` and `python build.py`. The `#how-it-works` route in `web/how.*` drives the projected stack and light front in `web/tour-art.js`. The guide generator runs `guide_loupe.js` on the bundled sample to refresh `web/loupe.json`. It records a small HP5 field around one exposed grain, with silver conversion and fixing curves for the corresponding chemical control volumes. The particle paths, facets and interface drawings are explanatory.
 
-HP5 and Portra 400 run locally. Read HP5.md, PORTRA.md, GPU.md and SCANNER.md before changing the physical constants. The two direct sample routes are `?lab=hp5` and `?lab=portra400`. The stages in web/progress.js are driven by worker events and detector progress. Keep their explanations synchronized with web/hp5.js, web/portra.js and web/reference-gpu.js. The whole-frame runner lives in `web/frame.js`. Bump its checkpoint schema version or the affected solver version after changes that affect numerical output. The optional `--frame` test runs several real tiles and verifies local resumption in an isolated browser profile. It never starts a full production-size job.
+The release has Fast and Optical. The experimental solvers, controls and sample routes are only included in the local build created by `python build.py --labs` at `target/labs.html`. Keep this file outside the deploy directory. Read HP5.md, PORTRA.md, GPU.md and SCANNER.md before changing the physical constants. The two local research sample routes are `?lab=hp5` and `?lab=portra400`. The stages in web/bench.js are driven by worker events and detector progress. Keep their explanations synchronized with web/hp5.js, web/portra.js and web/reference-gpu.js. The whole-frame runner lives in `web/frame.js`. Bump its checkpoint schema version or the affected solver version after changes that affect numerical output. The optional `--frame` test runs several real tiles and verifies local resumption in an isolated browser profile. It never starts a full production-size job.

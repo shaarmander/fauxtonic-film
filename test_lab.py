@@ -4,7 +4,7 @@ import sys
 from playwright.sync_api import sync_playwright
 from browser_checks import wait_for_state
 
-root=Path('docs/index.html').resolve().as_uri()
+root=Path('target/labs.html').resolve().as_uri()
 errors=[]
 with sync_playwright() as a:
     b=a.chromium.launch(channel='chrome')
