@@ -26,7 +26,7 @@
 #tourCount{font-weight:bold;color:#fff}
 #tourStory{padding:0 6vw 0 2vw}
 #tourStory>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:var(--screen)}
-#tourStory :is(h1,h2){font:600 clamp(45px,min(5.4vw,10vh),86px)/1.01 var(--display);letter-spacing:-.02em;margin:16px 0 20px;text-wrap:balance}
+#tourStory :is(h1,h2){font:400 clamp(34px,min(4.55vw,8.6vh),72px)/1.09 var(--ink);letter-spacing:0;-webkit-text-stroke:.014em;margin:16px 0 20px;text-wrap:balance}
 #tourStory>div>span{font:14px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#dfb8fa}
 #tourStory p{font-size:clamp(16px,1.38vw,20px);line-height:1.53;color:#dfd8e6;margin:0;max-width:34em}
 #tourStory small{display:block;font-size:14px;line-height:1.5;color:#b7abbf;margin-top:15px}
@@ -40,8 +40,8 @@
  .tourPin{height:var(--picture);z-index:2;background:radial-gradient(ellipse 70% 70% at 50% 50%,#392944,#17141c)}
  #tourStory{padding:0 max(22px,6vw)}
  #tourStory>div{min-height:calc(var(--screen) - var(--picture));padding:18px 0;justify-content:flex-start}
- #tourStory>div+div{margin-top:calc(var(--screen)*.19)}
- #tourStory :is(h1,h2){font-size:clamp(32px,9.8vw,52px);margin:10px 0 12px}
+ #tourStory>div+div{margin-top:calc(var(--screen)*.09)}
+ #tourStory :is(h1,h2){font-size:clamp(29px,8.6vw,49px);margin:10px 0 12px}
  #tourStory br{display:none}
  #tourStory br:after{content:' '}
  #tourStory p{font-size:clamp(15px,3.9vw,18px);line-height:1.46}
@@ -53,7 +53,7 @@
  #tour{--bar:46px}
  #tourPath{grid-template-columns:50% 50%}
  #tourStory{padding:0 3vw 0 1vw}
- #tourStory :is(h1,h2){font-size:30px;margin:7px 0}
+ #tourStory :is(h1,h2){font-size:clamp(24px,4.2vw,30px);margin:7px 0}
  #tourStory p{font-size:14px;line-height:1.4}
  #tourStory small{font-size:12px;margin-top:5px}
  #tourStory>div>span,.tourCounter{font-size:11px}

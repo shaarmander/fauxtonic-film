@@ -1,5 +1,6 @@
 """Refresh guide examples from the bundled sample, using the local scanner."""
 from pathlib import Path
+import json
 from base64 import b64decode
 from playwright.sync_api import sync_playwright
 from browser_checks import wait_for_state
@@ -49,6 +50,8 @@ def main():
         }""")
         for name,plate in zip(('tourPrint','tourNegative'),plates):
             Path('web',name+'.webp').write_bytes(b64decode(plate))
+        loupe=page.evaluate(Path('guide_loupe.js').read_text(encoding='utf-8-sig'))
+        Path('web/loupe.json').write_text(json.dumps(loupe,separators=(',',':'))+'\n')
         browser.close()
 
 if __name__=='__main__':main()

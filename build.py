@@ -104,18 +104,21 @@ def build():
     worker=raw+'\n'+jsfile('web/decode.js')
     credits='\n\n'.join(p.name+'\n'+jsfile(p) for p in sorted(Path('licenses').glob('*.txt')))
     assets={'trace':enc(wasm.read_bytes()),'spectral':profiles(),'catalog':catalog(),'raw':enc(Path('raw/libraw.wasm').read_bytes()),
-        'worker':worker,'rng':rng,'credits':credits,'traceWorker':jsfile('web/traceWorker.js')}
+        'worker':worker,'rng':rng,'credits':credits,'traceWorker':jsfile('web/traceWorker.js'),
+        'tourPatch':json.loads(jsfile('web/loupe.json'))}
     for key,file in [('rocket','Falcon 9 v1.1 - DSCOVR.jpg'),('astronaut','astronaut.png')]:
         assets[key]=enc(Path('web',file).read_bytes())
     modules=('lens','pipeline','physical-scanner','hp5','film-model','splash','films',
-             'how','frame','bench','app')
+             'tour-art','how','frame','bench','app')
     code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'
     code+='\n'.join(jsfile('web/'+m+'.js') for m in modules)
     html=html.replace('<!--TOUR-->',jsfile('web/how.html')).replace('<!--BENCH-->',jsfile('web/bench.html'))
+    hero=assets['tourPatch']['hero']
+    html=html.replace('__diameter__',f'{hero[3]:.2f}').replace('__hits__',str(hero[4]))
     html=html.replace('<!--FILMS-->',jsfile('web/films.html'))
     html=html.replace('<!--SPLASH-->',jsfile('web/splash.html')).replace('__digital__','data:image/jpeg;base64,'+assets['rocket'])
     html=html.replace('<!--FIELDGUIDE-->',jsfile('web/guide.html'))
-    for name in ('digital-blocks','film-crystals','tourPrint','tourNegative','portra400','cinestill800t','hp5plus','daylight400','grainDetail'):
+    for name in ('tourPrint','tourNegative','portra400','cinestill800t','hp5plus','daylight400','grainDetail'):
         html=html.replace('__'+name+'__','data:image/webp;base64,'+enc(Path('web',name+'.webp').read_bytes()))
     html=html.replace('/*STYLE*/',jsfile('web/style.css')+'\n'+jsfile('web/films.css')+'\n'+jsfile('web/splash.css')+'\n'+jsfile('web/how.css')+'\n'+jsfile('web/bench.css')).replace('/*SCRIPT*/',code)
     for font in ('BarlowCondensed-SemiBold','DMSans-Regular'):

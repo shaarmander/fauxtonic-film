@@ -18,8 +18,10 @@ def open_page(browser,touch):
     page.evaluate('document.fonts.ready')
     wait_for_state(page,"$('demoDigital').naturalWidth===640 && $('demoDetail').querySelector('img').naturalWidth===600")
     assert page.locator('#learnFilm').is_visible() and page.locator('button:visible').count()==1 and page.locator('#beginFilm').is_visible()
-    assert page.locator('#splashHeadline').text_content()=='Convert digital into VIRTUAL film'
-    assert page.evaluate("[...document.querySelectorAll('#splashHeadline img')].length===2 && [...document.querySelectorAll('#splashHeadline img')].every(el=>el.complete && el.naturalWidth>800)")
+    assert page.locator('#splashHeadline').text_content().strip()=='Convert DIGITAL into VIRTUAL film'
+    assert page.locator('#splashHeadline img').count()==0
+    assert page.locator('#splashHeadline strong').text_content()=='VIRTUAL'
+    assert page.evaluate("""[...document.querySelectorAll('#splashHeadline, #splashHeadline strong, .inkRoll i, #tourStory h1, #tourStory h2')].every(el=>getComputedStyle(el).fontFamily.includes('MobiCat Ink'))""")
     assert page.locator('.splashCopy p').text_content()=='More than a filter, a physics simulation'
     assert page.locator('#filmGate').is_hidden() and page.evaluate('!lab && !source')
     assert not page.locator('.sponsorLine:visible').count()
@@ -41,7 +43,9 @@ def layout(page,w,h):
         const copy=document.createElement('canvas').getContext('2d');
         copy.drawImage(d,x,y,w,h,0,0,w,h);
         const original=copy.getImageData(0,0,w,h).data;
-        return {fits:s.scrollWidth<=s.clientWidth+1 && s.scrollHeight<=s.clientHeight+1,
+        const title=size('#splashHeadline'),strip=size('.inkRoll svg');
+        return {legible:title.left>=0 && title.right<=s.clientWidth+1 && strip.bottom<=size('.splashCopy p').top && size('.pixelType svg').width>90,
+            fits:s.scrollWidth<=s.clientWidth+1 && s.scrollHeight<=s.clientHeight+1,
             separated:m.left>size('.demoLabel.digital').right && m.right<size('.demoLabel.film').left &&
                      m.bottom<box.top-8 && box.bottom<size('.demoDivider i').top,
             registered:matches, exact:c.width===w && c.height===h && rgba.every((v,i)=>v===original[i]),
@@ -58,7 +62,7 @@ with sync_playwright() as pw:
     for w,h in [(320,568),(360,640),(375,667),(414,896),(568,320),(812,375),(768,1024),(1280,720),(1440,900),(390,844)]:
         layout(page,w,h)
     assert pct(page)==50
-    assert page.evaluate("document.fonts.check('24px MobiCat Ink') && document.querySelector('.splashCopy strong').textContent==='VIRTUAL'")
+    assert page.evaluate("document.fonts.check('24px MobiCat Ink')")
     page.close()
     # Use a fresh phone for the drag. Multiple consecutive changes to emulated
     # device metrics suppress the next click in Chrome's gesture recognizer.

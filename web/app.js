@@ -1032,8 +1032,13 @@ async function start(){
    lab=new Lab(canvas);
    canvas.addEventListener('webglcontextlost',()=>message('GPU context lost. Reload to restart.'));
    await $('rocket').querySelector('img').decode();
-   if(!picking)await load('rocket');
+   if(hp5Example&&picking){
+     films.show(stockList.findIndex(st=>st.id==='hp5plus'));
+     await load('rocket');
+     if(source?.sample==='rocket'&&!$('hp5Open').hidden)openLab(ASSETS.tourPatch.center);
+   }else if(!picking)await load('rocket');
  }catch(e){films.failed(e);fail(e)}
 }
-initializeBench();
+const hp5Example=new URLSearchParams(location.search).get('lab')==='hp5';
+const openLab=initializeBench();
 welcome(start);

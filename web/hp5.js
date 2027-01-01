@@ -5,7 +5,7 @@ const HP5=(()=>{
  'use strict';
  // Entire numerical kernel is self-contained so it can run in a disposable
  // local worker or, for reproducibility tests, synchronously in Node.
- function solve(input,progress=()=>{},reuse=null){
+ function solve(input,progress=()=>{},reuse=null,observe=null){
   const started=performance.now();
   const {field,settings:s,stock,sideUm:side,size,samples,storage}=input;
   const model=stock.model;
@@ -460,7 +460,7 @@ const HP5=(()=>{
   const profile={z:[],developer:float(Z),bromide:float(Z),conversion:float(Z),residual:float(Z)};
   let dz=0;
   for(let k=0;k<Z;k++){profile.z.push(dz+.5*dry[k]);dz+=dry[k]}
-  function develop(data,profile){
+  function develop(data,profile,left,top){
    const salt=float(vox),active=float(vox),metal=float(vox),developer=float(vox),bromide=float(vox);
    const bin=new Uint16Array(data.n);
    for(let i=0;i<data.n;i++){
@@ -514,6 +514,8 @@ const HP5=(()=>{
       }
      }
     }
+    // The offline guide generator observes the solved time series in place.
+    if(observe)observe({left,top,stage,dt,data,bin,salt,original,metal,target,developer});
    }
    for(let j=0;j<vox;j++){
     if(metal[j]<0||salt[j]<0||metal[j]+salt[j]>original[j]+1e-7)throw Error('Silver mass balance failed.');
@@ -610,7 +612,7 @@ const HP5=(()=>{
      update('Tracing light',.15);
      trace(data,left,top);
      update('Developing silver',.7);
-     develop(data,fields);
+     develop(data,fields,left,top);
      part={energy,layerLoss,fields,data:cacheable?compact(data):data,packets:stats.packets-start};
     }
     if(cacheable){
@@ -743,5 +745,5 @@ const HP5=(()=>{
   return pixels;
  }
  return Object.freeze({version:1,render,session,image,
-  reference:(args,progress)=>solve({...source(args),...params(args)},progress)});
+  reference:(args,progress,observe)=>solve({...source(args),...params(args)},progress,null,observe)});
 })();

@@ -1,6 +1,6 @@
 # Fauxtonic Film by MobiCat Studios
 
-**Convert digital into VIRTUAL film.** Fauxtonic Film simulates a persistent negative in your browser. Change the light, develop the emulsion, then zoom from the whole frame to the individual crystals that formed it.
+**Convert DIGITAL into VIRTUAL film.** Fauxtonic Film simulates a persistent negative in your browser. Change the light, develop the emulsion, then zoom from the whole frame to the individual crystals that formed it.
 
 [Open Fauxtonic Film](https://film.mobicat.club/) · [Standalone build](docs/index.html) · [Deployment and agent guide](AGENTS.md) · [Film stock guide](STOCKS.md) · [Engine credits](SOURCES.md)
 
@@ -10,7 +10,7 @@ Open the local copy of [docs/index.html](docs/index.html) in Chrome or Edge with
 
 Drag the line across the launch photograph to compare it with the optical scan of the Daylight 400 print. The inset marks a patch on the rocket and shows the original pixels beside a magnified scan of the same negative. Use the arrow keys, Home and End for keyboard control. The sweep stops on interaction and respects reduced motion.
 
-[How it works](https://film.mobicat.club/#how-it-works) opens a scrollable HP5 Plus cutaway. Follow the rocket through seven material roles, development, fixing and a scan. The end plates are registered renderings from the ordinary preview negative. The drawings exaggerate the thinner coatings.
+[How it works](https://film.mobicat.club/#how-it-works) opens a scrollable HP5 Plus cutaway. Follow the rocket through seven material roles, development, fixing and a scan. The end plates are registered renderings from the ordinary preview negative. The drawings exaggerate the thinner coatings. Scroll with the wavefront and watch the circular loupe track a single grain through exposure, development and fixing. Its geometry and time samples come from a separate HP5 lab run at the marked point. The light paths, crystal facets and views between samples illustrate the process.
 
 Press **Let's go** to choose film. Turn the 3D cartridge by dragging, use the arrows to switch, or search all 44 stocks. **Choose photo** opens a local file. **Try a sample** loads the rocket. **Films** reopens the turntable without losing your current photo. The cartridges use custom graphics to identify profiles. They share a 35 mm display model even for formats sold in other packaging.
 
@@ -27,6 +27,8 @@ Press **G** for grain zoom, **M** to inspect a crystal, **C** to compare, and **
 Choose **Optical** in the darkroom to model the aperture and finite detector area in transmitted light. It reads the same stored activation masks as **Fast**, the default for instant feedback. Slides use the fast readout. See [scanner model and tests](SCANNER.md).
 
 ## HP5 physics lab
+
+[Open the lab on the rocket sample](https://film.mobicat.club/?lab=hp5) and press **Simulate detail** to inspect the 32 µm field used by the walkthrough.
 
 Select **Ilford HP5 Plus**, load a source image, and open **HP5 physics lab**. Pick a point and run **Simulate detail**. Tap the silver view for individual grain measurements, compare negative and positive scans, and save a PNG or a JSON report. The lab starts from the decoded linear image, including any import scaling, with the current storage, exposure and development settings. The preview's grain scale and print controls do not change the lab. Reopening a preview negative or choosing a studio lens disables the lab.
 

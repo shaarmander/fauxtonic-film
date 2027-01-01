@@ -51,13 +51,16 @@ function initializeBench(){
    $('hpEstimate').textContent=geo.width+' × '+geo.height+' px · '+geo.pitch+' µm detector · '+num(geo.cols*geo.rows)+' tiles · '+geo.workers+(geo.workers===1?' worker':' workers');
    pick(where);
  }
- $('hp5Open').onclick=()=>{
+ function open(whereOnFilm){
    if(controller||!lab?.hp5Field||busy)return;
    args={field:lab.hp5Field,settings:{...settings},stock:stockList[settings.stock]};
    geo=hpFrameJob.geometry(args);
-   where=[viewport[0]+viewport[2]/2,viewport[1]+viewport[3]/2];
+   if(whereOnFilm)$('hpWidth').value='32';
+   where=whereOnFilm||[viewport[0]+viewport[2]/2,viewport[1]+viewport[3]/2];
    area(0);dialog.showModal();dialog.scrollTop=0;
- };
+   if(whereOnFilm)status.textContent='Rocket nose · Simulate detail to inspect the grain from How it works.';
+ }
+ $('hp5Open').onclick=()=>open();
  for(const el of $('hpArea').children)el.onclick=()=>area(+el.dataset.val);
  map.onpointerdown=map.onpointermove=e=>{
    if(e.type==='pointermove'&&!(e.buttons&1))return;
@@ -142,6 +145,10 @@ function initializeBench(){
    const optical={transmission:physicalScanner.patch(raw,n),size:n,sideUm,stats:raw.stats};
    detail={raw,optical};
    show();stats(raw);
+   if(source.sample==='rocket'){
+     const g=raw.grains,i=g.id.indexOf(ASSETS.tourPatch.hero[7]);
+     if(i>=0)readout.textContent='Tour grain · Ø '+g.diameter[i].toFixed(2)+' µm · '+g.hits[i]+' hits · '+pct(g.silver[i])+' developed. Tap to inspect other grains.';
+   }
    status.textContent='Developed in '+raw.stats.seconds.toFixed(1)+' s';
    if(matchMedia('(max-width:600px)').matches)$('hpResult').scrollIntoView({block:'center'});
  }
@@ -188,4 +195,5 @@ function initializeBench(){
    const json=JSON.stringify(report,(k,v)=>ArrayBuffer.isView(v)?Array.from(v):v,2);
    download(new Blob([json],{type:'application/json'}),'HP5-measurements.json');
  };
+ return open;
 }

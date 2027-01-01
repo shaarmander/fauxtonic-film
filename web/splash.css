@@ -4,16 +4,22 @@
 #splash .brand{font-size:clamp(22px,3.1dvh,31px);gap:9px}
 #splash .studio-mark{--diameter:clamp(36px,5.1dvh,52px)}
 .splashCopy{margin:0 12px}
-.splashCopy h1{margin:0;font:600 clamp(30px,min(6.4dvh,5.44vw),62px)/1.12 var(--display);letter-spacing:-.015em;color:#fffaf2}
+.splashCopy h1{margin:0;font:400 clamp(31px,min(6.45dvh,5.55vw),57px)/1.24 var(--ink);letter-spacing:0;color:#fffaf6;-webkit-text-stroke:.009em}
 .splashCopy h1 span{white-space:nowrap}
-.splashCopy h1 strong{display:inline-block;vertical-align:.07em;background:#ffbf72;color:#111e32;font:800 .63em/1.06 'Segoe UI',Arial,sans-serif;padding:.115em .28em .12em;border-radius:.2em;box-shadow:0 .065em #b36634;letter-spacing:-.025em}
-.splashCopy h1 b{display:inline-block;height:.915em;position:relative;color:transparent;vertical-align:-.11em;letter-spacing:-.06em;user-select:none}
-.splashCopy h1 .titlePixel{width:4.39em}
-.splashCopy h1 .titleGem{width:2.41em}
-.titleGem::before,.titleGem::after{content:"";position:absolute;background:#fffde6;clip-path:polygon(50% 0,57% 40%,100% 50%,57% 59%,50% 100%,43% 59%,0 50%,43% 40%);width:.47em;height:.47em;z-index:1;pointer-events:none;transform:rotate(9deg)}
-.titleGem::before{left:8%;top:-16%}
-.titleGem::after{right:-3%;bottom:10%;width:.34em;height:.34em}
-.splashCopy h1 img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 .04em .04em #11092080)}
+.splashCopy h1 strong{font-weight:400;color:#ffbf72;-webkit-text-stroke:0}
+.pixelType,.inkRoll{display:inline-block;position:relative;vertical-align:baseline;font-weight:400}
+.pixelType{color:transparent;width:3.53em;white-space:nowrap}
+.pixelType svg{position:absolute;left:0;bottom:.34em;width:100%;height:auto;color:#fffaf6}
+.inkRoll{width:2.27em;line-height:1.24;margin-left:-.06em;top:-.095em}
+.inkRoll svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.inkRoll i{display:block;position:relative;top:-.035em;font:inherit;font-size:.83em;padding-left:.32em;line-height:1.494}
+@media(prefers-reduced-motion:no-preference){
+ .inkRoll .strip,.inkRoll i{animation:feedFilm .78s .16s cubic-bezier(.18,.65,.21,1) both}
+ .inkRoll .spool{animation:rollFilm .78s .16s ease-out both;transform-origin:15px 42px}
+ @keyframes feedFilm{from{clip-path:inset(0 0 0 99%);transform:translateX(-84%)}to{clip-path:inset(0);transform:translateX(0)}}
+ @keyframes rollFilm{0%{transform:rotate(-7deg)}60%{transform:rotate(2deg)}100%{transform:rotate(0)}}
+}
+@media(forced-colors:active){.pixelType{color:CanvasText;width:auto}.pixelType svg{display:none}}
 .splashCopy p{margin:clamp(9px,1.6dvh,17px) 0 0;color:#d4cbdc;font-size:clamp(15px,2.2dvh,21px);line-height:1.35}
 #demoWipe{--at:50%;position:relative;width:min(89vw,75dvh,810px);aspect-ratio:640/427;overflow:hidden;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;isolation:isolate;box-shadow:0 18px 50px #06030b60,0 0 0 1px #ffffff30;border-radius:16px;background:#191925}
 #demoWipe:focus-visible{outline:3px solid var(--accent);outline-offset:5px}
@@ -38,7 +44,7 @@
 @media(max-width:620px) and (orientation:portrait){
  #splash{background:radial-gradient(ellipse 87% 59% at 50% 43%,#362b44,#141317)}
  .splashInner{gap:clamp(18px,3.55dvh,34px);padding:max(18px,env(safe-area-inset-top)) 0 max(18px,env(safe-area-inset-bottom))}
- .splashCopy h1{font-size:clamp(29px,min(9.6vw,5.2dvh),46px)}
+ .splashCopy h1{font-size:clamp(29px,min(10.55vw,5.86dvh),54px)}
  .splashCopy h1 span{display:block}
  .splashCopy p{font-size:clamp(14px,4.1vw,20px);margin-top:10px}
  #demoWipe{width:90vw;max-width:480px;height:clamp(230px,48dvh,105vw);aspect-ratio:auto;border-radius:13px}
@@ -52,7 +58,7 @@
 @media(max-height:520px) and (orientation:landscape){
  .splashInner{display:grid;width:min(96%,920px);grid-template-columns:47% 53%;gap:14px 0;justify-items:center}
  #demoWipe{grid-column:2;grid-row:1 / 4;width:min(48vw,104dvh)}
- .splashCopy h1{font-size:clamp(23px,4.42vw,40px)}
+ .splashCopy h1{font-size:clamp(23px,min(4.7vw,8.8dvh),42px)}
  .splashCopy h1 span{display:block}
  .splashCopy p{font-size:14px}
  #beginFilm{width:min(38vw,235px)}

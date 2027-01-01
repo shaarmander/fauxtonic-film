@@ -38,6 +38,7 @@ python test_splash.py docs/index.html
 python test_hp5.py docs/index.html
 python test_scanner.py docs/index.html
 python test_lab.py --frame
+python test_tour.py
 python test_raw.py docs/index.html
 python test_films.py docs/index.html
 python test_sponsor.py
@@ -68,6 +69,6 @@ Add brand-inspired profiles to `film_sim/catalog.py` and record the primary refe
 
 ## Optical scanner, HP5 and walkthrough
 
-The splash title uses two transparent renders of the meshes defined in `title_type.py`. To regenerate those assets, use `blender --background --factory-startup --python-exit-code 1 --python title_type.py` with Blender 5. Rebuild the HTML after changing the images. To refresh the photo comparison or walkthrough plates, build first, run `python guide_samples.py`, then build again. The `#how-it-works` route is in `web/how.*`.
+The splash and walkthrough headings use the embedded MobiCat Ink font. The pixel lettering and unrolling film strip use inline SVG in `web/splash.html`. To refresh the photo comparison or walkthrough plates, build first, run `python guide_samples.py`, then build again. The `#how-it-works` route in `web/how.*` drives the projected stack and light front in `web/tour-art.js`. The guide generator runs `guide_loupe.js` on the bundled sample to refresh `web/loupe.json`. It records a small HP5 field around one exposed grain, with silver conversion and fixing curves for the corresponding chemical control volumes. The particle paths, facets and interface drawings are explanatory.
 
 The HP5 reference solver runs locally. Read HP5.md and SCANNER.md before changing the physical constants. The whole-frame runner lives in `web/frame.js`. Bump its checkpoint schema version or HP5.version after changes that affect numerical output. The optional `--frame` test runs several real tiles and verifies local resumption in an isolated browser profile. It never starts a full production-size job.

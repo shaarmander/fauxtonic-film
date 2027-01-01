@@ -1,7 +1,7 @@
 // A registered pair of sample scans. No file picker or GPU simulation is needed here.
 function welcome(startEditor){
  const splash=$('splash'),wipe=$('demoWipe'),enter=$('beginFilm');
- const skip=new URLSearchParams(location.search).get('studio')==='1'||location.hash==='#guide';
+ const skip=hp5Example||new URLSearchParams(location.search).get('studio')==='1'||location.hash==='#guide';
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const left=wipe.querySelector('.digital'),right=wipe.querySelector('.film');
  const detail=$('demoDetail'),trace=$('detailTrace'),digital=$('demoDigital');
