@@ -1904,7 +1904,10 @@ function makeFilmModel(canvas){
    const paper=classic?gold:fuji?'#007b48':ilford?'#f9f7f1':maker==='HARMAN'?'#ff5213':cine?'#ede1c7':dark;
    const lettering=classic||ilford||cine||maker==='HARMAN'?dark:ivory;
    const accent=kodak&&!classic?gold:fuji?'#ff3e35':tint;
-   const clean=name.replace(' '+iso,'').replace(' CLASSIC','').replace(' CREATIVE','').replace(' ACTION','');
+   // Keep the balance code with the speed (500T, 50D), including E100.
+   const badge=name.match(/ (E?\d+[DT]?)$/)?.[1];
+   const speed=badge?.replace(/\D/g,'')===iso?badge:iso;
+   const clean=name.replace(' '+speed,'').replace(' CLASSIC','').replace(' CREATIVE','').replace(' ACTION','');
    band(0,1120,paper);
    band(14,12,lettering);band(1094,12,lettering);
    if(classic){
@@ -1936,7 +1939,7 @@ function makeFilmModel(canvas){
        type('COLOR NEGATIVE',1024,775,75,500,dark);
      }else{
        type(clean,1024,497,154,534,lettering);
-       band(635,258,accent);type(iso,1024,780,230,480,dark);
+       band(635,258,accent);type(speed,1024,780,230,480,dark);
      }
    }
    const line=st.speedLabel||'ISO '+iso;
