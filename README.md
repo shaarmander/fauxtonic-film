@@ -1,14 +1,16 @@
 # Fauxtonic Film by MobiCat Studios
 
-Turn a digital photograph into a persistent virtual film negative. Change the light, develop the emulsion, then zoom from the whole frame to the individual crystals that formed it.
+**Convert digital into VIRTUAL film.** Fauxtonic Film simulates a persistent negative in your browser. Change the light, develop the emulsion, then zoom from the whole frame to the individual crystals that formed it.
 
-**[Open Fauxtonic Film](https://shaarmander.github.io/fauxtonic-film/)** · **[Download the free offline app](https://github.com/shaarmander/fauxtonic-film/releases/latest/download/Fauxtonic-Film.html)** · [Deployment and agent guide](AGENTS.md) · [Film stock guide](STOCKS.md) · [Engine credits](SOURCES.md)
+[Open Fauxtonic Film](https://film.mobicat.club/) · [Standalone build](docs/index.html) · [Deployment and agent guide](AGENTS.md) · [Film stock guide](STOCKS.md) · [Engine credits](SOURCES.md)
 
 ## Start in a browser
 
-Open the downloaded HTML file in Chrome or Edge with hardware acceleration enabled. You can also download this repository as a ZIP, extract it, and open [docs/index.html](docs/index.html). Processing happens locally. The application needs no account or installation. A desktop GPU with WebGL 2 and floating-point render targets is recommended.
+Open the local copy of [docs/index.html](docs/index.html) in Chrome or Edge with hardware acceleration enabled. Processing happens locally. The application needs no account or installation. A desktop GPU with WebGL 2 and floating-point render targets is recommended.
 
-Use the arrows to choose a camera and drag its 3D model to rotate it. Select **Choose photo** to open a file on your device or **Try a sample** for the built-in rocket photo. The camera starts with a film loaded. Choose another in **Film stock** and see changes in the same split view. **Cameras** changes bodies without reopening your image. **Full darkroom** keeps your current exposure and unlocks all controls.
+Drag the line across the launch photograph to compare it with the Daylight 400 print. The inset marks a patch on the rocket and shows the original pixels beside a magnified scan of the same negative. Use the arrow keys, Home and End for keyboard control. The sweep stops on interaction and respects reduced motion.
+
+Press **Let's go** to choose a camera. Use the arrows to switch bodies and drag its 3D model to rotate it. Select **Choose photo** to open a file on your device or **Try a sample** for the built-in rocket photo. The camera starts with a film loaded. Choose another in **Film stock** and see changes in the same split view. **Cameras** changes bodies without reopening your image. **Full darkroom** keeps your current exposure and unlocks all controls.
 
 | Body | Exposure controls | Starting film |
 | --- | --- | --- |
@@ -24,7 +26,7 @@ Press **G** for grain zoom, **M** to inspect a crystal, **C** to compare, and **
 
 ## Film guide and sponsorship
 
-[Compare three prints](https://shaarmander.github.io/fauxtonic-film/#guide) made from the same launch photograph. The public build and offline release contain no active campaign, advertising scripts or trackers. Operators can stage a [direct sponsor](SPONSORSHIP.md) for a separate hosted copy.
+Open **Film guide** from the camera picker to compare three prints of the same launch photograph. The default build and offline copy contain no active campaign, advertising scripts or trackers. Operators can stage a [direct sponsor](SPONSORSHIP.md) for a separate hosted copy.
 
 ## Explore 44 film stocks
 
@@ -42,6 +44,14 @@ For silver-based black-and-white stocks, try **Balanced**, **Fine grain** or **H
 2. Try **Focus offset** at +150 µm to move the film away from the rear element. A negative value moves it closer. **Dispersion** controls how differently the glass bends different colors. **Surface scatter** controls stray light from imperfect surfaces. Both are relative to the model at 100%.
 3. The diagram shows four rays passing through the modeled glass surfaces. **Pupil** is the entrance diameter for this film format. **Transmission** estimates how much on-axis light passes through the glass. Open **Optical details** to compare the center and edge at the same scale. Each dot represents a weighted sample of the red, green or blue spot. A smaller RMS radius preserves finer detail. The spot calculation excludes the broad scatter veil.
 4. **Reset lens** keeps the selected lens and returns its controls to f/5.6, zero offset and 100% dispersion and scatter. Switch to **No lens** to bypass it without losing the adjustments. Changing lens settings re-exposes the frame. Zooming into a saved negative reads the effects already recorded on film.
+
+## Camera RAW
+
+Choose a compatible RAW from the camera picker, drop a file into the editor, or press **Open**. LibRaw demosaics on your device in a temporary worker. Camera white balance and 16-bit linear RGB feed the exposure meter. In the split view the left side shows the developed digital input. The right side shows its virtual film print.
+
+The import and PNG export tests cover Sony ARW, Nikon NEF, Canon CR2 including sRAW, Kodak KDC, and both Bayer and lossy DNG samples. Compatibility depends on the camera and compression. A Sigma SD9 X3F sample failed. Try an uncompressed DNG when a RAW cannot be opened.
+
+Large files can use a reduced decode to limit peak memory. A **RAW · reduced** label identifies that path. **Resampled** identifies reduced comparison images. Phone input is capped at 8 megapixels and 4096 pixels on the long edge. Desktop input is capped at 36 megapixels and 8192 pixels on the long edge, subject to GPU limits.
 
 ## See the same grains at every scale
 

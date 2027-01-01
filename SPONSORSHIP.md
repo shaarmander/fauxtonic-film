@@ -1,12 +1,12 @@
 # Direct sponsorship
 
-The public build is free of advertising. Local processing means visitors need a browser to run the simulator. They can keep an offline copy, so visits are a different metric from edits or exports.
+The default build is free of advertising. Local processing means visitors need a browser to run the simulator. They can keep an offline copy, so visits are a different metric from edits or exports.
 
 The optional placement is a plain **Sponsored by** link on the camera picker and in the film guide. A direct partner such as a lab or camera retailer can buy a fixed period of visibility. A flat monthly fee works without counting people or tracking their images. For a referral arrangement, a fixed campaign URL or coupon lets the partner report conversions. Keep any compensation disclosure visible next to the link.
 
 ## Stage a campaign for your own site
 
-1. Agree on the display name, HTTPS destination and dates with a sponsor. Confirm you control the deployment origin. Keep the public source and offline releases free of campaigns.
+1. Agree on the display name, HTTPS destination and dates with a sponsor. Confirm you control the deployment origin. Keep the source and offline copies free of campaigns. The splash screen and editor always stay free of sponsor links.
 2. Save a file named `campaign.local.json` in the repository root. The file is ignored by Git. The following values illustrate the format.
 
 ```json
@@ -32,4 +32,4 @@ Keep ad scripts outside the editor and on a separate origin. A publisher site ca
 
 - Check [Google’s screen-content policy](https://support.google.com/publisherpolicies/answer/11112688?hl=en) before applying. A menu or download screen alone may be unsuitable. Keep network ads away from controls, navigation, import, comparison and export.
 - Review the [consent requirements for Google publishers](https://support.google.com/adsense/answer/13554020?hl=en) before serving personalized ads in the EEA, UK or Switzerland. Confirm the approved publisher account, domain, consent platform and any required ads.txt entry. No network or publisher ID is set up here.
-- Use your own commercial host. [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) restrict its use to run an online business or commercial software service. Keep the Pages demo free.
+- Use your own commercial host. [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) restrict its use to run an online business or commercial software service. GitHub Pages is disabled for this project.

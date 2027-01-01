@@ -1,0 +1,91 @@
+#splash[hidden]{display:none}
+#splash{position:fixed;inset:0;z-index:45;display:flex;overflow:auto;overscroll-behavior:contain;text-align:center;background:radial-gradient(ellipse 65% 61% at 50% 41%,#382a48 0%,#221c2c 48%,#141317 91%)}
+.splashInner{width:min(100%,950px);margin:auto;display:flex;flex-direction:column;align-items:center;padding:max(22px,env(safe-area-inset-top)) 0 max(22px,env(safe-area-inset-bottom));gap:clamp(21px,3.4dvh,44px)}
+#splash .brand{font-size:clamp(22px,3.1dvh,31px);gap:9px}
+#splash .studio-mark{--diameter:clamp(36px,5.1dvh,52px)}
+.splashCopy{margin:0 12px}
+.splashCopy h1{margin:0;font:600 clamp(30px,min(6.4dvh,5.82vw),62px)/1.12 var(--display);letter-spacing:-.015em;color:#fffaf2}
+.splashCopy h1 span{white-space:nowrap}
+.splashCopy h1 strong{display:inline-block;vertical-align:.07em;background:#ffbf72;color:#111e32;font:800 .63em/1.06 'Segoe UI',Arial,sans-serif;padding:.115em .28em .12em;border-radius:.2em;box-shadow:0 .065em #b36634;letter-spacing:-.025em}
+.splashCopy h1 img{height:.85em;width:.85em;vertical-align:-.047em;margin-left:.11em}
+.splashCopy em{font:italic 1em/1 Georgia,serif;color:#ffbf72;margin-left:.15em}
+.splashCopy p{margin:clamp(9px,1.6dvh,17px) 0 0;color:#d4cbdc;font-size:clamp(15px,2.2dvh,21px);line-height:1.35}
+#demoWipe{--at:50%;position:relative;width:min(89vw,75dvh,810px);aspect-ratio:640/427;overflow:hidden;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;isolation:isolate;box-shadow:0 18px 50px #06030b60,0 0 0 1px #ffffff30;border-radius:16px;background:#191925}
+#demoWipe:focus-visible{outline:3px solid var(--accent);outline-offset:5px}
+#demoWipe img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+#demoDigital{clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+.demoLabel{position:absolute;top:16px;font-size:14px;letter-spacing:.01em;padding:5px 12px;border-radius:7px;color:#fff;background:#0b0a12ad;box-shadow:inset 0 0 0 1px #ffffff38;pointer-events:none}
+.demoLabel.digital{left:16px}.demoLabel.film{right:16px}
+.demoDivider{position:absolute;pointer-events:none;top:0;bottom:0;width:2px;left:var(--at);transform:translateX(-50%);background:white;box-shadow:0 0 9px #0006}
+.demoDivider i{position:absolute;display:grid;place-items:center;top:50%;left:50%;transform:translate(-50%,-50%);background:white;box-shadow:0 3px 14px #0f081b85;color:#1e1826;width:46px;height:46px;border-radius:50%}
+.demoDivider svg{width:24px;height:24px}
+#demoWipe:active i{background:var(--accent)}
+#detailTrace,#demoDetail{position:absolute;pointer-events:none}
+#detailTrace{inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 2px #07051cbf)}
+#demoDetail{transform:translateX(-50%);isolation:isolate;overflow:hidden;border-radius:10px;box-shadow:0 0 0 1.5px #fffc,0 4px 15px #0006;background:#161518}
+#demoDetail canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;clip-path:inset(0 50% 0 0)}
+.detailLine{position:absolute;inset:0 auto 0 50%;width:1.5px;background:#fff;transform:translateX(-50%)}
+.detailNames{position:absolute;inset:auto 0 0;display:flex;align-items:end;padding:12px 0 4px;background:linear-gradient(transparent,#090612cc);font-size:clamp(10px,2.9vw,13px);font-weight:600;color:white;text-shadow:0 1px 3px #000}
+.detailNames span{flex:1}
+.splashAction{display:grid;justify-items:stretch;gap:12px}
+#beginFilm{min-height:53px;padding:12px 32px;font-size:18px;border-radius:12px;width:clamp(248px,30vw,316px)}
+.splashAction small{font-size:14px;color:#bbb1c6}
+@media(max-width:620px) and (orientation:portrait){
+ #splash{background:radial-gradient(ellipse 87% 59% at 50% 43%,#362b44,#141317)}
+ .splashInner{gap:clamp(18px,3.55dvh,34px);padding:max(18px,env(safe-area-inset-top)) 0 max(18px,env(safe-area-inset-bottom))}
+ .splashCopy h1{font-size:clamp(29px,min(9.6vw,5.2dvh),46px)}
+ .splashCopy h1 span{display:block}
+ .splashCopy p{font-size:clamp(14px,4.1vw,20px);margin-top:10px}
+ #demoWipe{width:90vw;max-width:480px;height:clamp(230px,48dvh,105vw);aspect-ratio:auto;border-radius:13px}
+ .demoLabel{top:12px;font-size:12px;padding:5px 10px}
+ .demoLabel.digital{left:12px}.demoLabel.film{right:12px}
+ .demoDivider i{width:42px;height:42px}
+ #beginFilm{width:min(82vw,350px)}
+ .splashAction small{font-size:13px}
+}
+@media(max-height:720px){.splashInner{gap:clamp(12px,2.7dvh,22px);padding-top:15px;padding-bottom:15px}#beginFilm{min-height:46px}.splashAction{gap:8px}}
+@media(max-height:520px) and (orientation:landscape){
+ .splashInner{display:grid;width:min(96%,920px);grid-template-columns:47% 53%;gap:14px 0;justify-items:center}
+ #demoWipe{grid-column:2;grid-row:1 / 4;width:min(48vw,104dvh)}
+ .splashCopy h1{font-size:clamp(23px,4.65vw,40px)}
+ .splashCopy h1 span{display:block}
+ .splashCopy p{font-size:14px}
+ #beginFilm{width:min(38vw,235px)}
+ .splashAction small{font-size:12px}
+}
+.welcoming{overflow:hidden}.welcoming>header,.welcoming>main{visibility:hidden}
+
+@font-face{font-family:'MobiCat Ink';src:url("MobiCat-Ink.woff2") format("woff2");font-weight:400;font-display:swap}
+:root{--ink:'MobiCat Ink',var(--display)}
+.brand>span:last-child,#cameraTitle,.head h2,#scroll h3,#beginFilm{font-family:var(--ink);font-weight:400;letter-spacing:0}
+.brand>span:last-child{font-size:1.17em;line-height:1.14}
+#splash .brand>span:last-child{font-size:1.36em}
+#splash .brand{gap:12px}
+#beginFilm{font-size:25px;line-height:1.05}
+#cameraTitle{font-size:clamp(30px,min(8.85vw,5.8dvh),56px);line-height:1.11}
+#scroll h3{font-size:21px}
+@media(max-width:760px){
+ .demoLabel{font-size:12px;padding:5px 8px;top:12px}
+ .demoLabel.digital{left:10px}.demoLabel.film{right:10px}
+ .splashCopy h1 span{display:block}
+}
+@media(max-width:360px){
+ .demoLabel{font-size:11px;padding:5px 6px}
+ .demoLabel.digital{left:8px}.demoLabel.film{right:8px}
+ .splashInner{gap:12px}
+ .splashCopy p{margin-top:5px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #demoWipe{height:min(80dvh,42vw);aspect-ratio:auto}
+ .demoDivider i{width:36px;height:36px;top:54%}
+ .detailNames{font-size:10px}
+ .demoLabel{font-size:11px;padding:5px 6px}
+ .demoLabel.digital{left:8px}.demoLabel.film{right:8px}
+}
+body.cameraMode #roomTitle{font:600 23px/1.1 var(--display)}
+@media(min-width:366px) and (max-width:610px){.brand>span:last-child{font-size:23px}}
+@media(min-width:391px) and (max-width:610px){.brand>span:last-child{font-size:25px}}
+@media(min-width:761px) and (max-height:650px) and (orientation:landscape){
+ .demoLabel{top:10px;font-size:12px;padding:5px 8px}
+ .demoLabel.digital{left:10px}.demoLabel.film{right:10px}
+}

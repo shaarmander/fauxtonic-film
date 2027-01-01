@@ -96,7 +96,8 @@ def build():
     # Original Halide RNG, sampling helpers, light metering, TIFF exporter.
     rng=halide[halide.index('uint h('):halide.index('float dev(')]
     helpers=halide[halide.index('export const toLin'):halide.index('export function meanD')]+halide[halide.index('// ---------- CPU helpers'):]
-    raw=jsfile('raw/libraw.js').replace('import.meta.url','self.location.href')
+    from raw_bindings import adapt_raw_module
+    raw=adapt_raw_module(jsfile('raw/libraw.js')).replace('import.meta.url','self.location.href')
     raw=re.sub(r'export\{(\w+) as default\};',r'const Module=\1;',raw)
     worker=raw+'\n'+jsfile('web/decode.js')
     credits='\n\n'.join(p.name+'\n'+jsfile(p) for p in sorted(Path('licenses').glob('*.txt')))
@@ -104,15 +105,19 @@ def build():
         'worker':worker,'rng':rng,'credits':credits,'traceWorker':jsfile('web/traceWorker.js')}
     for key,file in [('rocket','Falcon 9 v1.1 - DSCOVR.jpg'),('astronaut','astronaut.png')]:
         assets[key]=enc(Path('web',file).read_bytes())
-    code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'+jsfile('web/lens.js')+'\n'+jsfile('web/pipeline.js')+'\n'+jsfile('web/camera-model.js')+'\n'+jsfile('web/cameras.js')+'\n'+jsfile('web/app.js')
+    code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'+jsfile('web/lens.js')+'\n'+jsfile('web/pipeline.js')+'\n'+jsfile('web/camera-model.js')+'\n'+jsfile('web/splash.js')+'\n'+jsfile('web/cameras.js')+'\n'+jsfile('web/app.js')
     html=html.replace('<!--CAMERAS-->',jsfile('web/cameras.html')).replace('<!--DIALS-->',jsfile('web/dials.html'))
+    html=html.replace('<!--SPLASH-->',jsfile('web/splash.html')).replace('__digital__','data:image/jpeg;base64,'+assets['rocket'])
     html=html.replace('<!--FIELDGUIDE-->',jsfile('web/guide.html'))
-    for name in ('portra400','cinestill800t','hp5plus'):
+    for name in ('portra400','cinestill800t','hp5plus','daylight400','grainDetail'):
         html=html.replace('__'+name+'__','data:image/webp;base64,'+enc(Path('web',name+'.webp').read_bytes()))
-    html=html.replace('/*STYLE*/',jsfile('web/style.css')+'\n'+jsfile('web/cameras.css')).replace('/*SCRIPT*/',code)
+    html=html.replace('/*STYLE*/',jsfile('web/style.css')+'\n'+jsfile('web/cameras.css')+'\n'+jsfile('web/splash.css')).replace('/*SCRIPT*/',code)
     for font in ('BarlowCondensed-SemiBold','DMSans-Regular'):
         data = enc(Path('web',font+'.ttf').read_bytes())
         html = html.replace(f'url("{font}.ttf")',f'url("data:font/ttf;base64,{data}")')
+    html=html.replace('url("MobiCat-Ink.woff2")','url("data:font/woff2;base64,'+enc(Path('web/MobiCat-Ink.woff2').read_bytes())+'")')
+    for icon in ('film','camera'):
+        html=html.replace('__'+icon+'_icon__','data:image/png;base64,'+enc(Path('web',icon+'-icon.png').read_bytes()))
     # A single source for the desktop, mobile, About and offline tab artwork.
     logo='data:image/png;base64,'+enc(Path('web/mobicat.png').read_bytes())
     tab=jsfile('web/mobicat-tab.svg').replace('href="mobicat.png"',f'href="{logo}"')

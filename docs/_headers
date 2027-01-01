@@ -1,0 +1,4 @@
+/*
+  Cache-Control: public, no-transform, max-age=0, must-revalidate
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; connect-src blob:; img-src data: blob:; worker-src blob:; base-uri 'none'; object-src 'none'

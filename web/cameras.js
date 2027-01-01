@@ -28,6 +28,7 @@ function initCameras(){
    document.body.classList.add('inPicker');
    for(const el of all('body > header,body > main'))el.inert=true;
    gate.hidden=false;note();gate.scrollTop=0;
+   $('fileSupport').hidden=!!source&&!lab?.frozen;
    $('gateEscape').firstChild.textContent=source?'Back to photo ':'Full darkroom ';
    $('cameraFile').querySelector('span').textContent=source&&!lab?.frozen?'Use this camera':'Choose photo';
    $('cameraSample').textContent=source&&!lab?.frozen?'Choose a new photo':'Try a sample';
@@ -129,9 +130,9 @@ function initCameras(){
    if(location.hash==='#guide')$('openGuide').click();
    return true;
  }
- function pending(){
+ function pending(status){
    fromPicker=!gate.hidden;
-   if(fromPicker){note('Opening on this device…');gate.inert=true}
+   if(fromPicker){note(status);gate.inert=true}
  }
  function accept(){
    if(lab.frozen)mode(null);

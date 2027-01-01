@@ -27,6 +27,7 @@ body.drag #cameraGate{box-shadow:inset 0 0 0 3px var(--accent)}
 #cameraFile,#cameraSample{border-radius:11px;min-height:49px;padding:12px 26px;font-size:16px}
 #cameraFile svg{width:20px;height:20px}
 #cameraSample{border:1px solid #504759}
+#fileSupport{font-size:12px;margin:10px 0 0;color:#c2b7cd}
 #gateStatus{color:var(--accent);max-width:95%;padding:8px 12px}
 #localNote{display:flex;align-items:center;justify-content:center;gap:6px;color:#b4a9bd;font-size:13px;padding:16px 0 max(22px,env(safe-area-inset-bottom))}
 #localNote svg{width:15px;height:15px}

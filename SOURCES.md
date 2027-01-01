@@ -11,7 +11,7 @@ The integrated Fauxtonic Film application is made available under GPL-3.0-or-lat
 
 ## Camera RAW
 
-The independent RAW decoder in raw/ is [libraw-wasm-nothread](https://github.com/garbarok/libraw-wasm-nothread/tree/d03be9f0eb0efda42e807a87045b4ac18ad8ca98), npm 1.6.0-nothread.1, ISC wrapper by ybouane, contributors and Oscar Gallego Ruiz. The build adapts its ES module export for a local blob worker. The original WASM is unmodified. The worker passes the decoder an in-memory file and returns demosaiced pixels. LibRaw 0.22.1 is included under LGPL-2.1. Little CMS 2.19.1 is MIT. These components may be replaced or rebuilt independently. Reverse engineering for debugging modifications to the library is permitted.
+The independent RAW decoder in raw/ is [libraw-wasm-nothread](https://github.com/garbarok/libraw-wasm-nothread/tree/d03be9f0eb0efda42e807a87045b4ac18ad8ca98), npm 1.6.0-nothread.1, ISC wrapper by ybouane, contributors and Oscar Gallego Ruiz. The build adapts its ES module export for a local blob worker. The build adapter in `raw_bindings.py` checks the glue version and supplies equivalent synchronous Embind and Emval closures to run under the page’s strict content security policy. The original WASM is unmodified. The worker passes the decoder an in-memory file and returns demosaiced pixels. LibRaw 0.22.1 is included under LGPL-2.1. Little CMS 2.19.1 is MIT. These components may be replaced or rebuilt independently. Reverse engineering for debugging modifications to the library is permitted.
 
 raw/wrapper-source.zip contains the wrapper source and build script. raw/LibRaw-0.22.1.zip includes the corresponding LibRaw source. raw/LittleCMS-2.19.1.zip contains the Little CMS library sources. Upstream full trees are [LibRaw](https://github.com/LibRaw/LibRaw/tree/0.22.1) and [Little CMS](https://github.com/mm2/Little-CMS/tree/lcms2.19.1).
 
@@ -34,4 +34,6 @@ The app follows [MobiCat Studios](https://mobicat.club/). The bundled [Barlow Co
 
 ## Film guide
 
-The three guide prints in `web/*.webp` are generated from the same public-domain Falcon 9 DSCOVR photograph as the rocket sample using `guide_samples.py`. The camera bodies are original procedural illustrations. Sources for exposure controls are in the [camera table](README.md).
+MobiCat Ink is an original display typeface based on the studio’s handwriting. The Fauxtonic and Film ligatures retain the pen paths of the signed words. Companion letterforms complete the Latin alphabet. Camera and film pictograms are original MobiCat artwork.
+
+The Daylight 400 splash print, its magnified detail and the three guide prints in `web/*.webp` are generated from the same public-domain Falcon 9 DSCOVR photograph as the rocket sample using `guide_samples.py`. The camera bodies are original procedural illustrations. Sources for exposure controls are in the [camera table](README.md).

@@ -1,4 +1,4 @@
-<div id="cameraGate" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
+<div hidden id="cameraGate" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
  <div class="gateTop">
   <div class="brand"><span class="studio-mark" aria-hidden="true"></span><span>Fauxtonic <b>Film</b></span></div>
   <span class="strap">by MobiCat Studios</span><div class="spread"></div>
@@ -18,9 +18,10 @@
   </div>
   <div id="cameraDots" aria-label="Camera models"></div>
   <div class="gateActions">
-   <button class="accent" id="cameraFile"><svg viewBox="0 0 24 24"><path d="M3 19V5q0-2 2-2h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2Zm0-3 5-5 4 4 3-3 6 6"/><circle cx="15" cy="8" r="1.5"/></svg><span>Choose photo</span></button>
+   <button class="accent" id="cameraFile" aria-describedby="fileSupport"><svg viewBox="0 0 24 24"><path d="M3 19V5q0-2 2-2h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2Zm0-3 5-5 4 4 3-3 6 6"/><circle cx="15" cy="8" r="1.5"/></svg><span>Choose photo</span></button>
    <button id="cameraSample">Try a sample</button>
   </div>
+  <p id="fileSupport">JPEG, PNG, WebP and camera RAW</p>
   <div id="gateStatus" role="status" hidden></div>
  </div>
  <div class="sponsorLine" hidden></div>

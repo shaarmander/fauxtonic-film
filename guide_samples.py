@@ -11,17 +11,33 @@ def main():
         page.context.set_offline(True)
         page.goto(Path('docs/index.html').resolve().as_uri()+'?studio=1')
         wait_for_state(page,'frameId>0 && !busy')
-        for stock in ('portra400','cinestill800t','hp5plus'):
+        for stock in ('portra400','cinestill800t','hp5plus','daylight400'):
             url=page.evaluate("""async id=>{
                 const stock=stockList.findIndex(item=>item.id===id)
                 if(stock<0)throw Error(id);
                 settings={...defaults,lens:1,aperture:5.6,stock};
+                if(id==='daylight400'){
+                    settings={...defaults,stock,format:36,ev:-.5,warmth:77,grain:250,time:6.5,halo:166,
+                              agitation:100,diffusion:51,seed:39427};
+                    await render();
+                    lab.scan(settings,0,[0,0,1,1],1440,961);
+                    return canvas.toDataURL('image/webp',.945)
+                }
                 await render();
                 lab.scan(settings,0,[.164,.105,.672,.84],460,384);
                 return canvas.toDataURL('image/webp',.91)
             }""",stock)
             assert url.startswith('data:image/webp;base64,')
             Path('web',stock+'.webp').write_bytes(b64decode(url.split(',')[1]))
+            if stock=='daylight400':
+                # Scan the very same negative. The region is in digital image pixels.
+                detail=page.evaluate("""()=>{
+                    const [x,y,w,h]=$('demoDetail').dataset.region.split(',').map(Number);
+                    const {naturalWidth:W,naturalHeight:H}=$('demoDigital');
+                    lab.scan(settings,0,[x/W,y/H,w/W,h/H],600,Math.round(600*h/w));
+                    return canvas.toDataURL('image/webp',.99)
+                }""")
+                Path('web/grainDetail.webp').write_bytes(b64decode(detail.split(',')[1]))
         browser.close()
 
 if __name__=='__main__':main()

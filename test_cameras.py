@@ -25,6 +25,10 @@ def open_picker(browser, touch=False):
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
     page.goto(url)
+    assert page.locator('#beginFilm').is_visible()
+    assert page.locator('#splash button').count()==1
+    assert page.locator('#cameraGate').is_hidden()
+    page.click('#beginFilm')
     wait_for_state(page,"!!lab && !$('cameraGate').hidden && !busy")
     assert page.locator('#cameraModel').is_visible()
     assert page.inner_text('#gateName')=='Pentax K1000'

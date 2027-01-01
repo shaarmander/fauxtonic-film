@@ -7,15 +7,17 @@ This is a static, offline-capable WebGL 2 app. Run commands from the repository 
 - Open `docs/index.html` directly in a recent Chrome or Edge with GPU acceleration. The file contains the worker code, WASM modules, samples and spectral data.
 - For local HTTP preview run `python -m http.server 8000 --bind 127.0.0.1 --directory docs` and open http://127.0.0.1:8000/.
 - To deploy, serve **only the contents of docs/** from the target path as static files. Set the publish directory to `docs` and leave the build command empty. Serve `index.html` as UTF-8 HTML. The bundle supports a subdirectory and needs no backend, environment variables, remote APIs or database.
-- On GitHub Pages use **Settings → Pages → Deploy from a branch → main → /docs**. Keep `docs/.nojekyll`. See [GitHub’s publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+- The repository is private. GitHub Pages is off. Keep builds local unless the owner requests publication.
 - A host that adds a restrictive content security policy can block the inline JavaScript, inline styles, WebAssembly, blob workers or data images. Test the deployed page with browser developer tools. Leave the in-page policy intact.
-- Verify the URL returns HTML and the interactive camera picker opens. Select a body and click **Try a sample**. Check that the negative develops and the split view appears. Press G, inspect a grain with M, export a PNG and save and reopen a negative. If the app cannot make a floating-point framebuffer, check browser GPU acceleration, WebGL 2 and EXT_color_buffer_float.
+- Verify the URL returns HTML, the rocket comparison and magnified detail appear, and **Let's go** opens the camera picker. Select a body and click **Try a sample**. Check that the negative develops and the split view appears. Press G, inspect a grain with M, export a PNG and save and reopen a negative. If the app cannot make a floating-point framebuffer, check browser GPU acceleration, WebGL 2 and EXT_color_buffer_float.
 
 ## Hosting and camera controls
 
 The checked-in Cloudflare configuration is for the MobiCat deployment at `film.mobicat.club`. In an authorized MobiCat account, run `npx wrangler deploy --dry-run` and then `npx wrangler deploy` from the repository root. For a different account, choose your own Worker name and hostname, or simply publish `docs/` with your static web host. No upload handler or server code is needed. Disable host-injected tracking and script rewrites.
 
-Start at the root for the camera workflow. Add `?studio=1` for a direct link to the unrestricted darkroom and built-in sample. The interactive bodies are in `web/camera-model.js`. The dials and meter are in `web/cameras.js`. The two HTML fragments and `web/cameras.css` are inlined by the build. Keep dial limits, model defaults and [test_cameras.py](test_cameras.py) in sync.
+Keep `docs/_headers` with the Cloudflare deployment. It prevents automatic script injection and sets the same CSP as the standalone file. Verify the homepage returns the exact bundled HTML and that loading a photo makes no further HTTP requests.
+
+The root opens the splash in `web/splash.html`, `web/splash.js` and `web/splash.css`. Add `?studio=1` for a direct link to the unrestricted darkroom and built-in sample. The interactive bodies are in `web/camera-model.js`. The dials and meter are in `web/cameras.js`. The two HTML fragments and `web/cameras.css` are inlined by the build. Keep dial limits, model defaults and [test_cameras.py](test_cameras.py) in sync.
 
 ## Modify and test
 
@@ -32,6 +34,8 @@ python test_stocks.py docs/index.html
 python test_lenses.py docs/index.html
 python test_lens_ui.py docs/index.html
 python test_compare.py docs/index.html
+python test_splash.py docs/index.html
+python test_raw.py docs/index.html
 python test_cameras.py docs/index.html
 python test_sponsor.py
 ```
@@ -44,11 +48,15 @@ python test_sponsor.py
 
 ## Guide and sponsor builds
 
-Use `python guide_samples.py` with an existing build to regenerate the three sample scans. Rebuild to embed the result. Keep `docs/` and offline releases clean. [Direct sponsorship](SPONSORSHIP.md) uses separate staging and a time-limited, exact-origin configuration.
+Use `python guide_samples.py` with a current build to regenerate the three guide scans, the launch print and its grain detail. The inset reads its source pixel rectangle from `data-region` in `web/splash.html`. After changing that rectangle, build once to update the region, regenerate the scans and rebuild to embed the result. Keep `docs/` and offline releases clean. [Direct sponsorship](SPONSORSHIP.md) uses separate staging and a time-limited, exact-origin configuration.
 
 ## Comparison and phone export
 
 The browser tests run offline with the bundled Content Security Policy enabled. Use `browser_checks.wait_for_state` to poll app state from Playwright. The comparison test checks mouse and keyboard control, two-finger zoom, panning, source pixel boundaries, downloads and a simulated native share sheet. To check the real share menu on a phone, serve over HTTPS and allow Web Share. Choose **Export**, PNG and **Save or share**. Check **Download image** on devices without file sharing. Only the selected scan belongs in the exported file.
+
+## RAW validation
+
+Run `python test_raw.py docs/index.html` for a generated Bayer DNG ramp and corrupt-file recovery. Append paths to local camera originals to check full import, comparison and export on desktop and a touch viewport. The test also accepts the deployed HTTPS URL in place of the HTML filename. The browser goes offline before choosing files. Keep camera samples outside the repository. A decoder update needs a review of the pinned Emscripten glue in `raw_bindings.py`.
 
 ## Film library
 
