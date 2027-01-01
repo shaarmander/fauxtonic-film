@@ -2,6 +2,10 @@
 
 The integrated Fauxtonic Film application is made available under GPL-3.0-or-later. The bundled portions retain their original author notices and applicable licenses. See COPYING and licenses/. The generated HTML includes license text in its information dialog.
 
+## Local video files
+
+* [Mediabunny 1.66.8](https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz), Vanilagy and contributors, MPL-2.0. The browser bundle includes a tree-shaken build for local file reading, timing, conversion and output. Fauxtonic supplies all film processing. The information dialog includes the source URL and license.
+
 ## Film engines
 
 * [fgrain](https://github.com/GuyNguyen/fgrain/tree/48a133d4871f9b610ee9914843523b5fd45724a6), Guy Nguyen-Phuoc, MIT. Source modules in trace/src. Fauxtonic Film replaces Rayon scheduling with one worker, sorts intersections by depth before attenuation, adjusts the bounding box for rotated cubes, clips against octahedron faces, adds a geometry test and exposes a reference calibration API in lib.rs. The film presets provide model geometry only. The original CLI and image compositing pipeline are excluded.

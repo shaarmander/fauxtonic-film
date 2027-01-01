@@ -25,13 +25,14 @@ function initFilms(){
  }
  function open(){
    if(busy)return;
+   clips.stop();
    document.body.classList.add('inPicker');
    for(const el of all('body > header,body > main'))el.inert=true;
    gate.hidden=false;note();gate.scrollTop=0;
    $('fileSupport').hidden=!!source&&!lab?.frozen;
-   $('gateEscape').firstChild.textContent=source?'Back to photo ':'Full darkroom ';
-   $('filmFile').querySelector('span').textContent=source&&!lab?.frozen?'Use this film':'Choose photo';
-   $('filmSample').textContent=source&&!lab?.frozen?'Choose a new photo':'Try a sample';
+   $('gateEscape').firstChild.textContent=source?.clip?'Back to video ':source?'Back to photo ':'Full darkroom ';
+   $('filmFile').querySelector('span').textContent=source&&!lab?.frozen?'Use this film':'Choose photo or video';
+   $('filmSample').textContent=source&&!lab?.frozen?'Choose another file':'Try a sample';
    show(source?settings.stock:first);
    gate.focus({preventScroll:true});
  }

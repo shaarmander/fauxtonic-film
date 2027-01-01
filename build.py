@@ -115,7 +115,7 @@ def build():
         assets[key]=enc(Path('web',file).read_bytes())
     # Laboratory solvers and dialogs stay in an explicit, local research build.
     labs='--labs' in sys.argv
-    modules=('lens','pipeline','physical-scanner','optical-compute','progress','film-model','films','results','mobile','tour-art','how')
+    modules=('lens','pipeline','physical-scanner','optical-compute','progress','film-model','films','results','mobile','clip','tour-art','how')
     if labs:modules+=('reference-gpu','hp5','portra','frame','bench')
     modules+=('app',)
     # Send the working film picker before RAW and secondary sample data.
@@ -129,7 +129,11 @@ def build():
     html=html.replace('__diameter__',f'{hero[3]:.2f}').replace('__hits__',str(hero[4]))
     html=html.replace('<!--FILMS-->',jsfile('web/films.html')+jsfile('web/results.html'))
     html=html.replace('<!--SPLASH-->',jsfile('web/splash.html')+'<script>'+jsfile('web/splash.js')+'</script>').replace('__digital__','data:image/jpeg;base64,'+rocket)
-    late=[]
+    html=html.replace('<!--CLIPDIALOG-->',jsfile('web/clip.html'))
+    # Bundle only file-based media I/O. Run it after the editor and before the optional assets.
+    media=jsfile('web/media.min.js')
+    assert '</script' not in media.lower()
+    late=[media]
     for key,file in [('tourNeg','tourNegative'),('tourPositive','tourPrint')]:
         url='data:image/webp;base64,'+enc(Path('web',file+'.webp').read_bytes())
         late.append(f"document.getElementById('{key}').src={jsval(url)};")
@@ -139,7 +143,7 @@ def build():
     html=html.replace('<!--FIELDGUIDE-->',jsfile('web/guide.html'))
     for name in ('portra400','cinestill800t','hp5plus','launch','grainDetail'):
         html=html.replace('__'+name+'__','data:image/webp;base64,'+enc(Path('web',name+'.webp').read_bytes()))
-    html=html.replace('/*STYLE*/',jsfile('web/style.css')+'\n'+jsfile('web/films.css')+'\n'+jsfile('web/splash.css')+'\n'+jsfile('web/how.css')+'\n'+jsfile('web/results.css')+'\n'+jsfile('web/mobile.css')+'\n'+(jsfile('web/bench.css') if labs else '')).replace('/*SCRIPT*/',code)
+    html=html.replace('/*STYLE*/',jsfile('web/style.css')+'\n'+jsfile('web/films.css')+'\n'+jsfile('web/splash.css')+'\n'+jsfile('web/how.css')+'\n'+jsfile('web/results.css')+'\n'+jsfile('web/mobile.css')+'\n'+jsfile('web/clip.css')+'\n'+(jsfile('web/bench.css') if labs else '')).replace('/*SCRIPT*/',code)
     for font in ('BarlowCondensed-SemiBold','DMSans-Regular'):
         data = enc(Path('web',font+'.ttf').read_bytes())
         html = html.replace(f'url("{font}.ttf")',f'url("data:font/ttf;base64,{data}")')

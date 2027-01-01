@@ -1,0 +1,27 @@
+<dialog id="clipDialog" aria-labelledby="clipTitle">
+ <div class="head"><h2 id="clipTitle">Export video</h2><button id="clipClose" aria-label="Close video export" data-icon="x"></button></div>
+ <div id="clipMeta"></div>
+ <fieldset id="clipOptions">
+  <div class="clipPair">
+   <label>Start (seconds)<input type="number" id="clipStart" min="0" step="any" inputmode="decimal"></label>
+   <label>End (seconds)<input type="number" id="clipEnd" min="0" step="any" inputmode="decimal"></label>
+  </div>
+  <div class="clipPair">
+   <button id="markStart">Start at playhead</button><button id="markEnd">End at playhead</button>
+  </div>
+  <label>Video size<select id="clipSize"></select></label>
+  <label>Scan each frame<select id="clipMode"><option value="0">Fast</option><option value="1">Optical</option></select></label>
+  <label id="audioLabel"><input type="checkbox" id="clipAudio"> Keep original audio</label>
+ </fieldset>
+ <div id="clipWork" hidden>
+  <canvas id="clipProof" width="320" height="180" aria-label="Last processed frame"></canvas>
+  <progress id="clipProgress" max="1" value="0"></progress>
+ </div>
+ <p id="clipNote" role="status"></p>
+ <button class="accent" id="clipMake">Process video</button>
+ <button class="outline" id="clipCancel" hidden>Cancel processing</button>
+ <button class="accent" id="clipDownload" data-icon="download" hidden>Download video</button>
+ <button class="outline" id="clipShare" hidden>Save or share</button>
+ <button id="clipAgain" hidden>Change export settings</button>
+ <button id="saveFrame">Export current frame as an image</button>
+</dialog>

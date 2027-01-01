@@ -1,0 +1,28 @@
+#timeline[hidden],#clipDialog [hidden],#clipDialog>button[hidden]{display:none}
+#timeline{display:flex;align-items:center;gap:10px;background:#19161d;border-block:1px solid #3a3341;padding:3px 14px;flex:none;font:13px var(--mono);color:#d4ccdf}
+#clipPlay{font:15px 'DM Sans',sans-serif;color:var(--accent);height:36px;min-width:36px}
+#clipTime{margin:0;flex:1;min-width:0;height:32px;touch-action:none;appearance:auto;background:transparent;accent-color:#d9b7f0}
+#clipTime::-webkit-slider-runnable-track{background:#554561;height:4px;border-radius:3px}
+#clipTime::-webkit-slider-thumb{width:15px;height:15px;margin-top:-5px}
+#clipClock{color:#eddaff;min-width:6ch}
+.quietPreview{font:12px 'DM Sans',sans-serif;color:#bdb3c9}
+.pocket #timeline{gap:7px;padding:1px 10px;font-size:12px}
+.pocket .quietPreview{display:none}
+.pocket #clipClock::before{content:'◌ ';color:var(--accent)}
+#clipDialog{padding:20px;overscroll-behavior:contain}
+#clipDialog .head{margin-bottom:6px}
+#clipDialog h2{font-size:29px}
+#clipMeta{color:var(--accent);font-size:14px;overflow-wrap:anywhere}
+#clipOptions{border:0;padding:0;margin:0;min-width:0}
+.clipPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.clipPair button{font-size:13px;color:#ddb6f9;padding:7px 0;white-space:normal}
+#clipOptions input[type=number]{display:block;min-width:0;width:100%;background:#151219;color:var(--paper);border-radius:7px;border:1px solid #54495f;padding:9px 10px;margin-top:6px;font:16px var(--mono)}
+#clipOptions select{font-size:16px}
+#clipOptions label{margin-top:12px}
+#clipOptions #audioLabel{display:flex;align-items:center;gap:7px;color:var(--paper);font-size:14px}
+#clipAudio{height:18px;width:18px}
+#clipNote{line-height:1.42;margin:13px 0;white-space:pre-line;overflow-wrap:anywhere}
+#clipDialog>button{min-height:42px;margin-top:6px}
+#clipProof{display:block;max-width:100%;max-height:30dvh;margin:15px auto;object-fit:contain;border-radius:7px}
+#clipProgress{width:100%;height:9px;accent-color:#d9b7f0;display:block}
+#clipDialog[data-state=error] #clipNote{color:#ffcd99}

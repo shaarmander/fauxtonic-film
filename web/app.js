@@ -60,7 +60,7 @@ for(const [key,name,min,max,step,value,unit,group,id=key] of controls){
  defaults[key]=value;
  if(group==='lensParams')lensDefaults[key]=value;
  $(group).insertAdjacentHTML('beforeend','<div class="param" id="row-'+id+'"><label for="'+id+'" title="Double-click to reset">'+name+'</label><output for="'+id+'" id="'+id+'-value"></output><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'"></div>');
- $(id).oninput=e=>{settings[key]=+e.target.value;refresh();queue(true)};
+ $(id).oninput=e=>{clips.stop();settings[key]=+e.target.value;refresh();queue(true)};
  $('row-'+id).querySelector('label').ondblclick=()=>{settings[key]=value;refresh();queue()};
 }
 const stage=$('stage'),frame=$('frame'),orig=$('original'),canvas=$('image');
@@ -574,7 +574,7 @@ async function render(task,interactive=false){
  if(!source)return;
  task??=scanProgress.start('Preview');
  try{
-   const id=++token,s={...settings},st=stockList[s.stock];
+   const id=++token,s=clips.frameSettings(settings),st=stockList[s.stock];
    if(!lab.frozen&&!traced[st.id])task.step('Tracing photons','Calibrating the stock response on this device');
    const cal=lab.frozen?null:await calibration(st);
    if(id!==token)return;
@@ -588,12 +588,12 @@ async function render(task,interactive=false){
    // measure the full, unchanged developed negative at the selected settings.
    const optical=s.physicalScan&&view<2&&!st.reversal;
    const field=optical?[lab.revisions,s.stock,s.seed,lab.pitch,...viewport,screenW,screenH].join('/'):'';
-   const draft=interactive&&compactScreen.matches&&optical&&field!==lastOpticalView&&
-     (zoom<5||!!drag||revision!==lab.revisions);
+   const draft=interactive&&optical&&(clips.scrubbing||
+     (compactScreen.matches&&field!==lastOpticalView&&(zoom<5||!!drag||revision!==lab.revisions)));
    if(draft){
      task.step('Quick preview','Same negative · Optical follows');
      lab.scan({...s,physicalScan:0},view,viewport,screenW,screenH);
-     refine(id);
+     if(!clips.scrubbing)refine(id);
    }else if(optical){
      const running=lab.scan(s,view,viewport,screenW,screenH,(fraction,tile)=>{
        if(id!==token)throw new DOMException('Interrupted','AbortError');
@@ -678,7 +678,8 @@ function prepare(src,longSide,original){
  const [w,h]=scaled(src,longSide);
  let lin;
  const c=original||document.createElement('canvas');
- c.width=w;c.height=h;
+ if(c.width!==w)c.width=w;
+ if(c.height!==h)c.height=h;
  const g=c.getContext('2d',{willReadFrequently:true});
  if(src.bitmap){
    lin=new Float32Array(w*h*3);
@@ -751,7 +752,7 @@ function freezeNegative(){
  const bath=lab.pixels('bath',nx/2,ny/2);
  const context=reference.getContext('2d');
  const ref=context.getImageData(0,0,reference.width,reference.height).data;
- const params={version:2,nx,ny,settings:savedSettings(),w:preview.w,h:preview.h,
+ const params={version:2,nx,ny,settings:clips.frameSettings(savedSettings()),w:preview.w,h:preview.h,
       width:source.bitmap?.width||source.w,height:source.bitmap?.height||source.h,name:source.name.slice(0,240)};
  const parts=[bits,bath,ref,lab.paperTable];
  const header=new TextEncoder().encode('SILVER2\n'+JSON.stringify({...params,checks:parts.map(checksum)}));
@@ -791,6 +792,7 @@ async function thaw(file){
 }
 $('archive').onclick=async()=>{
  if(busy||!source)return;
+ clips.stop();
  lock(true);message('Saving developed grains…');token++;
  try{
    await later();await finishScan();await ensureNegative();
@@ -804,14 +806,23 @@ $('archive').onclick=async()=>{
 };
 async function ensureNegative(){
  if(lab.frozen)return;
- const s={...settings};stats=await calibration(stockList[s.stock]);
+ const s=clips.frameSettings(settings);stats=await calibration(stockList[s.stock]);
  lab.setup(s,stats);
 }
 
 
+function mountRaster(next){
+ const img=prepare(next,1600,reference);
+ const halo=resample(img.lin,img.w,img.h,3,1,720);
+ const full=Math.max(next.bitmap?.width||next.w,next.bitmap?.height||next.h);
+ const input=full>1600?prepare(next,Math.min(8192,lab.g.getParameter(lab.g.MAX_TEXTURE_SIZE))):img;
+ lab.setSource(input,halo);preview={w:img.w,h:img.h};rememberOriginal(input,next);
+}
 async function load(file){
  if(busy||!lab)return;
- const reading=isRawFile(file)?'Developing RAW on this device…':'Opening on this device…';
+ clips.stop();
+ const movie=clips.accepts(file);
+ const reading=movie?'Opening video on this device…':isRawFile(file)?'Developing RAW on this device…':'Opening on this device…';
  films.pending(reading);lock(true);token++;message('');
  const job=scanProgress.start('Import',true);
  job.step(reading,'Local file · No upload');
@@ -821,18 +832,16 @@ async function load(file){
    if(typeof file!=='string'&&/\.silver$/i.test(file.name)){
       next=await thaw(file);preview=next.preview;view=0;rememberOriginal(null);
    }else{
-      next=await decode(file);
+      next=movie?await clips.open(file):await decode(file);
       job.step('Preparing linear light','Resampling the image and the halo field');
       await later();
-      const img=prepare(next,1600,reference);
-      const halo=resample(img.lin,img.w,img.h,3,1,720);
-      const full=Math.max(next.bitmap?.width||next.w,next.bitmap?.height||next.h);
-      const input=full>1600?prepare(next,Math.min(8192,lab.g.getParameter(lab.g.MAX_TEXTURE_SIZE))):img;
-      lab.setSource(input,halo);preview={w:img.w,h:img.h};rememberOriginal(input,next);
+      mountRaster(next);
    }
-   source?.bitmap?.close?.();source=next;
+   source?.clip?.input.dispose();source?.bitmap?.close?.();
+   const wasVideo=!!source?.clip;
+   source=next;
    if(source.pixels){source.raw=true;delete source.pixels}
-   source.w=source.bitmap?.width||source.w;source.h=source.bitmap?.height||source.h;
+   source.w=source.clip?.width||source.bitmap?.width||source.w;source.h=source.clip?.height||source.bitmap?.height||source.h;
    source.bitmap?.close?.();delete source.bitmap;
    const label=source.raw?(source.reduced?'RAW · reduced · ':'RAW · '):'';
    $('fileName').textContent=label+source.name+(lab.frozen?' · saved':'');$('fileName').title=label+source.name;
@@ -840,16 +849,16 @@ async function load(file){
    all('.thumb').forEach(b=>b.classList.toggle('on',b.id===source.sample));
    if(stage.classList.contains('compare'))compare();
    lab.layer=-1;$('silverLayer').value=-1;
-   films.accept();frozenUI();refresh();
+   films.accept();clips.attach(wasVideo);frozenUI();refresh();
    // Fill normal phone photographs, but keep the overview of a panorama.
    const relative=(preview.w/preview.h)/(stage.clientWidth/stage.clientHeight);
-   fit(compactScreen.matches&&films.active&&Math.max(relative,1/relative)<3.5);
+   fit(compactScreen.matches&&films.active&&Math.max(relative,1/relative)<(source.clip?1.3:3.5));
    await render(job,true);films.ready();
- }catch(e){films.failed(e);fail(e)}finally{$('filmGate').inert=false;lock(false)}
+ }catch(e){if(next!==source)next?.clip?.input.dispose();films.failed(e);fail(e)}finally{$('filmGate').inert=false;lock(false)}
 }
 
 
-$('open').onclick=()=>$('file').click();
+$('open').onclick=()=>{clips.stop();$('file').click()};
 $('file').onchange=e=>{let f=e.target.files[0];if(f)load(f);e.target.value=''};
 for(let id of ['rocket','astronaut']){
  let img=new Image();img.alt='';$(id).prepend(img);
@@ -923,7 +932,7 @@ async function encodeScan(){
    await later();await finishScan();await ensureNegative();
    if(fresh&&request===token&&w*h<20e6)restoreView=lab.holdPreview();
    task.step('Reading the negative',w+' × '+h+' px');
-   await lab.scan(settings,v,rect,w,h,task.scan);
+   await lab.scan(clips.frameSettings(settings),v,rect,w,h,task.scan);
    task.step('Encoding '+fmt.toUpperCase(),w+' × '+h+' px · On this device');
    await later();
    const blob=fmt==='png'?await new Promise(r=>canvas.toBlob(r,'image/png')):
@@ -970,6 +979,10 @@ $('area').onchange=()=>{sizes();prepareShare()};
 for(const key of ['encoding','quality','outputType'])$(key).onchange=prepareShare;
 $('save').onclick=()=>{
  if(!source||busy)return;
+ if(source.clip){clips.show();return}
+ showImageExport();
+};
+function showImageExport(){
  $('outputType').value=view;
  $('area').value=!films.active&&zoom>1.2?'crop':'full';sizes();
  exportDialog.showModal();prepareShare();
@@ -1014,6 +1027,7 @@ async function start(){
 }
 const bench=typeof initializeBench==='function'?initializeBench():null;
 const exampleStock=bench?.exampleStock||'';
+const clips=initClips();
 const bundledExtras=new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
 initPhone();
 filmWelcome(start);

@@ -11,6 +11,19 @@ This is a static, offline-capable WebGL 2 app. Run commands from the repository 
 - A host that adds a restrictive content security policy can block the inline JavaScript, inline styles, WebAssembly, blob workers or data images. Test the deployed page with browser developer tools. Leave the in-page policy intact.
 - Verify the URL returns HTML, the rocket comparison and magnified detail appear, and **Let's go** opens the film picker. Select a stock and click **Try a sample**. Check that the negative develops and the split view appears. Pinch or scroll to zoom, try both scanner modes, export a PNG and save and reopen a negative. If the app cannot make a floating-point framebuffer, check browser GPU acceleration, WebGL 2 and EXT_color_buffer_float.
 
+## Local video
+
+Use `python -B test_video.py` with Chrome, Playwright, ffmpeg (or imageio-ffmpeg) and ffprobe. The checked-in web/media.min.js needs no install. To regenerate it from the repository root in PowerShell, run
+
+```powershell
+npm install --prefix target/clipdeps --no-fund --no-audit --ignore-scripts mediabunny@1.66.8 esbuild@0.25.12
+Copy-Item -LiteralPath web/media-entry.js -Destination target/clipdeps/entry.js
+& 'target/clipdeps/node_modules/.bin/esbuild.cmd' target/clipdeps/entry.js --bundle --minify --target=es2022 --format=iife --global-name=FilmMedia --legal-comments=inline --outfile=web/media.min.js
+python -B build.py
+```
+
+Keep the corresponding source URL, copyright and MPL in licenses/ and SOURCES.md.
+
 ## Hosting and film controls
 
 The checked-in Cloudflare configuration is for the MobiCat deployment at `film.mobicat.club`. In an authorized MobiCat account, run `npx wrangler deploy --dry-run` and then `npx wrangler deploy` from the repository root. For a different account, choose your own Worker name and hostname, or simply publish `docs/` with your static web host. No upload handler or server code is needed. Disable host-injected tracking and script rewrites.
