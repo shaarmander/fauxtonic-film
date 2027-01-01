@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id),all=q=>Array.from(document.querySelectorAll(q));
-const cameras=initCameras();
+const films=initFilms();
 const icons={
  info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 11v5 M12 7.5v.3',
  folder:'M3 19V5h7l2 3h9v11z M3 11h18',download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
@@ -20,6 +20,9 @@ const controls=[
  ['focus','Focus offset',-300,300,1,0,' µm','lensParams','lensFocus'],
  ['dispersion','Dispersion',0,200,1,100,'%','lensParams'],
  ['polish','Surface scatter',0,200,1,100,'%','lensParams'],
+ ['age','Time in storage',0,50,1,0,' yr','ageControls'],
+ ['storageTemp','Temperature',-18,40,1,21,' °C','conditions'],
+ ['humidity','Relative humidity',20,90,1,45,'%','conditions'],
  ['ev','Exposure',-4,4,.1,0,' EV','exposure'],
  ['warmth','Warmth',-100,100,1,0,'','exposure'],
  ['halo','Halation',0,300,1,100,'%','exposure'],
@@ -37,6 +40,18 @@ const lensDefaults={lens:0,aperture:5.6};
 const defaults={stock:0,seed:17461,format:36,ei:0,developer:0,...lensDefaults};
 $('chemistry').insertAdjacentHTML('beforeend','<div id="developerMode"><label for="developer">Developer</label><select id="developer"><option value="0">Balanced</option><option value="1">Fine grain</option><option value="-1">High acutance</option></select></div>');
 $('developer').onchange=e=>{settings.developer=+e.target.value;refresh();queue()};
+for(const b of $('agePresets').children)b.onclick=()=>{settings.storageTemp=+b.dataset.temp;refresh();queue()};
+function showStorage(s,st){
+ const a=storageEffects(st,s);
+ $('ageLabel').textContent=s.age?s.age+' yr · '+s.storageTemp+' °C':'Fresh';
+ for(const b of $('agePresets').children){
+   const on=Number(b.dataset.temp)===s.storageTemp;
+   b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+ }
+ const speed=-Math.log2(a.sensitivity[1]);
+ const fog=100*(1-Math.exp(-a.ageFog[1]));
+ $('ageReadout').textContent=s.age?'Estimated speed loss '+speed.toFixed(2)+' EV · Added fog '+fog.toFixed(2)+'% of sites'+(st.mono?'':' · Green layer'):'Increase the years to age this roll.';
+}
 const meterIndices=[0,12,25,32,40,50,64,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,6400];
 $('exposure').insertAdjacentHTML('beforeend','<div id="metering"><label for="ei">Meter at</label><select id="ei" title="Auto matches box speed. A higher exposure index gives the film less light."></select></div>');
 for(const n of meterIndices)$('ei').add(new Option(n?'EI '+n:'Auto',n));
@@ -148,9 +163,10 @@ function showOptics(s){
  lensReadoutKey=key;
 }
 function refresh(){
- cameras.update();
  const s=settings,st=stockList[s.stock];
  $('after').textContent=['Virtual film',st.reversal?'Slide':'Negative','Developer','Silver'][view];
+ showStorage(s,st);
+ $('lensPanel').hidden=!films.studio;
  showOptics(s);
  $('stock').value=s.stock;$('desc').textContent=st.desc;$('chip').style.setProperty('--chip',st.hue);
  stockPicker.describe(st);
@@ -195,6 +211,7 @@ const stockPicker=(()=>{
  }
  function normalize(text){return text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'')}
  function speed(s){return s.speedLabel||'ISO '+s.iso}
+ let picking=false;
  const cards=stockList.map((s,i)=>{
    const terms=[s.brand,s.name,s.type,s.grain,s.process,s.desc,speed(s),
      s.mono?'monochrome black and white bw':s.reversal?'slide reversal':''];
@@ -208,7 +225,7 @@ const stockPicker=(()=>{
    const summary=[s.type,process,s.grain].filter(Boolean).join(' · ');
    copy.append(maker,node('strong',s.name),node('span',summary,'stockKind'),node('small',s.desc));
    face.append(roll,copy);
-   face.onclick=()=>{dialog.close();choose(i)};
+   face.onclick=()=>{dialog.close();if(picking)films.show(i);else choose(i)};
    return {s,i,face,maker,terms:terms.map(t=>normalize(t||''))};
  });
  let described;
@@ -252,11 +269,11 @@ const stockPicker=(()=>{
    $('stockCount').textContent=list.length+' of '+cards.length+' stocks';
    $('clearStocks').disabled=!(brand.value||kind.value||search.value);
    choices.replaceChildren();
-   const active=list.find(c=>c.i===settings.stock);
+   const active=list.find(c=>c.i===(picking?films.index:settings.stock));
    for(const card of list){
      const {face,maker,s}=card;
      maker.textContent=s.brand;
-     if(card===active){maker.append(node('b','Loaded'));face.setAttribute('aria-current','true')}
+     if(card===active){maker.append(node('b',picking?'Selected':'Loaded'));face.setAttribute('aria-current','true')}
      else face.removeAttribute('aria-current');
      face.tabIndex=card===(active||list[0])?0:-1;
      choices.append(face);
@@ -269,7 +286,8 @@ const stockPicker=(()=>{
    results();
  }
  function open(){
-   if(busy||lab?.frozen)return;
+   picking=!$('filmGate').hidden;
+   if(busy||(!picking&&lab?.frozen))return;
    clear();dialog.showModal();
    if(matchMedia('(pointer:fine)').matches)search.focus();
    choices.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
@@ -312,11 +330,11 @@ const stockPicker=(()=>{
    if(e.key==='ArrowUp'&&next<0)search.focus();
    else rows[clamp(next,0,rows.length-1)].focus();
  };
- return {init,describe};
+ return {init,describe,open};
 })();
 for(const b of $('formats').children)b.onclick=()=>{settings.format=+b.dataset.val;refresh();queue()};
 for(const b of $('views').children)b.onclick=()=>setView(+b.dataset.val);
-$('reset').onclick=()=>{if(cameras.active){cameras.setup();setView(0);return}settings=lab.frozen?{...settings,contrast:100,color:100,lift:0}:{...defaults};setView(0)};
+$('reset').onclick=()=>{if(films.active){films.setup(settings.stock);setView(0);return}settings=lab.frozen?{...settings,contrast:100,color:100,lift:0}:{...defaults};setView(0)};
 $('shuffle').onclick=()=>{settings.seed=1+Math.floor(Math.random()*999999);refresh();queue()};
 $('credits').textContent=ASSETS.credits;
 $('studio').onclick=$('help').onclick=()=>$('about').showModal();
@@ -423,7 +441,7 @@ function compare(){
  $('compare').setAttribute('aria-pressed',on);
  split=.5;layout();
 }
-function cameraCompare(){
+function filmCompare(){
  if(!preview||lab.frozen)return;
  if(!stage.classList.contains('compare'))compare();
  else divider(.5);
@@ -501,7 +519,7 @@ stage.onpointercancel=stage.onlostpointercapture=stage.onpointerup=e=>{
  drag=p?{mode:'pan',x:p.x-dx,y:p.y-dy}:null;
 };
 window.addEventListener('keydown',e=>{
- if(!$('splash').hidden||!$('cameraGate').hidden||document.querySelector('dialog[open]')||busy||e.ctrlKey||e.metaKey||e.target.matches('select,input,textarea'))return;
+ if(!$('splash').hidden||!$('filmGate').hidden||document.querySelector('dialog[open]')||busy||e.ctrlKey||e.metaKey||e.target.matches('select,input,textarea'))return;
  if(e.key==='Escape')selectPoint(false);
  if(e.code==='Space'&&!e.target.matches('button:focus-visible')){
    e.preventDefault();if(!e.repeat){drawOriginal();stage.classList.add('hold')}
@@ -640,7 +658,7 @@ function withProfile(s){
     stockList.findIndex(x=>x.id===s.stockId);
  if(idx<0 || (s.emulsionVersion!==undefined&&s.emulsionVersion!==1))return null;
  if(s.lensVersion!==undefined&&s.lensVersion!==1)return null;
- return {coating:100,ei:0,developer:0,...lensDefaults,...s,stock:idx};
+ return {age:0,storageTemp:21,humidity:45,coating:100,ei:0,developer:0,...lensDefaults,...s,stock:idx};
 }
 function savedSettings(){
  return {...safeSettings(settings),stockId:stockList[settings.stock].id,emulsionVersion:1,lensVersion:1};
@@ -655,7 +673,7 @@ function safeSettings(s){return Object.fromEntries(Object.keys(defaults).map(k=>
 function frozenUI(){
  const frozen=lab.frozen;
  $('lockedNote').hidden=!frozen;
- for(const el of [$('stock'),$('browseStocks'),$('lens'),$('lensStop'),$('lensParams'),$('lensReset'),$('formats'),$('exposure'),$('chemistry'),$('shuffle'),$('restore')]){
+ for(const el of [$('storage'),$('stock'),$('browseStocks'),$('lens'),$('lensStop'),$('lensParams'),$('lensReset'),$('formats'),$('exposure'),$('chemistry'),$('shuffle'),$('restore')]){
    el.inert=frozen;el.classList.toggle('dim',frozen);
  }
  $('reset').title=frozen?'Reset print controls':'Reset all controls';
@@ -733,7 +751,7 @@ async function ensureNegative(){
 async function load(file){
  if(busy||!lab)return;
  const reading=isRawFile(file)?'Developing RAW on this device…':'Opening on this device…';
- cameras.pending(reading);lock(true);selectPoint(false);token++;message(reading);
+ films.pending(reading);lock(true);selectPoint(false);token++;message(reading);
  let next;
  try{
    await later();
@@ -757,8 +775,8 @@ async function load(file){
    all('.thumb').forEach(b=>b.classList.toggle('on',b.id===source.sample));
    if(stage.classList.contains('compare'))compare();
    lab.layer=-1;$('silverLayer').value=-1;
-   cameras.accept();frozenUI();refresh();fit();await render();cameras.ready();
- }catch(e){cameras.failed(e);fail(e)}finally{$('cameraGate').inert=false;lock(false)}
+   films.accept();frozenUI();refresh();fit();await render();films.ready();
+ }catch(e){films.failed(e);fail(e)}finally{$('filmGate').inert=false;lock(false)}
 }
 
 
@@ -782,7 +800,9 @@ $('recipefile').onchange=async e=>{
  try{
    const r=withProfile(JSON.parse(await f.text()));
    if(!validSettings(r)||r.silverroom!==1)throw Error();
-   for(let k of Object.keys(defaults))settings[k]=r[k];refresh();queue();
+   for(const k of Object.keys(defaults))settings[k]=r[k];
+   if(!films.studio)Object.assign(settings,lensDefaults);
+   refresh();queue();
  }catch{message('Choose a valid Fauxtonic Film recipe.',4000)}
 };
 function sizes(){
@@ -866,7 +886,7 @@ for(const key of ['encoding','quality','outputType'])$(key).onchange=prepareShar
 $('save').onclick=()=>{
  if(!source||busy)return;
  $('outputType').value=view;
- $('area').value=!cameras.active&&zoom>1.2?'crop':'full';sizes();
+ $('area').value=!films.active&&zoom>1.2?'crop':'full';sizes();
  exportDialog.showModal();prepareShare();
 };
 exportDialog.addEventListener('close',()=>{shareRequest++;shareFile=null});
@@ -977,13 +997,13 @@ $('layer').onchange=inspectArea;$('phase').onchange=drawPatch;
 
 async function start(){
  stockPicker.init();
- const picking=cameras.init();
+ const picking=films.init();
  refresh();
  try{
    lab=new Lab(canvas);
    canvas.addEventListener('webglcontextlost',()=>message('GPU context lost. Reload to restart.'));
    await $('rocket').querySelector('img').decode();
    if(!picking)await load('rocket');
- }catch(e){cameras.failed(e);fail(e)}
+ }catch(e){films.failed(e);fail(e)}
 }
 welcome(start);

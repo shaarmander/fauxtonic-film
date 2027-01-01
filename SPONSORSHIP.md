@@ -2,7 +2,7 @@
 
 The default build is free of advertising. Local processing means visitors need a browser to run the simulator. They can keep an offline copy, so visits are a different metric from edits or exports.
 
-The optional placement is a plain **Sponsored by** link on the camera picker and in the film guide. A direct partner such as a lab or camera retailer can buy a fixed period of visibility. A flat monthly fee works without counting people or tracking their images. For a referral arrangement, a fixed campaign URL or coupon lets the partner report conversions. Keep any compensation disclosure visible next to the link.
+The optional placement is a plain **Sponsored by** link on the film picker and in the film guide. A direct partner such as a lab or camera retailer can buy a fixed period of visibility. A flat monthly fee works without counting people or tracking their images. For a referral arrangement, a fixed campaign URL or coupon lets the partner report conversions. Keep any compensation disclosure visible next to the link.
 
 ## Stage a campaign for your own site
 
@@ -22,7 +22,7 @@ The optional placement is a plain **Sponsored by** link on the camera picker and
 3. Replace both reserved example domains. Use the exact origin of the film site without a trailing slash. Dates are UTC. The start is inclusive and the end is exclusive. The browser checks its clock, including when a tab becomes visible again. This feature does not perform billing or verified impression reporting.
 4. Run `python test_sponsor.py` and then `python sponsor.py campaign.local.json`. The latter reads the clean build and writes only `target/sponsored/index.html`. Do not put secrets in the file. Campaign values are public in this staged HTML.
 5. Serve that file as the index on your chosen origin. For the official MobiCat Cloudflare configuration, preview the deployment using `npx wrangler deploy --assets ./target/sponsored --dry-run`. Use the same command without `--dry-run` for an authorized campaign. Other operators must change the Worker and hostname in the configuration first. For rollback deploy the clean `docs/` build.
-6. Check the camera picker on a phone and desktop. Open **Film guide**. Both places should identify the sponsor. Check that importing a photo removes sponsor links from view, and that nothing is added to the export. The release, other origins and local files show no placement.
+6. Check the film picker on a phone and desktop. Open **Film guide**. Both places should identify the sponsor. Check that importing a photo removes sponsor links from view, and that nothing is added to the export. The release, other origins and local files show no placement.
 
 The sponsor supplies text and a URL. The browser contacts the sponsor only when a visitor follows the link. The app uses no external creatives, pixels, cookies or advertising SDK. No name, stock choice, negative, photo or export data is appended to the link. Traffic estimates can come from aggregate hosting reports. They cannot establish viewable impressions. Disable host-injected analytics for this page.
 

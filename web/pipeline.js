@@ -14,6 +14,24 @@ for(const [i,st] of stockList.entries()){
     evidence:'Original profile with one grain class. Choose a brand-inspired stock to explore three grain populations.',source:''});
 }
 stockList.push(...ASSETS.catalog);
+// Unexposed storage at a constant temperature and internal RH. The rates are
+// illustrative, not measured stock data. See AGING.md for units and limits.
+function storageEffects(st,s){
+ const years=s.age||0;
+ const kelvin=(s.storageTemp??21)+273.15;
+ const moisture=Math.exp(.019*((s.humidity??45)-45));
+ const reaction=Math.exp(65000/8.314*(1/294.15-1/kelvin));
+ const thermal=years*moisture*reaction;
+ const speed=st.iso/400;
+ // A common background dose continues even in cold storage. Susceptibility
+ // rises with speed. This is independent of temperature-driven sensitivity loss.
+ const background=.0014*years*speed**.79;
+ const loss=thermal*(st.mono?.041:.074)*speed**.22;
+ const chemical=.0028*thermal*speed**.32;
+ const sensitivity=(st.mono?[1,1,1]:[1.14,1,.86]).map(k=>2**(-loss*k));
+ const ageFog=(st.mono?[1,1,1]:[.88,1,1.18]).map(k=>background+chemical*k);
+ return {sensitivity,ageFog};
+}
 const spectral=ASSETS.spectral;
 function unpack(s){let b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);return u}
 function makeWorker(code){
@@ -116,6 +134,7 @@ vec2 pointInCell(uint id,int k){
 `;
 const exposeShader=frag.replace('out vec4 o;','layout(location=0) out highp uvec4 o;')+geometry+`
 uniform vec2 grid;
+uniform vec3 sensitivity,storageFog;
 // Low-frequency coating irregularity plus sparse, strongly scattering inclusions.
 // Fixed material coordinates make changes of illumination independent of defects.
 float structure(ivec2 c){
@@ -158,7 +177,7 @@ void main(){
        relative=r*r*exp2(.19*coat-.95*impurity);
        fogAt=clamp(fog*(1.+.65*coat+6.*impurity),0.,.2);
      }
-     float dose=light(at)[ch]*relative;
+     float dose=light(at)[ch]*relative*sensitivity[ch];
      float t=clamp((log2(max(dose,.00003052))+15.)/21.,0.,1.);
      float p=mix(fogAt,1.,textureLod(curve,vec2((t*511.+.5)/512.,.5),0.)[group]);
      // A keyed permutation assigns each of 16 sites one threshold stratum.
@@ -169,7 +188,10 @@ void main(){
      rank^=rank>>2u;
      float u=fract((float(rank)+float(h(id^0x3bd39e10u)>>8)/16777216.)/16.+
           (float(h(id^0xfb15b6d1u)>>8)/16777216.-.5)*cloud);
-     if(u<p)mask|=1u<<uint(k);
+     // An independent, fixed threshold models the first storage fog event.
+     // Older rolls retain previously fogged sites. A site develops only once.
+     bool stored=storageFog[ch]>0. && random01(id^0x8e5b4011u)<storageFog[ch];
+     if(stored||u<p)mask|=1u<<uint(k);
    }
    flags[ch]=mask;
  }
@@ -558,7 +580,9 @@ class Lab {
    const temp=2**(s.warmth/200);
    const meter=st.model&&s.ei?st.iso/s.ei:1;
    const gain=st.bal.map((x,i)=>x*[temp,1,1/temp][i]*2**s.ev*meter);
+   const {sensitivity,ageFog}=storageEffects(st,s);
    const params={...stockParams(s),pitch:s.format*1000/long,direct:sp.direct,bounce:sp.bounce,amount:s.halo/100,gain,mono:st.mono||0,
+      sensitivity,storageFog:ageFog.map(d=>-Math.expm1(-d)),
       seed:s.seed,cloud:(s.grain/100)**2*.19,fog:sp.fog,grid:[w,h]};
    const exposureKey=JSON.stringify([shape,s.stock,params]);
    const solvent=st.model?.silver?s.developer:0;

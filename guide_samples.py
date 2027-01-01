@@ -15,7 +15,7 @@ def main():
             url=page.evaluate("""async id=>{
                 const stock=stockList.findIndex(item=>item.id===id)
                 if(stock<0)throw Error(id);
-                settings={...defaults,lens:1,aperture:5.6,stock};
+                settings={...defaults,stock};
                 if(id==='daylight400'){
                     settings={...defaults,stock,format:36,ev:-.5,warmth:77,grain:250,time:6.5,halo:166,
                               agitation:100,diffusion:51,seed:39427};

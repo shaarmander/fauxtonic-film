@@ -57,12 +57,12 @@
 
 @font-face{font-family:'MobiCat Ink';src:url("MobiCat-Ink.woff2") format("woff2");font-weight:400;font-display:swap}
 :root{--ink:'MobiCat Ink',var(--display)}
-.brand>span:last-child,#cameraTitle,.head h2,#scroll h3,#beginFilm{font-family:var(--ink);font-weight:400;letter-spacing:0}
+.brand>span:last-child,#filmTitle,.head h2,#scroll h3,#beginFilm{font-family:var(--ink);font-weight:400;letter-spacing:0}
 .brand>span:last-child{font-size:1.17em;line-height:1.14}
 #splash .brand>span:last-child{font-size:1.36em}
 #splash .brand{gap:12px}
 #beginFilm{font-size:25px;line-height:1.05}
-#cameraTitle{font-size:clamp(30px,min(8.85vw,5.8dvh),56px);line-height:1.11}
+#filmTitle{font-size:clamp(30px,min(8.85vw,5.8dvh),56px);line-height:1.11}
 #scroll h3{font-size:21px}
 @media(max-width:760px){
  .demoLabel{font-size:12px;padding:5px 8px;top:12px}
@@ -82,7 +82,7 @@
  .demoLabel{font-size:11px;padding:5px 6px}
  .demoLabel.digital{left:8px}.demoLabel.film{right:8px}
 }
-body.cameraMode #roomTitle{font:600 23px/1.1 var(--display)}
+body.filmMode #roomTitle{font:600 23px/1.1 var(--display)}
 @media(min-width:366px) and (max-width:610px){.brand>span:last-child{font-size:23px}}
 @media(min-width:391px) and (max-width:610px){.brand>span:last-child{font-size:25px}}
 @media(min-width:761px) and (max-height:650px) and (orientation:landscape){

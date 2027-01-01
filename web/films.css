@@ -1,0 +1,84 @@
+/* Full-screen film picker. No margins are reserved for the editor behind it. */
+#filmGate[hidden],#lensPanel[hidden]{display:none}
+.inPicker{overflow:hidden}
+#filmGate{outline:none;position:fixed;z-index:30;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse 44% 44% at 50% 38%,#33283f 0%,#1d1a23 55%,#141317 100%);overscroll-behavior:none}
+body.drag #filmGate{box-shadow:inset 0 0 0 3px var(--accent)}
+.gateTop{width:100%;padding:12px 3%;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.gateTop .studio-mark{--diameter:46px}
+#filmGate svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#gateEscape{color:var(--accent);padding:10px;font-size:14px}
+.gateStage{width:min(98%,720px);text-align:center;display:flex;align-items:center;flex-direction:column;margin:auto 0;padding:14px 0}
+#filmTitle{margin:0;font:600 clamp(32px,5.8dvh,56px)/1 var(--display);letter-spacing:-.02em}
+.turntable{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;position:relative;margin:clamp(5px,1.7dvh,24px) 0}
+.turntable:before{content:"";position:absolute;bottom:1%;width:min(51vw,32dvh,340px);height:10%;transform:translateX(-6%);background:radial-gradient(ellipse,#060409de 0%,transparent 68%);filter:blur(5px);pointer-events:none}
+#filmModel{position:relative;width:min(72vw,42dvh,445px);aspect-ratio:1.105;display:block;cursor:grab;touch-action:none;user-select:none}
+#filmModel:active{cursor:grabbing}
+.turntable button{width:48px;height:48px;background:#ffffff07;border-radius:100%;border:1px solid #ffffff40}
+.turntable button:hover{background:var(--button);border-color:var(--accent)}
+.turntable button svg{width:23px;height:23px}
+#turnHint{color:var(--muted);gap:6px;font-size:12px;padding:5px 8px}
+#gateName{margin:clamp(10px,2.15dvh,32px) 0 6px;font-size:clamp(30px,4.6dvh,44px);letter-spacing:-.02em}
+#gateSpec{margin:0;color:#c7bdce;white-space:pre-wrap;font-size:14px}
+.turnLine{display:flex;align-items:center;gap:8px}
+#filmIndex{font:12px var(--mono);color:var(--accent);border-right:1px solid #615569;padding-right:16px}
+#filmBrowse{margin:7px 0 clamp(9px,1.6dvh,18px);color:var(--accent);font-size:14px}
+.gateActions{display:flex;gap:14px;justify-content:center}
+#filmFile,#filmSample{border-radius:11px;min-height:49px;padding:12px 26px;font-size:16px}
+#filmFile svg{width:20px;height:20px}
+#filmSample{border:1px solid #504759}
+#fileSupport{font-size:12px;margin:10px 0 0;color:#c2b7cd}
+#gateStatus{color:var(--accent);max-width:95%;padding:8px 12px}
+#localNote{display:flex;align-items:center;justify-content:center;gap:6px;color:#b4a9bd;font-size:13px;padding:16px 0 max(22px,env(safe-area-inset-bottom))}
+#localNote svg{width:15px;height:15px}
+#chooseFilm{font-size:12px;padding:7px;color:var(--accent)}
+.filmMode .hist{display:none}
+#storage{padding:12px 0 16px;border-top:1px solid var(--line)}
+#storage summary{cursor:pointer;font-size:15px}
+#ageLabel{font:13px/21px var(--mono);float:right;color:var(--accent)}
+#storage p{color:var(--muted);font-size:12px;margin:10px 0 5px}
+#storage #ageReadout{color:var(--accent);line-height:1.55}
+#agePresets{margin-top:10px;width:100%}
+#agePresets button{flex:1;padding:6px 3px}
+#storage small{line-height:1.45}
+@media(max-width:735px){
+ #filmGate{background:radial-gradient(ellipse 80% 38% at 50% 37%,#352a41 0%,#141317 100%)}
+ .gateTop{padding:14px 12px;gap:4px}.gateTop .studio-mark{--diameter:36px}
+ #gateEscape{font-size:12px;padding:6px;gap:3px}
+ .turntable{margin:2dvh 0 5px}
+ .turntable button{width:min(42px,12vw);height:min(42px,12vw)}
+ #gateSpec{font-size:13px}
+ .gateActions{width:min(85%,355px);flex-direction:column;gap:8px}
+ #filmSample{border:0;color:var(--accent);font-size:14px;min-height:42px;padding:8px 12px}
+ .filmMode footer{display:none}
+ .filmMode header{position:sticky;top:0;z-index:4}
+ .filmMode article{height:49dvh;min-height:295px;top:56px}
+ .filmMode aside :is(button,summary,select,input){scroll-margin-top:calc(max(49dvh,295px) + 56px)}
+ #gateName{font-size:clamp(22px,7.1vw,31px)}
+}
+@media(max-height:575px){.filmMode article{position:relative;top:0}.filmMode aside :is(button,summary,select,input){scroll-margin-top:56px}}
+@media(max-height:700px){.turntable{margin:7px 0}.gateStage{padding:6px 0}#localNote{padding:8px 0 14px}#filmBrowse{margin:3px 0 6px}.gateTop{padding:8px}.gateBottom{padding:0}.turntable canvas{max-width:36dvh}}
+.gateBottom{display:flex;align-items:center;gap:16px;font-size:13px;padding:14px 0 max(18px,env(safe-area-inset-bottom))}
+.gateBottom #localNote{padding:0}
+#openGuide{color:var(--accent);padding:9px 4px}
+#openGuide:hover{background:transparent;text-decoration:underline}
+#fieldGuide{width:min(815px,94vw);padding:clamp(16px,3vw,32px);background:#1b191f;overscroll-behavior:contain}
+#fieldGuide .head{gap:12px;align-items:start}
+#guideHeading{margin-top:7px;font-size:clamp(28px,3.8vw,42px)}
+#fieldGuide .caps{color:var(--accent)}
+#fieldGuide h3{font-size:16px;margin:22px 0 5px}
+#fieldGuide p{font-size:14px;margin:0 0 16px;color:#d6d1da}
+#fieldGuide .guideCredit{font-size:12px;color:#b3aaba}
+.guidePrints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.guidePrints figure{margin:0}
+.guidePrints img{display:block;width:100%;height:auto;border-radius:8px;aspect-ratio:460/384}
+.guidePrints b{display:block;margin:10px 0 4px;font-size:16px;color:var(--paper)}
+.guidePrints figcaption{font-size:13px;color:var(--muted);line-height:1.5}
+.sponsorLine{margin:24px auto 7px;max-width:90%;color:var(--muted);border-top:1px solid var(--line);padding:16px 20px 0;text-align:center;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.sponsorLine a{color:var(--accent);text-underline-offset:3px}
+#fieldGuide .sponsorLine{padding:18px 0;border-bottom:1px solid var(--line);max-width:100%}
+@media(max-width:620px){
+ .guidePrints{grid-template-columns:1fr;gap:22px}
+ #fieldGuide h3{line-height:1.35}
+ .gateBottom{padding:6px 0 12px;gap:12px}
+ .gateBottom #localNote,.gateBottom button{font-size:12px}
+}

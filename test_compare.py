@@ -22,7 +22,7 @@ def start(browser, touch):
     page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
     page.goto(url)
     wait_for_state(page,'frameId>0 && !busy')
-    page.evaluate('cameraCompare()')
+    page.evaluate('filmCompare()')
     wait_for_state(page,"!queued && stage.classList.contains('compare')")
     assert page.locator('#compareHint').is_visible()
     return page
@@ -93,7 +93,7 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
     Image.fromarray(stripes).save(photo)
     desktop.set_input_files('#file',photo)
     wait_for_state(desktop,"source?.name==='stripes' && !busy")
-    desktop.evaluate("cameraCompare();jump(.5,.5,135)")
+    desktop.evaluate("filmCompare();jump(.5,.5,135)")
     wait_for_state(desktop,'!queued')
     assert desktop.locator('#compareHint').is_hidden()
     assert desktop.evaluate("""()=>{

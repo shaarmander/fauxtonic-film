@@ -46,10 +46,10 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
             assert page.evaluate("document.querySelector('#fieldGuide').scrollWidth<=document.querySelector('#fieldGuide').clientWidth")
             page.screenshot(path='target/guide-phone.png')
         page.click('#fieldGuide .head .close')
-        assert page.locator('#cameraGate .sponsorLine').is_visible()==live
+        assert page.locator('#filmGate .sponsorLine').is_visible()==live
         if live:
             page.screenshot(path='target/sponsor-phone.png')
-            page.tap('#cameraSample')
+            page.tap('#filmSample')
             wait_for_state(page,'frameId>0 && !busy')
             assert not page.locator('.sponsorLine:visible').count()
         assert not errors and not requests,(errors,requests)

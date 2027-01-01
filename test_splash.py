@@ -20,7 +20,7 @@ def open_page(browser,touch):
     assert page.locator('button:visible').count()==1 and page.locator('#beginFilm').is_visible()
     assert page.locator('#splashHeadline').text_content()=='Convert digital into VIRTUAL film'
     assert page.locator('.splashCopy p').text_content()=='More than a filter, a physics simulation'
-    assert page.locator('#cameraGate').is_hidden() and page.evaluate('!lab && !source')
+    assert page.locator('#filmGate').is_hidden() and page.evaluate('!lab && !source')
     assert not page.locator('.sponsorLine:visible').count()
     return page
 
@@ -69,8 +69,8 @@ with sync_playwright() as pw:
         session.send('Input.dispatchTouchEvent',dict(type='touch'+event,touchPoints=points))
     assert abs(pct(page)-85)<=1
     page.tap('#beginFilm')
-    wait_for_state(page,"!!lab && !$('cameraGate').hidden && $('splash').hidden",10000)
-    assert page.inner_text('#gateName')=='Pentax K1000'
+    wait_for_state(page,"!!lab && !$('filmGate').hidden && $('splash').hidden",10000)
+    assert page.inner_text('#gateName')=='Kodak Portra 400'
     page.close()
 
     page=open_page(browser,False)
@@ -89,7 +89,7 @@ with sync_playwright() as pw:
     page.keyboard.press('Tab')
     assert page.evaluate("document.activeElement.id==='beginFilm'")
     page.keyboard.press('Enter')
-    wait_for_state(page,"!!lab && !$('cameraGate').hidden && $('splash').hidden",10000)
+    wait_for_state(page,"!!lab && !$('filmGate').hidden && $('splash').hidden",10000)
     assert not errors,errors
     browser.close()
     print('Splash, registered pixel crop, scan, ten layouts, automatic sweep, reduced motion, touch, mouse and keyboard OK.')

@@ -15,7 +15,7 @@
  </filter>
 </defs></svg>
 <!--SPLASH-->
-<!--CAMERAS-->
+<!--FILMS-->
 <header>
  <div class="brand"><button class="studio-mark" id="studio" aria-label="About Fauxtonic Film by MobiCat Studios" aria-haspopup="dialog" aria-controls="about"></button><span>Fauxtonic <b>Film</b></span></div>
  <span class="strap">by MobiCat Studios</span>
@@ -68,11 +68,10 @@
   </footer>
  </article>
  <aside>
-  <div class="head"><h2 id="roomTitle">Darkroom</h2><button id="chooseCamera">Cameras</button><div class="spread"></div><button data-icon="reset" id="reset">Reset</button></div>
+  <div class="head"><h2 id="roomTitle">Darkroom</h2><button id="chooseFilm">Films</button><div class="spread"></div><button data-icon="reset" id="reset">Reset</button></div>
   <div id="scroll">
-   <p id="lockedNote" hidden>Saved negative · Lens, exposure and development are fixed. You can still adjust the print or scan any area.</p>
+   <p id="lockedNote" hidden>Saved negative · Storage, exposure and development are fixed. You can still adjust the print or scan any area.</p>
    <div class="hist"><canvas id="hist" width="580" height="112"></canvas></div>
-   <!--DIALS-->
    <div class="stockbox">
     <div class="row"><span class="caps">Film stock</span><button id="browseStocks" data-icon="catalog" aria-haspopup="dialog" aria-controls="stockDialog">Browse all</button></div>
     <div class="stock"><i id="chip" aria-hidden="true"></i><select id="stock" aria-label="Film stock" aria-describedby="desc"></select></div>
@@ -82,7 +81,17 @@
      <div id="stockFacts"></div>
     </details>
    </div>
-   <button id="manualRoom" hidden>Full darkroom <span>→</span></button>
+   <details id="storage">
+    <summary>Film age <span id="ageLabel">Fresh</span></summary>
+    <p>Storage before exposure</p>
+    <div id="ageControls"></div>
+    <div id="agePresets" class="segments" aria-label="Storage temperature presets">
+     <button data-temp="-18">Freezer</button><button data-temp="4">Fridge</button><button data-temp="21">Room</button><button data-temp="35">Hot</button>
+    </div>
+    <div id="conditions"></div>
+    <p id="ageReadout" aria-live="polite"></p>
+    <small>Estimated effects on unexposed film. Humidity is inside the packaging. Cold slows chemical changes while background radiation still adds fog.</small>
+   </details>
    <section id="lensPanel">
     <div class="lensRow">
      <h3 data-icon="iris"><label for="lens">Lens</label></h3>
@@ -188,9 +197,10 @@
  <p>Choose a JPEG, PNG, WebP or compatible camera RAW. RAW conversion runs on this device using camera white balance and 16-bit color. The app reduces very large images to fit device limits. Camera models and compression variants can differ within the same file type.</p>
  <p>Hold <kbd>Space</kbd> for the original, use <kbd>C</kbd> for a movable split, <kbd>M</kbd> to sample crystals, or <kbd>0</kbd> to fit. Scroll over the photo to zoom and drag to pan. Double-click a slider label to reset it.</p>
  <h3>Inside the simulation</h3>
- <p>Choose a Lens in the darkroom to shape light before it reaches the emulsion. Try a wide aperture and adjust focus offset while zoomed in. No lens bypasses the optics. The presets keep the existing framing of a flat photo.</p>
+ <p>Your photograph goes straight to the selected film. Open Film age to try storage before exposure. Time, temperature and humidity affect estimated sensitivity and fog. These are illustrative aging rates, not measurements of a particular roll.</p>
+ <p>The model uses one light-sensitive record for monochrome or three for color. It approximates base scattering and anti-halation. Protective, adhesion and anti-curl coatings are outside the current simulation.</p>
  <p>Press <kbd>G</kbd> for grain zoom. Silver shows the metal deposits before bleaching. In the microscope, move over a grain to read its permanent identifier. The right end of Focus depth shows every depth in the selected layer.</p>
- <p>fgrain traces a reference patch to calibrate photon absorption for each grain class. Fauxtonic Film exposes individual crystals across the frame once and stores the results. Film-Sim supplies the spectral model, Halide the sampling tools and Filmulator the developer equations. At wide scales the scanner averages the stored deposits. Up close it resolves individual silver shapes and dye clouds.</p>
+ <p>fgrain traces a reference patch to calibrate photon absorption for each grain class. Fauxtonic Film exposes representative grain sites across the frame once and stores the results. Film-Sim supplies the spectral model, Halide the sampling tools and Filmulator the developer equations. At wide scales the scanner averages the stored deposits. Up close it resolves individual silver shapes and dye clouds.</p>
  <p>Exposure and development controls change the negative. Print adjustments only affect the print. Save negative writes a .silver file with the full frame, development field and comparison preview. Use Open to scan it later. Brand-inspired stocks use estimated grain populations. Open Stock details for manufacturer references. The three counters in the microscope show exposed sites out of all sites in each size class. Auto metering follows the film speed, while a higher manual exposure index gives the film less light. Coating variation controls uneven sensitivity, scatter and fog.</p>
  <details><summary>Credits &amp; open-source licenses</summary>
  <p>Fauxtonic Film by MobiCat Studios · GPL-3.0-or-later. RAW support uses LibRaw via libraw-wasm-nothread. SpaceX launch and NASA portrait of Eileen Collins via scikit-image, public domain.</p>

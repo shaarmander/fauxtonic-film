@@ -40,14 +40,14 @@ def check(browser,mobile,files):
     page.context.set_offline(True)
     press=page.tap if mobile else page.click
     press('#beginFilm')
-    wait_for_state(page,"!!lab && !$('cameraGate').hidden")
+    wait_for_state(page,"!!lab && !$('filmGate').hidden")
     # A damaged file must leave the picker usable for a second attempt.
     page.set_input_files('#file',{'name':'invalid.DNG','mimeType':'image/x-adobe-dng','buffer':b'not a photo'})
-    wait_for_state(page,"!busy && !$('gateStatus').hidden && !$('cameraGate').inert")
+    wait_for_state(page,"!busy && !$('gateStatus').hidden && !$('filmGate').inert")
     assert 'RAW' in page.inner_text('#gateStatus') and page.evaluate('!source')
     for i,path in enumerate(files):
         with page.expect_file_chooser() as picker:
-            press('#open' if i else '#cameraFile')
+            press('#open' if i else '#filmFile')
         picker.value.set_files(path)
         wait_for_state(page,"!busy && (source?.name==="+repr(path.stem)+"||$('message').textContent.includes('could not'))",110000)
         assert page.evaluate('source?.name')==path.stem,(path.name,page.inner_text('#message'))

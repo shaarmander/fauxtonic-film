@@ -10,15 +10,11 @@ Open the local copy of [docs/index.html](docs/index.html) in Chrome or Edge with
 
 Drag the line across the launch photograph to compare it with the Daylight 400 print. The inset marks a patch on the rocket and shows the original pixels beside a magnified scan of the same negative. Use the arrow keys, Home and End for keyboard control. The sweep stops on interaction and respects reduced motion.
 
-Press **Let's go** to choose a camera. Use the arrows to switch bodies and drag its 3D model to rotate it. Select **Choose photo** to open a file on your device or **Try a sample** for the built-in rocket photo. The camera starts with a film loaded. Choose another in **Film stock** and see changes in the same split view. **Cameras** changes bodies without reopening your image. **Full darkroom** keeps your current exposure and unlocks all controls.
+Press **Let's go** to choose film. Turn the 3D cartridge by dragging, use the arrows to switch, or search all 44 stocks. **Choose photo** opens a local file. **Try a sample** loads the rocket. **Films** reopens the turntable without losing your current photo. The cartridges use custom graphics to identify profiles. They share a 35 mm display model even for formats sold in other packaging.
 
-| Body | Exposure controls | Starting film |
-| --- | --- | --- |
-| [Pentax K1000](https://www.manualslib.com/guide/4062008/asahi-pentax-k1000-manual.html) | Manual shutter and aperture, 50 mm | Kodak Portra 400 |
-| [Olympus XA](https://www.dxfoto.com.br/wp-content/uploads/2013/07/manual_olympus_XA_original.pdf#page=22) | 35 mm, automatic shutter, f/2.8 to f/22 and +1.5 EV backlight switch | Kodak Gold 200 |
-| [Canon AE-1](https://global.canon/en/c-museum/product/film93.html) | 50 mm, shutter priority with automatic aperture | Ilford HP5 Plus |
+The default importer sends a photo directly to the selected film. For historical recipes with an optional lens, use the studio link below. Saved negatives always keep their original exposure.
 
-These are independent simulations of selected controls. The bodies are visual models. The optics use the app’s own [lens designs](LENSES.md). The SLR presets use f/2.8 to f/16 in full stops. The input photo represents a reference exposure of 1/125 s at f/5.6 on ISO 400. Exposure changes with time, film speed and inverse aperture squared, with a ±4 EV simulation limit. The XA and AE-1 hold the exposure near the reference within their meter and lens limits. The simulation preserves the input framing. It cannot infer depth or recover subject motion from a still.
+Open **Film age** to adjust years of storage before exposure, temperature and internal relative humidity. Zero years preserves fresh stock. See [storage model](AGING.md) for assumptions and [layer roadmap](LAYERS.md) for what has yet to be simulated.
 
 The file picker reads images directly on this device. The page embeds its fonts, 3D models, WASM decoders and samples. No photo, negative or recipe is submitted to a server. A browser requests the app page when visiting a hosted copy. The only file sent to a system share target is the exported scan you choose to share. [Roadmap](ROADMAP.md)
 
@@ -26,7 +22,7 @@ Press **G** for grain zoom, **M** to inspect a crystal, **C** to compare, and **
 
 ## Film guide and sponsorship
 
-Open **Film guide** from the camera picker to compare three prints of the same launch photograph. The default build and offline copy contain no active campaign, advertising scripts or trackers. Operators can stage a [direct sponsor](SPONSORSHIP.md) for a separate hosted copy.
+Open **Film guide** from the film picker to compare three prints of the same launch photograph. The default build and offline copy contain no active campaign, advertising scripts or trackers. Operators can stage a [direct sponsor](SPONSORSHIP.md) for a separate hosted copy.
 
 ## Explore 44 film stocks
 
@@ -36,7 +32,9 @@ Try a midtone in Portra 160 and Portra 800, a brightly lit edge in Vision3 500T 
 
 For silver-based black-and-white stocks, try **Balanced**, **Fine grain** or **High acutance**. These vary spatial inhibition and developer exchange while keeping the exposed sites fixed. XP2 uses a monochrome dye model. A slide profile replaces the negative view with a positive transparency on clear support. Exposure settings and time refer to a virtual darkroom. They cannot be used to process real film.
 
-## Try a lens before exposure
+## Optional studio optics
+
+Open [the studio](https://film.mobicat.club/?studio=1) or append `?studio=1` to the local URL to access these experiments.
 
 **No lens** sends the photo straight to the emulsion. To add optics, select **Standard 50 mm**, **Portrait 85 mm** or **Wide 35 mm** in the Lens row. These are illustrative spherical triplets. Their names give 35 mm equivalent focal lengths. Each design scales with the selected film format and keeps the existing composition. A flat photograph supplies no scene depth, so changing focus affects the whole image.
 
@@ -47,7 +45,7 @@ For silver-based black-and-white stocks, try **Balanced**, **Fine grain** or **H
 
 ## Camera RAW
 
-Choose a compatible RAW from the camera picker, drop a file into the editor, or press **Open**. LibRaw demosaics on your device in a temporary worker. Camera white balance and 16-bit linear RGB feed the exposure meter. In the split view the left side shows the developed digital input. The right side shows its virtual film print.
+Choose a compatible RAW from the film picker, drop a file into the editor, or press **Open**. LibRaw demosaics on your device in a temporary worker. Camera white balance and 16-bit linear RGB feed the exposure meter. In the split view the left side shows the developed digital input. The right side shows its virtual film print.
 
 The import and PNG export tests cover Sony ARW, Nikon NEF, Canon CR2 including sRAW, Kodak KDC, and both Bayer and lossy DNG samples. Compatibility depends on the camera and compression. A Sigma SD9 X3F sample failed. Try an uncompressed DNG when a RAW cannot be opened.
 

@@ -89,7 +89,10 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     assert page.evaluate("lab.imaging==='img' && lab.lightField===lab.field")
     assert page.evaluate('scanDigest()')==original
     choose('lens',1)
-    assert page.evaluate('scanDigest()')==modified
+    # Toggling the lens recomputes exposure, as for a recipe. Capture the
+    # actual scan about to be archived for the strict reopen check below.
+    assert page.evaluate('matchesExposure(opticalScan)')
+    modified=page.evaluate('scanDigest()')
     saved=page.evaluate('safeSettings(settings)')
     recipe=save('recipe','profile.json')
     negative=save('archive','frame.silver')

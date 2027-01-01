@@ -9,15 +9,15 @@ This is a static, offline-capable WebGL 2 app. Run commands from the repository 
 - To deploy, serve **only the contents of docs/** from the target path as static files. Set the publish directory to `docs` and leave the build command empty. Serve `index.html` as UTF-8 HTML. The bundle supports a subdirectory and needs no backend, environment variables, remote APIs or database.
 - The repository is private. GitHub Pages is off. Keep builds local unless the owner requests publication.
 - A host that adds a restrictive content security policy can block the inline JavaScript, inline styles, WebAssembly, blob workers or data images. Test the deployed page with browser developer tools. Leave the in-page policy intact.
-- Verify the URL returns HTML, the rocket comparison and magnified detail appear, and **Let's go** opens the camera picker. Select a body and click **Try a sample**. Check that the negative develops and the split view appears. Press G, inspect a grain with M, export a PNG and save and reopen a negative. If the app cannot make a floating-point framebuffer, check browser GPU acceleration, WebGL 2 and EXT_color_buffer_float.
+- Verify the URL returns HTML, the rocket comparison and magnified detail appear, and **Let's go** opens the film picker. Select a stock and click **Try a sample**. Check that the negative develops and the split view appears. Press G, inspect a grain with M, export a PNG and save and reopen a negative. If the app cannot make a floating-point framebuffer, check browser GPU acceleration, WebGL 2 and EXT_color_buffer_float.
 
-## Hosting and camera controls
+## Hosting and film controls
 
 The checked-in Cloudflare configuration is for the MobiCat deployment at `film.mobicat.club`. In an authorized MobiCat account, run `npx wrangler deploy --dry-run` and then `npx wrangler deploy` from the repository root. For a different account, choose your own Worker name and hostname, or simply publish `docs/` with your static web host. No upload handler or server code is needed. Disable host-injected tracking and script rewrites.
 
 Keep `docs/_headers` with the Cloudflare deployment. It prevents automatic script injection and sets the same CSP as the standalone file. Verify the homepage returns the exact bundled HTML and that loading a photo makes no further HTTP requests.
 
-The root opens the splash in `web/splash.html`, `web/splash.js` and `web/splash.css`. Add `?studio=1` for a direct link to the unrestricted darkroom and built-in sample. The interactive bodies are in `web/camera-model.js`. The dials and meter are in `web/cameras.js`. The two HTML fragments and `web/cameras.css` are inlined by the build. Keep dial limits, model defaults and [test_cameras.py](test_cameras.py) in sync.
+The root opens the splash in `web/splash.html`, `web/splash.js` and `web/splash.css`. Add `?studio=1` for a direct link to the unrestricted darkroom and built-in sample. The interactive cartridge and label art live in `web/film-model.js`. Edit `web/films.js`, `web/films.html` and `web/films.css` for the picker. Keep direct input and storage tests in [test_films.py](test_films.py) in sync. See [aging](AGING.md) and [the layer plan](LAYERS.md).
 
 ## Modify and test
 
@@ -36,7 +36,7 @@ python test_lens_ui.py docs/index.html
 python test_compare.py docs/index.html
 python test_splash.py docs/index.html
 python test_raw.py docs/index.html
-python test_cameras.py docs/index.html
+python test_films.py docs/index.html
 python test_sponsor.py
 ```
 
