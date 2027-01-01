@@ -3,7 +3,7 @@
 function previewProgress(){
  let current;
  const panel=$('scanProgress'),bar=$('scanBar');
- function start(kind,immediate=false){
+ function start(kind,immediate=false,continuePreview=false){
    current?.end(false);
    const entries=[];
    const task={step,scan,end};
@@ -35,7 +35,7 @@ function previewProgress(){
      clearTimeout(timer);panel.hidden=true;current=null;
      if(!success||kind==='Export')return;
      const list=$('scanEvents');
-     list.replaceChildren();
+     if(!continuePreview)list.replaceChildren();
      for(const {label,note} of entries){
        const li=document.createElement('li');
        li.textContent=label+(note?' · '+note:'');list.append(li);

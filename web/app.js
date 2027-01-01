@@ -60,7 +60,7 @@ for(const [key,name,min,max,step,value,unit,group,id=key] of controls){
  defaults[key]=value;
  if(group==='lensParams')lensDefaults[key]=value;
  $(group).insertAdjacentHTML('beforeend','<div class="param" id="row-'+id+'"><label for="'+id+'" title="Double-click to reset">'+name+'</label><output for="'+id+'" id="'+id+'-value"></output><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'"></div>');
- $(id).oninput=e=>{settings[key]=+e.target.value;refresh();queue()};
+ $(id).oninput=e=>{settings[key]=+e.target.value;refresh();queue(true)};
  $('row-'+id).querySelector('label').ondblclick=()=>{settings[key]=value;refresh();queue()};
 }
 const stage=$('stage'),frame=$('frame'),orig=$('original'),canvas=$('image');
@@ -71,7 +71,7 @@ function message(msg,delay=0){
  if(delay)timer=setTimeout(()=>message(''),delay);
 }
 const scanProgress=previewProgress();
-function fail(e){scanProgress.clear();console.error(e);message(e.message||String(e),8000)}
+function fail(e){scanProgress.clear();if(document.body.classList.contains('refining'))$('phoneStatus').textContent='Preview · Scan failed';console.error(e);message(e.message||String(e),8000)}
 function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
 function lock(v){busy=v;for(const id of ['archive','save','open','reset','rocket','astronaut','chart','download','restore'])$(id).disabled=v;$('scroll').inert=v;$('views').inert=v}
 function active(seg,val){for(const el of $(seg).children){let on=+el.dataset.val===val;el.classList.toggle('on',on);el.setAttribute('aria-pressed',on)}}
@@ -165,6 +165,7 @@ function showOptics(s){
 }
 function refresh(){
  const s=settings,st=stockList[s.stock];
+ phoneStock(st);
  $('after').textContent=['Virtual film',st.reversal?'Slide':'Negative','Developer','Silver'][view];
  showStorage(s,st);
  active('scannerType',st.reversal?0:s.physicalScan);
@@ -389,16 +390,21 @@ function divider(value){
  $('line').setAttribute('aria-valuenow',n);
  $('line').setAttribute('aria-valuetext',n+'% '+$('before').textContent+', '+(100-n)+'% '+$('after').textContent);
 }
+let coverFrame=false;
 function layout(){
  if(!preview)return;
  const w=preview.w,h=preview.h,W=stage.clientWidth,H=stage.clientHeight;
- fitScale=Math.max(.001,Math.min((W-(innerWidth>735?48:22))/w,(H-12)/h));
+ const pocket=compactScreen.matches;
+ fitScale=Math.max(.001,Math.min((W-(pocket?0:48))/w,(H-(pocket?0:12))/h));
+ if(!pocket&&coverFrame){coverFrame=false;zoom=1;dx=dy=0}
+ if(pocket&&coverFrame)zoom=Math.max(W/w,H/h)/fitScale;
+ if(pocket)phoneFrame();
  const fw=w*zoom*fitScale,fh=h*zoom*fitScale;
  const mx=Math.max(0,(fw-W)/2),my=Math.max(0,(fh-H)/2);
  dx=clamp(dx,-mx,mx);dy=clamp(dy,-my,my);
  const sw=Math.min(fw,W),sh=Math.min(fh,H);
  viewport=[(fw-sw-2*dx)/(2*fw),(fh-sh-2*dy)/(2*fh),sw/fw,sh/fh];
- const scale=Math.min(devicePixelRatio||1,2048/Math.max(sw,sh));
+ const scale=Math.min(devicePixelRatio||1,2048/Math.max(sw,sh),pocket&&zoom===1?2:Infinity);
  screenW=Math.max(1,Math.round(sw*scale));screenH=Math.max(1,Math.round(sh*scale));
  Object.assign(frame.style,{width:sw+'px',height:sh+'px',left:((W-sw)/2)+'px',top:((H-sh)/2)+'px'});
  divider(split);
@@ -409,20 +415,21 @@ function layout(){
  const size=[5,2,1].find(n=>n*unit/perPixel<=115)*unit;
  $('ruler').textContent=size>=1000?size/1000+' mm':Number(size.toPrecision(2))+' µm';
  $('ruler').style.setProperty('--bar',size/perPixel+'px');
- $('ruler').hidden=zoom<1.5;
- if(zoom!==1)dismissCompareHint();
+ $('ruler').hidden=coverFrame||zoom<1.5;
+ if(zoom!==1&&!coverFrame)dismissCompareHint();
  if(stage.classList.contains('compare')||stage.classList.contains('hold'))drawOriginal();
  if(!busy&&source)queue();
 }
-function fit(){zoom=1;dx=dy=0;layout()}
+function fit(cover=false){coverFrame=cover===true;zoom=1;dx=dy=0;layout()}
 function changeZoom(m,x=0,y=0){
+ coverFrame=false;
  const newZoom=clamp(m,.5,30000);
  dx=x+(dx-x)*newZoom/zoom;dy=y+(dy-y)*newZoom/zoom;zoom=newZoom;layout();
 }
 function jump(x,y,side){
  if(!preview||busy)return;
  const full=Math.max(preview.w,preview.h);
- zoom=clamp(settings.format*1000*Math.min(stage.clientWidth,stage.clientHeight)/(side*full*fitScale),1,30000);
+ coverFrame=false;zoom=clamp(settings.format*1000*Math.min(stage.clientWidth,stage.clientHeight)/(side*full*fitScale),1,30000);
  dx=(.5-x)*preview.w*zoom*fitScale;dy=(.5-y)*preview.h*zoom*fitScale;
  layout();
 }
@@ -441,7 +448,9 @@ function compare(){
  const on=stage.classList.toggle('compare');
  dismissCompareHint();$('compare').classList.toggle('on',on);
  $('compare').setAttribute('aria-pressed',on);
- split=.5;layout();
+ divider(.5);
+ if(on)drawOriginal();
+ if(compactScreen.matches)phoneFrame();
 }
 function filmCompare(){
  if(!preview||lab.frozen)return;
@@ -496,6 +505,7 @@ stage.onpointermove=e=>{
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(drag.mode==='split'){moveDivider(e.clientX-drag.offset);return}
  if(drag.mode==='pinch'){
+   coverFrame=false;
    const p=pinchMeasure();
    zoom=clamp(drag.zoom*p.span/drag.span,1,30000);
    dx=p.x+(drag.dx-drag.x)*zoom/drag.zoom;
@@ -534,18 +544,33 @@ function histogram(){
    g.lineTo(w,h);g.fill();
  }
 }
-function queue(){
+let refineTimer=0,controlTimer=0;
+function queue(sliding=false){
  token++;
- if(queued||busy)return;
+ clearTimeout(refineTimer);clearTimeout(controlTimer);
+ if(busy)return;
+ if(sliding&&compactScreen.matches){
+   controlTimer=setTimeout(()=>{if(!busy)queue()},95);
+   return;
+ }
+ if(queued)return;
  queued=true;
- requestAnimationFrame(()=>{queued=false;if(!busy)render().catch(fail)});
+ requestAnimationFrame(()=>{queued=false;if(!busy)render(null,true).catch(fail)});
+}
+function refine(id){
+ clearTimeout(refineTimer);
+ refineTimer=setTimeout(()=>{
+   if(id!==token||busy)return;
+   if(drag&&drag.mode!=='split'){refine(id);return}
+   render(scanProgress.start('Preview',false,true)).catch(fail);
+ },180);
 }
 // Keep a yielding optical scan exclusive until its GPU tiles are released.
-let pendingScan=null,displayToken=-1;
+let pendingScan=null,displayToken=-1,lastOpticalView='';
 async function finishScan(){
  if(pendingScan)await pendingScan.catch(()=>{});
 }
-async function render(task){
+async function render(task,interactive=false){
  if(!source)return;
  task??=scanProgress.start('Preview');
  try{
@@ -559,7 +584,17 @@ async function render(task){
    const revision=lab.revisions;
    lab.setup(s,cal,task.step);
    if(revision===lab.revisions)task.step('Reusing developed grains',lab.frozen?'Saved negative':'Unchanged exposure and development');
-   if(s.physicalScan&&view<2&&!st.reversal){
+   // The short pass only changes the reader. Optical and exports still
+   // measure the full, unchanged developed negative at the selected settings.
+   const optical=s.physicalScan&&view<2&&!st.reversal;
+   const field=optical?[lab.revisions,s.stock,s.seed,lab.pitch,...viewport,screenW,screenH].join('/'):'';
+   const draft=interactive&&compactScreen.matches&&optical&&field!==lastOpticalView&&
+     (zoom<5||!!drag||revision!==lab.revisions);
+   if(draft){
+     task.step('Quick preview','Same negative · Optical follows');
+     lab.scan({...s,physicalScan:0},view,viewport,screenW,screenH);
+     refine(id);
+   }else if(optical){
      const running=lab.scan(s,view,viewport,screenW,screenH,(fraction,tile)=>{
        if(id!==token)throw new DOMException('Interrupted','AbortError');
        task.scan(fraction,tile);
@@ -568,11 +603,16 @@ async function render(task){
      try{await running}catch(err){if(err.name==='AbortError')return;throw err}
      finally{if(pendingScan===running)pendingScan=null}
      if(id!==token)return;
+     lastOpticalView=field;
    }else{
      task.step(['Fast print','Fast negative','Developer map','Silver map'][view],'WebGL 2');
      lab.scan(s,view,viewport,screenW,screenH);
    }
-   histogram();frameId++;displayToken=id;
+   if($('hist').offsetWidth)histogram();
+   frameId++;if(!draft)displayToken=id;
+   document.body.classList.toggle('refining',!!draft);
+   $('phoneStatus').textContent=draft?'Preview':optical?'Optical':view<2?'Fast':'';
+   $('phoneStatus').title=draft?'A fast preview is visible while the optical scan completes.':'';
    const label=['Virtual film',st.reversal?'Slide':'Negative','Developer','Silver'][view];
    if($('after').textContent!==label){$('after').textContent=label;divider(split)}
    const n=lab.nx*lab.ny*16*(st.mono?1:3);
@@ -602,9 +642,11 @@ function isRawFile(file){
 }
 async function decode(file){
  if(file==='chart')return {bitmap:wedge(),name:'Step wedge',sample:file};
+ if(file==='astronaut'&&!$('astronaut').querySelector('img').src)await bundledExtras;
  if(typeof file==='string')return {bitmap:await createImageBitmap($(file).querySelector('img')),name:$(file).title,sample:file};
  const name=file.name.replace(/\.[^.]+$/,'')||'Photo';
  if(isRawFile(file)){
+   if(!ASSETS.raw)await bundledExtras;
    const raw=await file.arrayBuffer(),wasm=unpack(ASSETS.raw);
    const result=await new Promise((resolve,reject)=>{
      const w=makeWorker(ASSETS.worker);
@@ -755,7 +797,10 @@ $('archive').onclick=async()=>{
    const file=freezeNegative();
    download(file,source.name+' - '+stockList[settings.stock].name+'.silver');
    message('Saved negative · '+Math.ceil(file.size/1e6)+' MB',2700);
- }catch(e){fail(e)}finally{lock(false)}
+ }catch(e){fail(e)}finally{
+   lock(false);
+   if(document.body.classList.contains('refining'))refine(token);
+ }
 };
 async function ensureNegative(){
  if(lab.frozen)return;
@@ -795,7 +840,11 @@ async function load(file){
    all('.thumb').forEach(b=>b.classList.toggle('on',b.id===source.sample));
    if(stage.classList.contains('compare'))compare();
    lab.layer=-1;$('silverLayer').value=-1;
-   films.accept();frozenUI();refresh();fit();await render(job);films.ready();
+   films.accept();frozenUI();refresh();
+   // Fill normal phone photographs, but keep the overview of a panorama.
+   const relative=(preview.w/preview.h)/(stage.clientWidth/stage.clientHeight);
+   fit(compactScreen.matches&&films.active&&Math.max(relative,1/relative)<3.5);
+   await render(job,true);films.ready();
  }catch(e){films.failed(e);fail(e)}finally{$('filmGate').inert=false;lock(false)}
 }
 
@@ -803,7 +852,8 @@ async function load(file){
 $('open').onclick=()=>$('file').click();
 $('file').onchange=e=>{let f=e.target.files[0];if(f)load(f);e.target.value=''};
 for(let id of ['rocket','astronaut']){
- let img=new Image();img.src='data:image/'+(id==='rocket'?'jpeg':'png')+';base64,'+ASSETS[id];img.alt='';$(id).prepend(img);
+ let img=new Image();img.alt='';$(id).prepend(img);
+ if(id==='rocket')img.src=$('demoDigital').src;
 }
 $('chart').prepend(document.createElement('i'));
 all('.thumb').forEach(b=>b.onclick=()=>load(b.id));
@@ -964,5 +1014,7 @@ async function start(){
 }
 const bench=typeof initializeBench==='function'?initializeBench():null;
 const exampleStock=bench?.exampleStock||'';
-welcome(start);
+const bundledExtras=new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+initPhone();
+filmWelcome(start);
 initResults();

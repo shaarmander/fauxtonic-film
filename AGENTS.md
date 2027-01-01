@@ -39,6 +39,7 @@ python test_results.py
 python test_lenses.py docs/index.html
 python test_lens_ui.py docs/index.html
 python test_compare.py docs/index.html
+python test_mobile.py
 python test_splash.py docs/index.html
 python test_scanner.py docs/index.html
 python test_optical.py docs/index.html
@@ -64,6 +65,10 @@ python test_sponsor.py
 ## Guide and sponsor builds
 
 Use `python build.py --labs` followed by `python guide_samples.py` to regenerate the three guide scans, the launch print and its grain detail. The inset reads its source pixel rectangle from `data-region` in `web/splash.html`. After changing that rectangle, build once to update the region, regenerate the scans and rebuild to embed the result. Keep `docs/` and offline releases clean. [Direct sponsorship](SPONSORSHIP.md) uses separate staging and a time-limited, exact-origin configuration.
+
+## Phone layout and startup
+
+The single-file release mounts the comparison as soon as its images are parsed. The main app follows and the guide plates, portrait and RAW decoder arrive in later inline scripts. No secondary fetch is needed. After changing web/mobicat.png or regenerating the launch print, run `python pack_images.py` before `python build.py` to refresh the small WebP renditions. The comparison crop and source images used for actual negatives remain at their original resolution. The mobile drawer in web/mobile.js moves existing controls between containers and restores them on resize. Use `python test_mobile.py` to check the staged reader, controls, orientation and output framing.
 
 ## Comparison and phone export
 

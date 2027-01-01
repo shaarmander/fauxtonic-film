@@ -61,7 +61,11 @@ def check(browser,mobile,files):
               const g=originalRaster.getContext('2d');
               return g.getImageData(490,145,1,1).data[0]>g.getImageData(50,145,1,1).data[0]+60
             }""")
+        if mobile:
+            press('#adjust')
+            press('[data-pane="more"]')
         for _ in range(9):press('#in')
+        if mobile:press('#adjust')
         wait_for_state(page,"!busy && !queued && zoom>60")
         press('#save')
         wait_for_state(page,'exportDialog.open && !busy')

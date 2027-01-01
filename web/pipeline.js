@@ -467,19 +467,23 @@ class Lab {
    // Specialize the original one-population kernel to keep its arithmetic
    // and avoid per-grain model branches when inspecting existing negatives.
    const classic=rescanShader.replace('uniform float spread,','const float spread=0.; uniform float ');
+   // Submit all links first. Avoid serializing every shader on a status read.
+   const vs=g.createShader(g.VERTEX_SHADER);
+   g.shaderSource(vs,vert);g.compileShader(vs);
    this.programs=[exposeShader,chemistryShader,densityShader,printShader,displayShader,countShader,rescanShader,classic,lensShader,lensReduceShader].map(source=>{
-     let p=g.createProgram();
-     for(let [kind,src] of [[g.VERTEX_SHADER,vert],[g.FRAGMENT_SHADER,source]]){
-       const s=g.createShader(kind);g.shaderSource(s,src);g.compileShader(s);
-       if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));
-       g.attachShader(p,s);g.deleteShader(s);
-     }
-     g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));
-     let u={};for(let i=0;i<g.getProgramParameter(p,g.ACTIVE_UNIFORMS);i++){
+     const p=g.createProgram(),fs=g.createShader(g.FRAGMENT_SHADER);
+     g.shaderSource(fs,source);g.compileShader(fs);
+     g.attachShader(p,vs);g.attachShader(p,fs);g.linkProgram(p);g.deleteShader(fs);
+     return p;
+   }).map(p=>{
+     if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));
+     const count=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);
+     let u={};for(let i=0;i<count;i++){
        let name=g.getActiveUniform(p,i).name;u[name]=g.getUniformLocation(p,name);
      }
      return {p,u};
    });
+   g.deleteShader(vs);
    this.alloc('spectrum',33,33,new Uint16Array(unpack(spectral.volume).buffer),33);
    this.alloc('clear',33,33,new Uint16Array(unpack(spectral.clear.volume).buffer),33);
 

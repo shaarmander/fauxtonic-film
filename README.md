@@ -4,6 +4,14 @@
 
 [Open Fauxtonic Film](https://film.mobicat.club/) · [Standalone build](docs/index.html) · [Deployment and agent guide](AGENTS.md) · [Film stock guide](STOCKS.md) · [Engine credits](SOURCES.md)
 
+## On a phone
+
+The photo fills the space between the header and the tool strip. Tap **Fit** for the whole photograph or **Fill** for a closer view. Wide panoramas start fitted. Drag the center handle to compare, drag outside the handle to pan a zoomed photo, and pinch to change magnification. Your view does not crop the negative. Export defaults to the full photo in the film workflow.
+
+Tap the film name to switch rolls. **Adjust** opens the controls below the image or beside it in landscape. **Develop** includes film age, **Scan** includes the negative and silver views, and **More** includes saving a negative, resetting and loading a recipe. Tap **Done** to hide the controls.
+
+**Preview** is a quick read of the same developed negative. The selected Optical scan follows automatically after you stop adjusting. An optical export always runs the requested scanner, even if the quick preview is still visible.
+
 ## Start in a browser
 
 Open the local copy of [docs/index.html](docs/index.html) in Chrome or Edge with hardware acceleration enabled. Processing happens locally. The application needs no account or installation. A desktop GPU with WebGL 2 and floating-point render targets is recommended.

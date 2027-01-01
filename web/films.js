@@ -12,6 +12,9 @@ function initFilms(){
    const st=stockList[index];
    $('gateName').textContent=st.brand+' '+st.name;
    $('toneBadge').hidden=!st.tone;
+   // Trace the selected emulsion while the user chooses a local photo.
+   clearTimeout(gate.warmup);
+   gate.warmup=setTimeout(()=>{if(!gate.hidden)calibration(st).catch(()=>{})},140);
    $('gateSpec').textContent=[st.speedLabel||'ISO '+st.iso,st.type,st.process].filter(x=>!['Color','B&W','Silver'].includes(x)).join('  ·  ');
    $('filmIndex').textContent=String((index-first+n)%n+1).padStart(2,'0')+' / '+n;
    $('filmModel').ariaLabel=st.brand+' '+st.name+' film cartridge. Drag to rotate.';

@@ -1,7 +1,11 @@
 // A registered pair of sample scans. No file picker or GPU simulation is needed here.
-function welcome(startEditor){
+const filmWelcome=(()=>{
+ // Start the sample while the rest of this self-contained file is streaming.
+ const $=id=>document.getElementById(id),all=q=>Array.from(document.querySelectorAll(q));
+ const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
+ let startEditor,requested=false;
  const splash=$('splash'),wipe=$('demoWipe'),enter=$('beginFilm');
- const skip=!!exampleStock||new URLSearchParams(location.search).get('studio')==='1'||location.hash==='#guide';
+
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const left=wipe.querySelector('.digital'),right=wipe.querySelector('.film');
  const detail=$('demoDetail'),trace=$('detailTrace'),digital=$('demoDigital');
@@ -52,13 +56,15 @@ function welcome(startEditor){
  }
  function close(){
    if(splash.hidden)return;
+   if(!startEditor){
+     requested=true;enter.textContent='Opening films…';enter.setAttribute('aria-busy','true');return;
+   }
    stop();resize?.disconnect();motion.onchange=null;
    splash.hidden=true;document.body.classList.remove('welcoming');
    for(const el of all('body > header,body > main'))el.inert=false;
    startEditor();
  }
- if(skip){close();return}
- for(const el of all('body > header,body > main'))el.inert=true;
+
  if(digital.complete)loadDetail();else digital.onload=loadDetail;
  resize=new ResizeObserver(positionDetail);resize.observe(wipe);
  function follow(e){
@@ -95,5 +101,12 @@ function welcome(startEditor){
  },{passive:false});
  draw(.5);
  if(!motion.matches)frame=requestAnimationFrame(animate);
- filmTour({pause:stop,enter:close});
-}
+ return start=>{
+   startEditor=start;
+   if(requested||exampleStock||new URLSearchParams(location.search).get('studio')==='1'||location.hash==='#guide'){
+     close();return;
+   }
+   for(const el of all('body > header,body > main'))el.inert=true;
+   filmTour({pause:stop,enter:close});
+ };
+})();

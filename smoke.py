@@ -20,10 +20,16 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     wait_for_state(page, 'frameId>0 && !busy')
 
     assert page.title() == 'Fauxtonic Film by MobiCat Studios'
-    logo = 'data:image/png;base64,' + base64.b64encode((Path(__file__).parent / 'web/mobicat.png').read_bytes()).decode()
+    def brand_image(name, width):
+        asset=Path(__file__).parent / 'web' / name
+        with Image.open(asset) as image:
+            assert image.size==(width,width) and 'A' in image.getbands()
+        return 'data:image/webp;base64,' + base64.b64encode(asset.read_bytes()).decode()
+    logo = brand_image('mark.webp',384)
+    tab = brand_image('tab.webp',96)
     icon = page.locator('link[rel="icon"]').get_attribute('href')
     assert icon.startswith('data:image/svg+xml;base64,')
-    assert f'href="{logo}"' in base64.b64decode(icon.split(',', 1)[1]).decode()
+    assert f'href="{tab}"' in base64.b64decode(icon.split(',', 1)[1]).decode()
     viewport = page.viewport_size
     for width in (320, 375, 735, 736, 1280):
         page.set_viewport_size(dict(width=width, height=760))

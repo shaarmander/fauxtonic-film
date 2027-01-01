@@ -115,9 +115,12 @@ def build():
         assets[key]=enc(Path('web',file).read_bytes())
     # Laboratory solvers and dialogs stay in an explicit, local research build.
     labs='--labs' in sys.argv
-    modules=('lens','pipeline','physical-scanner','optical-compute','progress','film-model','splash','films','results','tour-art','how')
+    modules=('lens','pipeline','physical-scanner','optical-compute','progress','film-model','films','results','mobile','tour-art','how')
     if labs:modules+=('reference-gpu','hp5','portra','frame','bench')
     modules+=('app',)
+    # Send the working film picker before RAW and secondary sample data.
+    rocket=assets.pop('rocket')
+    extras={'raw':assets.pop('raw'),'astronaut':assets.pop('astronaut')}
     code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'
     code+='\n'.join(jsfile('web/'+m+'.js') for m in modules)
     html=html.replace('<!--TOUR-->',jsfile('web/how.html')).replace('<!--BENCH-->',jsfile('web/bench.html') if labs else '')
@@ -125,18 +128,26 @@ def build():
     hero=assets['tourPatch']['hero']
     html=html.replace('__diameter__',f'{hero[3]:.2f}').replace('__hits__',str(hero[4]))
     html=html.replace('<!--FILMS-->',jsfile('web/films.html')+jsfile('web/results.html'))
-    html=html.replace('<!--SPLASH-->',jsfile('web/splash.html')).replace('__digital__','data:image/jpeg;base64,'+assets['rocket'])
+    html=html.replace('<!--SPLASH-->',jsfile('web/splash.html')+'<script>'+jsfile('web/splash.js')+'</script>').replace('__digital__','data:image/jpeg;base64,'+rocket)
+    late=[]
+    for key,file in [('tourNeg','tourNegative'),('tourPositive','tourPrint')]:
+        url='data:image/webp;base64,'+enc(Path('web',file+'.webp').read_bytes())
+        late.append(f"document.getElementById('{key}').src={jsval(url)};")
+    late.append("document.querySelector('#astronaut img').src='data:image/png;base64,"+extras['astronaut']+"';")
+    late.append("ASSETS.raw="+jsval(extras['raw'])+";")
+    html=html.replace('</body>', ''.join('<script>'+item+'</script>' for item in late)+'</body>')
     html=html.replace('<!--FIELDGUIDE-->',jsfile('web/guide.html'))
-    for name in ('tourPrint','tourNegative','portra400','cinestill800t','hp5plus','daylight400','grainDetail'):
+    for name in ('portra400','cinestill800t','hp5plus','launch','grainDetail'):
         html=html.replace('__'+name+'__','data:image/webp;base64,'+enc(Path('web',name+'.webp').read_bytes()))
-    html=html.replace('/*STYLE*/',jsfile('web/style.css')+'\n'+jsfile('web/films.css')+'\n'+jsfile('web/splash.css')+'\n'+jsfile('web/how.css')+'\n'+jsfile('web/results.css')+'\n'+(jsfile('web/bench.css') if labs else '')).replace('/*SCRIPT*/',code)
+    html=html.replace('/*STYLE*/',jsfile('web/style.css')+'\n'+jsfile('web/films.css')+'\n'+jsfile('web/splash.css')+'\n'+jsfile('web/how.css')+'\n'+jsfile('web/results.css')+'\n'+jsfile('web/mobile.css')+'\n'+(jsfile('web/bench.css') if labs else '')).replace('/*SCRIPT*/',code)
     for font in ('BarlowCondensed-SemiBold','DMSans-Regular'):
         data = enc(Path('web',font+'.ttf').read_bytes())
         html = html.replace(f'url("{font}.ttf")',f'url("data:font/ttf;base64,{data}")')
     html=html.replace('url("MobiCat-Ink.woff2")','url("data:font/woff2;base64,'+enc(Path('web/MobiCat-Ink.woff2').read_bytes())+'")')
     # A single source for the desktop, mobile, About and offline tab artwork.
-    logo='data:image/png;base64,'+enc(Path('web/mobicat.png').read_bytes())
-    tab=jsfile('web/mobicat-tab.svg').replace('href="mobicat.png"',f'href="{logo}"')
+    logo='data:image/webp;base64,'+enc(Path('web/mark.webp').read_bytes())
+    icon='data:image/webp;base64,'+enc(Path('web/tab.webp').read_bytes())
+    tab=jsfile('web/mobicat-tab.svg').replace('href="mobicat.png"',f'href="{icon}"')
     html=html.replace('__CAT_ORIGINAL__',logo)
     html=html.replace('__CAT_TAB__','data:image/svg+xml;base64,'+enc(tab.encode()))
     dest=Path(next((p for p in sys.argv[1:] if p.endswith('.html')),'target/labs.html' if labs else 'docs/index.html'))

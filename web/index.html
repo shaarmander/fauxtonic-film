@@ -72,9 +72,14 @@
    <small id="dropHint">Drop a photo or .silver file</small>
   </footer>
  </article>
- <aside>
+ <aside id="tools">
+  <div class="phoneTabs" id="phoneTabs">
+   <button data-pane="light">Exposure</button><button data-pane="print">Print</button><button data-pane="develop">Develop</button><button data-pane="scan">Scan</button><button data-pane="more">More</button>
+  </div>
   <div class="head"><h2 id="roomTitle">Darkroom</h2><button id="chooseFilm">Films</button><div class="spread"></div><button data-icon="reset" id="reset">Reset</button></div>
   <div id="scroll">
+   <div id="phoneView" class="phoneOnly"></div>
+   <div id="phoneFiles" class="phoneOnly"></div><div id="phoneInfo" class="phoneOnly"></div>
    <p id="lockedNote" hidden>Saved negative · Storage, exposure and development are fixed. You can still adjust the print or scan any area.</p>
    <div class="hist"><canvas id="hist" width="580" height="112"></canvas></div>
    <div class="stockbox">
@@ -175,6 +180,12 @@
    </section>
   </div>
  </aside>
+ <nav id="phoneBar" aria-label="Photo tools">
+  <button id="phoneFilm" aria-label="Choose film"><span id="roll" aria-hidden="true"></span><span class="filmCaption"><span id="rollName"></span><small id="phoneStatus"></small></span></button>
+  <button id="fillFrame" data-icon="target">Fill</button>
+  <button id="phoneCompare" data-icon="split" aria-pressed="false">Compare</button>
+  <button id="adjust" data-icon="sliders" aria-controls="tools" aria-expanded="false">Adjust</button>
+ </nav>
 </main>
 <dialog id="stockDialog" aria-labelledby="stockTitle" aria-describedby="stockNote">
  <div class="head"><h2 id="stockTitle">Choose a film stock</h2><button class="close" data-icon="x" aria-label="Close film stocks"></button></div>
