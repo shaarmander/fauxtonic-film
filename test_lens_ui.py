@@ -62,6 +62,11 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     # Exercise landscape phones as well as sticky portrait layouts.
     for w,h,i in [(320,650,1),(390,844,2),(680,390,3),(1280,870,1)]:
         page.set_viewport_size({'width':w,'height':h})
+        wait_for_state(page, "document.body.classList.contains('pocket')===compactScreen.matches")
+        if page.evaluate("compactScreen.matches"):
+            if not page.evaluate("document.body.classList.contains('adjusting')"):
+                page.click('#adjust')
+            page.click('#phoneTabs [data-pane=more]')
         choose('lens',i)
         page.click('#lensMore')
         assert page.locator('#lensNotes').is_visible()
