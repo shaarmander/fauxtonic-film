@@ -2,6 +2,8 @@
 
 The 3D picker shows **Calibrated · Tone** for a profile after its relative exposure response passes a browser test and the results are reviewed. This is an internal check of the default optical negative against points on one published curve per film. It measures the *shape* of a neutral response. No manufacturer has certified these profiles.
 
+[See the public results](https://film.mobicat.club/#calibration) or open **Calibration** on the splash screen. Each chart links to the manufacturer’s sheet. Under **View readings**, the table shows the three-run mean and the CSV gives one row per test exposure and seed. Each row includes the normalized target and both simulated readings. The plots, downloads and picker use the same approved data. To open the results for one film first, use [Portra 400](https://film.mobicat.club/#calibration/portra400) or [HP5 Plus](https://film.mobicat.club/#calibration/hp5plus).
+
 ## Evidence and scope
 
 - [Kodak Portra 400](PORTRA.md) uses the daylight characteristic curves from Kodak E-4050, page 4. We average optical densities across the three records before normalizing. Kodak used Status M. The simulated detector samples three narrow bands, so this comparison supports a relative neutral tone fit only. The app associates 18% linear gray with half a stop below the plotted reference, close to 10/ISO lux-seconds. The local range is −5 to +3 stops. The lowest chart sample at −6 stops provides a baseline estimate.

@@ -1,0 +1,24 @@
+<dialog id="results" aria-labelledby="resultsTitle">
+ <div class="resultBar">
+  <div class="brand"><span class="studio-mark" aria-hidden="true"></span><span>Fauxtonic <b>Film</b></span></div>
+  <button class="close" aria-label="Close calibration results" data-icon="x" autofocus></button>
+ </div>
+ <div class="resultBody">
+  <span class="caps">35 mm &nbsp; / &nbsp; Optical scan</span>
+  <h1 id="resultsTitle">Calibration results</h1>
+  <p class="resultIntro">How closely does our virtual negative match real film? We exposed a gray strip at different light levels and compared the simulated densities with the film makers’ published curves.</p>
+  <div id="resultCharts"></div>
+  <section class="resultNotes">
+   <h2>What the green badge means</h2>
+   <p><b>Calibrated · Tone</b> means the default Optical simulation passed MobiCat’s test for how a neutral gray changes with exposure. These charts test the negative before printing. Color accuracy, grain size, shape and spacing remain unverified. Neither manufacturer has certified these profiles.</p>
+   <details><summary>How we measured the curves</summary>
+    <ol>
+     <li>We read points from each manufacturer’s graph. We subtracted a baseline and scaled the remaining density so that middle gray equals 1. The horizontal axis shows stops from our middle gray setting. One extra stop doubles the light.</li>
+     <li>We used alternate points to adjust the light dose at the grains, then tested the points in between with three new grain patterns. This checks interpolation on the same graph. We haven’t tested independent rolls.</li>
+     <li>We simulated a 35 mm strip at 18% linear gray. The detector sampled a 96 × 40 area at the center. For each channel we took the negative base-10 logarithm of mean transmission, then averaged the three densities. The simulation’s dark reference was −15 stops.</li>
+     <li>The markers show the mean of three runs. Root mean square (RMS) error uses every test reading separately. Smaller values mean a closer fit. For each run we require increasing density, RMS error of 0.04 or less, a maximum absolute error of 0.08 or less and at least a 35% reduction in RMS error.</li>
+    </ol>
+   </details>
+  </section>
+ </div>
+</dialog>

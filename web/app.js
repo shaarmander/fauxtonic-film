@@ -965,3 +965,4 @@ async function start(){
 const bench=typeof initializeBench==='function'?initializeBench():null;
 const exampleStock=bench?.exampleStock||'';
 welcome(start);
+initResults();

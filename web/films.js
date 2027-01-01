@@ -134,6 +134,7 @@ function showTone(st){
  for(const [i,label,anchor] of [[0,'Less exposure','start'],[n-1,'More exposure','end']]){
     add('text',{x:x(i),y:152,'text-anchor':anchor},label);
  }
+ $('allResults').href='#calibration/'+st.id;
  $('toneSource').href=t.source;
  $('toneSource').textContent=portra?'Kodak E-4050 · page 4 ↗':'Ilford HP5 Plus · page 5 ↗';
  $('toneDetail').showModal();

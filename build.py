@@ -115,7 +115,7 @@ def build():
         assets[key]=enc(Path('web',file).read_bytes())
     # Laboratory solvers and dialogs stay in an explicit, local research build.
     labs='--labs' in sys.argv
-    modules=('lens','pipeline','physical-scanner','optical-compute','progress','film-model','splash','films','tour-art','how')
+    modules=('lens','pipeline','physical-scanner','optical-compute','progress','film-model','splash','films','results','tour-art','how')
     if labs:modules+=('reference-gpu','hp5','portra','frame','bench')
     modules+=('app',)
     code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'
@@ -124,12 +124,12 @@ def build():
     html=html.replace('<!--BENCHBUTTON-->',jsfile('web/bench-button.html').strip() if labs else '')
     hero=assets['tourPatch']['hero']
     html=html.replace('__diameter__',f'{hero[3]:.2f}').replace('__hits__',str(hero[4]))
-    html=html.replace('<!--FILMS-->',jsfile('web/films.html'))
+    html=html.replace('<!--FILMS-->',jsfile('web/films.html')+jsfile('web/results.html'))
     html=html.replace('<!--SPLASH-->',jsfile('web/splash.html')).replace('__digital__','data:image/jpeg;base64,'+assets['rocket'])
     html=html.replace('<!--FIELDGUIDE-->',jsfile('web/guide.html'))
     for name in ('tourPrint','tourNegative','portra400','cinestill800t','hp5plus','daylight400','grainDetail'):
         html=html.replace('__'+name+'__','data:image/webp;base64,'+enc(Path('web',name+'.webp').read_bytes()))
-    html=html.replace('/*STYLE*/',jsfile('web/style.css')+'\n'+jsfile('web/films.css')+'\n'+jsfile('web/splash.css')+'\n'+jsfile('web/how.css')+'\n'+(jsfile('web/bench.css') if labs else '')).replace('/*SCRIPT*/',code)
+    html=html.replace('/*STYLE*/',jsfile('web/style.css')+'\n'+jsfile('web/films.css')+'\n'+jsfile('web/splash.css')+'\n'+jsfile('web/how.css')+'\n'+jsfile('web/results.css')+'\n'+(jsfile('web/bench.css') if labs else '')).replace('/*SCRIPT*/',code)
     for font in ('BarlowCondensed-SemiBold','DMSans-Regular'):
         data = enc(Path('web',font+'.ttf').read_bytes())
         html = html.replace(f'url("{font}.ttf")',f'url("data:font/ttf;base64,{data}")')

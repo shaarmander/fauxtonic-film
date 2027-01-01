@@ -77,6 +77,6 @@ def approved_profiles():
         residuals=np.array([t['after'] for t in r['checks']])-points
         reference=targets(key)[1]
         actual=np.mean([t['after'] for t in r['checks']],axis=0)
-        out[key]=dict(reference=reference.round(4).tolist(),observed=actual.round(4).tolist(),stops=r['stops'],offsets=r['offsets'],source=SOURCES[key][1],
+        out[key]=dict(reference=reference.tolist(),levels=targets(key)[0].tolist(),checks=r['checks'],observed=actual.round(4).tolist(),stops=r['stops'],offsets=r['offsets'],source=SOURCES[key][1],
                       count=len(points),runs=len(CHECK_SEEDS),rms=round(float(np.mean(residuals**2)**.5),4))
     return out

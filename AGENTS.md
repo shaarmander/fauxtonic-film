@@ -19,7 +19,7 @@ Keep `docs/_headers` with the Cloudflare deployment. It prevents automatic scrip
 
 The root opens the splash in `web/splash.html`, `web/splash.js` and `web/splash.css`. Add `?studio=1` for a direct link to the unrestricted darkroom and built-in sample. The interactive cartridge and label art live in `web/film-model.js`. Edit `web/films.js`, `web/films.html` and `web/films.css` for the picker. Keep direct input and storage tests in [test_films.py](test_films.py) in sync. See [aging](AGING.md) and [the layer plan](LAYERS.md).
 
-The two approved neutral curves are described in [calibration/README.md](calibration/README.md). After changes to the simulation or its numerical inputs, remeasure the response before retaining an approval.
+The two approved neutral curves are described in [calibration/README.md](calibration/README.md). After changes to the simulation or its numerical inputs, remeasure the response before retaining an approval. The #calibration page in web/results.* reads the same approved records as the picker and exports only synthetic strip measurements. Test the published URL with python test_results.py https://film.mobicat.club/.
 
 ## Modify and test
 
@@ -35,6 +35,7 @@ python smoke.py docs/index.html
 python test_stocks.py docs/index.html
 python calibration/measure.py
 python test_tone.py docs/index.html
+python test_results.py
 python test_lenses.py docs/index.html
 python test_lens_ui.py docs/index.html
 python test_compare.py docs/index.html
