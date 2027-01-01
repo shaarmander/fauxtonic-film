@@ -1,0 +1,61 @@
+#learnFilm{font-size:14px;color:#e3c7f8;display:inline-flex;justify-self:center;align-items:center;gap:7px;text-decoration:none;padding:7px 12px;line-height:18px;border-radius:18px}
+#learnFilm:hover{background:#ffffff10;color:white}
+#learnFilm svg,#tour svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.splashAction{gap:7px}
+.splashInner{gap:clamp(14px,2.65dvh,32px)}
+#demoWipe{width:min(89vw,70dvh,810px)}
+@media(max-width:620px) and (orientation:portrait){
+ #demoWipe{width:90vw;height:clamp(186px,calc(100dvh - 389px),min(46dvh,105vw))}
+ .splashInner{gap:clamp(12px,2.8dvh,32px);padding:10px 0}
+}
+@media(max-height:660px){.splashInner{gap:10px;padding:9px 0}.splashCopy p{margin-top:5px}}
+@media(max-height:520px) and (orientation:landscape){
+ #demoWipe{width:min(48vw,104dvh)}.splashInner{gap:6px}.splashAction{gap:3px}
+}
+#tour[hidden]{display:none}
+#tour{--bar:72px;--screen:calc(100dvh - var(--bar));position:fixed;inset:0;z-index:52;background:radial-gradient(ellipse 59% 73% at 32% 46%,#33253e 0%,#19161f 68%,#121115 100%);overflow-y:auto;overscroll-behavior:contain;outline:none;color:#f6f1fa;scrollbar-width:thin;scrollbar-color:#695573 #17131b}
+.tourBar{height:var(--bar);position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:0 4vw;background:#161419;border-bottom:1px solid #423649}
+.tourBar .studio-mark{--diameter:38px}
+.tourBar i{height:2px;position:absolute;left:0;bottom:-1px;background:var(--accent);width:var(--progress)}
+#tourBack{color:#dfc5f5}
+#tourPath{margin:auto;max-width:1480px;display:grid;grid-template-columns:59% 41%;align-items:start;position:relative}
+.tourPin{position:sticky;top:var(--bar);height:var(--screen);display:grid;align-items:center;overflow:hidden;pointer-events:none}
+.tourDrawing{width:100%;height:100%;position:relative}
+#tourArt{position:absolute;inset:0;width:100%;height:100%}
+.tourCounter{display:flex;justify-content:center;gap:14px;position:absolute;bottom:5%;width:100%;font:13px var(--mono);color:#e6c5f9}
+#tourCount{font-weight:bold;color:#fff}
+#tourStory{padding:0 6vw 0 2vw}
+#tourStory>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:var(--screen)}
+#tourStory :is(h1,h2){font:600 clamp(45px,min(5.4vw,10vh),86px)/1.01 var(--display);letter-spacing:-.02em;margin:16px 0 20px;text-wrap:balance}
+#tourStory>div>span{font:14px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#dfb8fa}
+#tourStory p{font-size:clamp(16px,1.38vw,20px);line-height:1.53;color:#dfd8e6;margin:0;max-width:34em}
+#tourStory small{display:block;font-size:14px;line-height:1.5;color:#b7abbf;margin-top:15px}
+#tourNext{margin-top:26px;padding:10px 0;color:var(--accent);font-size:16px}
+#tourHP5{margin-top:24px;min-height:46px}
+@media(max-width:780px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ #tour{--bar:56px;--picture:calc(var(--screen)*.535);background:#17141c}
+ #tourPath{display:block}
+ .tourBar{padding:0 9px}.tourBar button{font-size:13px;padding:8px;gap:4px}.tourBar .brand{gap:6px}.tourBar .studio-mark{--diameter:30px}
+ .tourBar .brand>span:last-child{font-size:21px}
+ .tourPin{height:var(--picture);z-index:2;background:radial-gradient(ellipse 70% 70% at 50% 50%,#392944,#17141c)}
+ #tourStory{padding:0 max(22px,6vw)}
+ #tourStory>div{min-height:calc(var(--screen) - var(--picture));padding:18px 0;justify-content:flex-start}
+ #tourStory>div+div{margin-top:calc(var(--screen)*.19)}
+ #tourStory :is(h1,h2){font-size:clamp(32px,9.8vw,52px);margin:10px 0 12px}
+ #tourStory br{display:none}
+ #tourStory br:after{content:' '}
+ #tourStory p{font-size:clamp(15px,3.9vw,18px);line-height:1.46}
+ #tourStory small{font-size:13px;margin-top:9px}
+ #tourStory>div>span,.tourCounter{font-size:12px}
+ #tourNext,#tourHP5{margin-top:12px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #tour{--bar:46px}
+ #tourPath{grid-template-columns:50% 50%}
+ #tourStory{padding:0 3vw 0 1vw}
+ #tourStory :is(h1,h2){font-size:30px;margin:7px 0}
+ #tourStory p{font-size:14px;line-height:1.4}
+ #tourStory small{font-size:12px;margin-top:5px}
+ #tourStory>div>span,.tourCounter{font-size:11px}
+ #tourNext,#tourHP5{margin-top:6px}
+}

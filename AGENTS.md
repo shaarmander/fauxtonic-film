@@ -35,6 +35,9 @@ python test_lenses.py docs/index.html
 python test_lens_ui.py docs/index.html
 python test_compare.py docs/index.html
 python test_splash.py docs/index.html
+python test_hp5.py docs/index.html
+python test_scanner.py docs/index.html
+python test_lab.py --frame
 python test_raw.py docs/index.html
 python test_films.py docs/index.html
 python test_sponsor.py
@@ -61,3 +64,10 @@ Run `python test_raw.py docs/index.html` for a generated Bayer DNG ramp and corr
 ## Film library
 
 Add brand-inspired profiles to `film_sim/catalog.py` and record the primary reference, any explicitly reported measurements, and the inference used in [STOCKS.md](STOCKS.md). Keep original indices and identifiers stable. Generate the bundle with `python build.py --rust` when changing the Rust calibration ABI. `test_stocks.py` runs the full stock list on one exposure wedge, compares the CPU and GPU mass of a sample cell, and checks controls, picker navigation, reopening and geometry. It runs offline in Chrome.
+
+
+## Optical scanner, HP5 and walkthrough
+
+The splash title uses two transparent renders of the meshes defined in `title_type.py`. To regenerate those assets, use `blender --background --factory-startup --python-exit-code 1 --python title_type.py` with Blender 5. Rebuild the HTML after changing the images. To refresh the photo comparison or walkthrough plates, build first, run `python guide_samples.py`, then build again. The `#how-it-works` route is in `web/how.*`.
+
+The HP5 reference solver runs locally. Read HP5.md and SCANNER.md before changing the physical constants. The whole-frame runner lives in `web/frame.js`. Bump its checkpoint schema version or HP5.version after changes that affect numerical output. The optional `--frame` test runs several real tiles and verifies local resumption in an isolated browser profile. It never starts a full production-size job.

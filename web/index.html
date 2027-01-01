@@ -15,6 +15,8 @@
  </filter>
 </defs></svg>
 <!--SPLASH-->
+<!--TOUR-->
+<!--BENCH-->
 <!--FILMS-->
 <header>
  <div class="brand"><button class="studio-mark" id="studio" aria-label="About Fauxtonic Film by MobiCat Studios" aria-haspopup="dialog" aria-controls="about"></button><span>Fauxtonic <b>Film</b></span></div>
@@ -80,6 +82,13 @@
      <summary>Stock details <span id="stockSpecs"></span></summary>
      <div id="stockFacts"></div>
     </details>
+   </div>
+   <div id="scannerBox">
+    <div class="row"><span>Scanner</span><div class="segments" id="scannerType" role="group" aria-label="Scanner mode">
+     <button data-val="0">Fast</button><button data-val="1">Optical</button>
+    </div></div>
+    <small id="scanExplain"></small>
+    <button id="hp5Open" class="outline" data-icon="film" aria-haspopup="dialog" hidden>HP5 physics lab</button>
    </div>
    <details id="storage">
     <summary>Film age <span id="ageLabel">Fresh</span></summary>
@@ -198,7 +207,7 @@
  <p>Hold <kbd>Space</kbd> for the original, use <kbd>C</kbd> for a movable split, <kbd>M</kbd> to sample crystals, or <kbd>0</kbd> to fit. Scroll over the photo to zoom and drag to pan. Double-click a slider label to reset it.</p>
  <h3>Inside the simulation</h3>
  <p>Your photograph goes straight to the selected film. Open Film age to try storage before exposure. Time, temperature and humidity affect estimated sensitivity and fog. These are illustrative aging rates, not measurements of a particular roll.</p>
- <p>The model uses one light-sensitive record for monochrome or three for color. It approximates base scattering and anti-halation. Protective, adhesion and anti-curl coatings are outside the current simulation.</p>
+ <p>The preview uses one light-sensitive record for monochrome or three for color. Optical scanning integrates transmitted light over a finite aperture and pixel area. The separate HP5 physics lab models seven material roles, including the two adhesion layers and the anti-curl backing. Layer dimensions and transport rates include estimates.</p>
  <p>Press <kbd>G</kbd> for grain zoom. Silver shows the metal deposits before bleaching. In the microscope, move over a grain to read its permanent identifier. The right end of Focus depth shows every depth in the selected layer.</p>
  <p>fgrain traces a reference patch to calibrate photon absorption for each grain class. Fauxtonic Film exposes representative grain sites across the frame once and stores the results. Film-Sim supplies the spectral model, Halide the sampling tools and Filmulator the developer equations. At wide scales the scanner averages the stored deposits. Up close it resolves individual silver shapes and dye clouds.</p>
  <p>Exposure and development controls change the negative. Print adjustments only affect the print. Save negative writes a .silver file with the full frame, development field and comparison preview. Use Open to scan it later. Brand-inspired stocks use estimated grain populations. Open Stock details for manufacturer references. The three counters in the microscope show exposed sites out of all sites in each size class. Auto metering follows the film speed, while a higher manual exposure index gives the film less light. Coating variation controls uneven sensitivity, scatter and fog.</p>

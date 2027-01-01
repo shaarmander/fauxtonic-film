@@ -501,6 +501,7 @@ class Lab {
  setSource({lin,w,h},field){
    this.frozen=false;
    this.sourceSize=Math.max(w,h);
+   this.hp5Field={w,h,lin};
    this.releaseLens();
    this.alloc('img',w,h,lin);this.field=field;
    this.cache={};this.aspect=w/h;
@@ -622,13 +623,22 @@ class Lab {
    const g=this.g;
    if(g.isContextLost()||g.getError()!==g.NO_ERROR)throw Error('GPU render failed. Reload the page and try a smaller scan.');
  }
- scan(s,view,rect,w,h){
+ scan(s,view,rect,w,h,progress=null){
    const st=stockList[s.stock],grid=[this.nx,this.ny];
    const origin=[rect[0]*this.nx,rect[1]*this.ny],span=[rect[2]*this.nx,rect[3]*this.ny];
    const footprint=Math.max(span[0]/w,span[1]/h);
    if(this.w!==w||this.h!==h){
      this.w=this.canvas.width=w;this.h=this.canvas.height=h;
      this.alloc('resolved',w,h);this.alloc('output',w,h);this.output='output';
+   }
+   if(s.physicalScan && view<2 && !st.reversal){
+     const finish=()=>{
+       this.pass(4,null,{scan:'output'},{},w,h);
+       this.check();
+     };
+     if(progress)return physicalScanner.scanAsync(this,s,view,rect,w,h,progress).then(finish);
+     physicalScanner.scan(this,s,view,rect,w,h);
+     finish();return;
    }
    const mono=st.mono||0;
    this.pass(st.model?6:7,'resolved',{scan:'mass',tank:'bath',sites:'sites'},
@@ -652,7 +662,7 @@ class Lab {
    this.check();return short?a:new Uint16Array(a);
  }
  restore(meta,flags,bath){
-   this.frozen=true;
+   this.frozen=true;this.hp5Field=null;
    this.aspect=meta.width/meta.height;
    this.releaseLens();
    this.allocateSites(meta.nx,meta.ny,flags);

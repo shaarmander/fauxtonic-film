@@ -1,14 +1,12 @@
 # From a photograph to a physical film stack
 
-**Start with one conventional black-and-white negative, one color negative, and a reference patch of each.** Give each layer its own measurable role. Keep the current engine available for immediate previews. Build a slower reference renderer that can afford many more grains, depth slices and light samples, then use it to check the preview.
+**Implementation update.** The [optical scanner](SCANNER.md) is available for preview negatives. The [HP5 Plus lab](HP5.md) now models all seven material roles, with detail and whole-frame runs. Several dimensions, the 35 mm rear absorber, grain distributions and reaction constants remain hypotheses. The color reference stack and experimental validation remain open. The table below records the original preview baseline and the checks still needed.
 
-The first customer-facing improvement should be the color scan. The first engineering milestone should be a reproducible standard for comparing it. The four missing structural coatings alone are unlikely to fix the colored speckle.
-
-## What exists today
+## Preview baseline
 
 The drawing is one possible black-and-white construction. This table follows the incident light from the protective coat to the rear. Films can combine functions or use a different order. A separate rear anti-halation coat is optional. See the [film preservation cross-sections](https://www.carli.illinois.edu/sites/files/coll_man/091013-Film-Pres-Acad-Coll.pdf#page=7) and the [Canadian Conservation Institute](https://epe.lac-bac.gc.ca/100/201/301/weekly_acquisitions_list-ef/2019/19-18/publications.gc.ca/collections/collection_2019/pch/CH57-4-6-12-2018-eng.pdf?nodisclaimer=1#page=8).
 
-| Layer | Current app | Next model and check |
+| Layer | Fast preview | Reference model and check |
 | --- | --- | --- |
 | Protective gelatin | Missing as a coat | Model surface reflection, haze, water uptake, swelling and developer entry. Check wet thickness and time to reach a reference density. |
 | Emulsion | Simplified | Give grains real depth, position, size and sensitivity within each active layer. Measure exposure response, density fluctuations and spatial correlation at several exposures. |

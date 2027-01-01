@@ -17,8 +17,9 @@ def open_page(browser,touch):
     page.goto(url)
     page.evaluate('document.fonts.ready')
     wait_for_state(page,"$('demoDigital').naturalWidth===640 && $('demoDetail').querySelector('img').naturalWidth===600")
-    assert page.locator('button:visible').count()==1 and page.locator('#beginFilm').is_visible()
+    assert page.locator('#learnFilm').is_visible() and page.locator('button:visible').count()==1 and page.locator('#beginFilm').is_visible()
     assert page.locator('#splashHeadline').text_content()=='Convert digital into VIRTUAL film'
+    assert page.evaluate("[...document.querySelectorAll('#splashHeadline img')].length===2 && [...document.querySelectorAll('#splashHeadline img')].every(el=>el.complete && el.naturalWidth>800)")
     assert page.locator('.splashCopy p').text_content()=='More than a filter, a physics simulation'
     assert page.locator('#filmGate').is_hidden() and page.evaluate('!lab && !source')
     assert not page.locator('.sponsorLine:visible').count()

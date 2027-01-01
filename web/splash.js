@@ -95,4 +95,5 @@ function welcome(startEditor){
  },{passive:false});
  draw(.5);
  if(!motion.matches)frame=requestAnimationFrame(animate);
+ filmTour({pause:stop,enter:close});
 }

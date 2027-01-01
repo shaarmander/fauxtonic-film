@@ -1,0 +1,75 @@
+<div id="tour" tabindex="-1" role="region" aria-label="How Fauxtonic Film works" hidden>
+ <div class="tourBar">
+  <button id="tourBack"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back</button>
+  <div class="brand"><span class="studio-mark"></span><span>Fauxtonic <b>Film</b></span></div>
+  <button id="tourStart" class="accent">Let's go</button>
+  <i></i>
+ </div>
+ <div id="tourPath">
+  <div class="tourPin">
+   <div class="tourDrawing">
+    <img hidden id="tourNeg" src="__tourNegative__" alt="">
+    <img hidden id="tourPositive" src="__tourPrint__" alt="">
+    <canvas id="tourArt" aria-hidden="true"></canvas>
+    <div class="tourCounter"><span id="tourCount"></span><span id="tourCaption"></span></div>
+   </div>
+  </div>
+  <div id="tourStory">
+   <div data-tag="Digital image" data-number="640 × 427 px">
+    <span>How it works</span>
+    <h1>From pixels <br>to silver</h1>
+    <p>Start with a digital photograph. Each pixel tells us how much light to send into the film at that spot. Follow the light from the launch pad into a virtual roll of HP5 Plus.</p>
+    <button id="tourNext">Scroll through the film <svg viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></button>
+   </div>
+   <div data-tag="Protective gelatin" data-number="1.15 µm">
+    <span>Layer 01 / 07</span><h2>The first surface</h2>
+    <p>A transparent coat shields the emulsion. Some light reflects off the surface. The rest enters the gelatin, where it can change direction before reaching a grain.</p>
+    <small>Expanded illustration of our seven-layer model. Coating thicknesses are estimates.</small>
+   </div>
+   <div data-tag="Silver halide" data-number="12.5 µm">
+    <span>Layer 02 / 07</span><h2>Light leaves a trace</h2>
+    <p>Crystals of different sizes sit at different depths. Absorbed photons can leave tiny clusters of silver. Together they hold a hidden picture called the latent image.</p>
+    <small>In the HP5 lab, each grain has its own position, diameter and exposure history.</small>
+   </div>
+   <div data-tag="Front adhesion" data-number="0.23 µm">
+    <span>Layer 03 / 07</span><h2>A clear bond</h2>
+    <p>A thin coating holds the emulsion to the plastic below. Its refractive index is close to its neighbors, so very little light reflects at this boundary.</p>
+   </div>
+   <div data-tag="Acetate base" data-number="125 µm">
+    <span>Layer 04 / 07</span><h2>The film’s backbone</h2>
+    <p>The base carries the image through the camera and the developing bath. Light that gets this far can travel sideways before returning toward the emulsion.</p>
+    <small>Ilford specifies a 125 µm acetate base for 35 mm HP5 Plus. The drawing exaggerates the thin coatings.</small>
+   </div>
+   <div data-tag="Rear adhesion" data-number="0.23 µm">
+    <span>Layer 05 / 07</span><h2>Under the base</h2>
+    <p>A second bond holds the rear coatings in place. A ray crossing it can split into reflected and transmitted light. A clear, well-matched bond has little effect on the picture.</p>
+   </div>
+   <div data-tag="Anti-curl backing" data-number="5.2 µm">
+    <span>Layer 06 / 07</span><h2>Keeping film flat</h2>
+    <p>Gelatin swells when wet and shrinks as it dries. A backing coat helps balance that pull. The lab estimates how much the strip would bend if released from its flat holder.</p>
+   </div>
+   <div data-tag="Anti-halation" data-number="1.6 µm">
+    <span>Layer 07 / 07</span><h2>Catch stray light</h2>
+    <p>Light that returns from the back can expose nearby grains and spread a glow around bright lamps. An absorbing layer reduces that second exposure.</p>
+    <small>For 35 mm HP5, this represents the absorbing effect. The exact factory coating recipe is unknown.</small>
+   </div>
+   <div data-tag="Development" data-number="Silver forms">
+    <span>Darkroom / 01</span><h2>The image appears</h2>
+    <p>Developer moves through swollen gelatin and reacts at exposed crystals. More metallic silver forms where more light struck. That’s why the brightest parts of the rocket turn dark on the negative.</p>
+   </div>
+   <div data-tag="Fixing" data-number="Silver remains">
+    <span>Darkroom / 02</span><h2>Clear the film</h2>
+    <p>Fixer dissolves the remaining undeveloped silver halide. Metallic silver stays in the emulsion. The clear areas now let more light through than the dense ones.</p>
+   </div>
+   <div data-tag="Optical scan" data-number="Transmitted light">
+    <span>Readout / 01</span><h2>Read the negative</h2>
+    <p>The scanner shines light through the developed film. Its aperture spreads each point of light, and each detector pixel gathers light across its area. Inverting that signal brings back the bright lamps.</p>
+   </div>
+   <div data-tag="Virtual film" data-number="HP5 Plus">
+    <span>Readout / 02</span><h2>Back to the pad</h2>
+    <p>This example uses the HP5 preview negative and optical scanner. Choose HP5 Plus and open its physics lab to trace all seven layers on your own photo.</p>
+    <button class="accent" id="tourHP5">Try HP5 Plus <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+   </div>
+  </div>
+ </div>
+</div>

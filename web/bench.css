@@ -1,0 +1,31 @@
+#scanExplain,#hpLab small{display:block;font-size:13px;color:var(--muted);line-height:1.46;margin-top:8px}
+#hp5Open{margin-top:14px;width:100%;color:var(--accent);border-color:#876d99}
+#hpLab [hidden],#hp5Open[hidden]{display:none!important}
+#hpLab{width:min(830px,96vw);max-height:94dvh;padding:clamp(14px,3vw,26px);overscroll-behavior:contain;scrollbar-width:thin}
+#hpLab .caps{color:var(--accent);margin-bottom:6px}
+#hpLab h2{font-size:clamp(26px,4vw,34px);line-height:1.1}
+#hpLab p{color:#cec8d2;margin:10px 0 16px}
+.hpLayout{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,1.58fr);gap:24px}
+#hpLab .segments{width:100%;display:flex}
+#hpLab .segments button{flex:1;padding:7px;font-size:13px}
+#hpLab select{width:100%}
+.hpTarget,#hpResult{display:flex;align-items:center;justify-content:center;background:#110f14;border-radius:9px;overflow:hidden}
+.hpTarget{margin-top:12px}
+#hpMap{display:block;max-height:205px;max-width:100%;cursor:crosshair;outline-offset:-3px;touch-action:none}
+#hpCoord{min-height:1.4em}
+#hpRun,#hpStop,#hpSave{width:100%;margin-top:14px}
+#hpLab progress{display:block;width:100%;margin-top:12px;accent-color:var(--accent);height:10px}
+#hpResult{width:100%;aspect-ratio:1;color:#c8b1d8;text-align:center;line-height:1.6;font-size:14px}
+#hpScan{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#hpViews{margin-top:12px}
+#hpReadout{min-height:2.92em}
+#hpLab .hpCheck{display:flex;align-items:center;gap:8px;color:var(--paper)}
+#hpCache{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0}
+#hpClear{color:var(--accent);font-size:12px;margin-top:4px;padding:5px 0}
+#hpTotals{margin:18px 0;color:var(--accent);font:13px/1.65 var(--mono)}
+#hpLab table{width:100%;border-collapse:collapse;font-size:clamp(11px,2.9vw,14px);text-align:right;font-variant-numeric:tabular-nums}
+#hpLab :is(td,th){padding:8px 2px;border-bottom:1px solid var(--line)}
+#hpLab th{font-weight:600;color:#c9abde}
+#hpLab :is(td,th):first-child{text-align:left}
+#hpLab .hpNote{border-top:1px solid var(--line);padding-top:14px;font-size:12px;margin:17px 0 0;color:#b3a6bf}
+@media(max-width:600px){.hpLayout{grid-template-columns:minmax(0,1fr);gap:16px}#hpMap{max-height:156px}#hpLab{max-height:94dvh}#hpLab label{margin-top:10px}}

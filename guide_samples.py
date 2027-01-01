@@ -18,7 +18,7 @@ def main():
                 settings={...defaults,stock};
                 if(id==='daylight400'){
                     settings={...defaults,stock,format:36,ev:-.5,warmth:77,grain:250,time:6.5,halo:166,
-                              agitation:100,diffusion:51,seed:39427};
+                              agitation:100,diffusion:51,seed:39427,physicalScan:1};
                     await render();
                     lab.scan(settings,0,[0,0,1,1],1440,961);
                     return canvas.toDataURL('image/webp',.945)
@@ -38,6 +38,17 @@ def main():
                     return canvas.toDataURL('image/webp',.99)
                 }""")
                 Path('web/grainDetail.webp').write_bytes(b64decode(detail.split(',')[1]))
+        # Two registered plates for the scroll-driven HP5 cutaway.
+        plates=page.evaluate("""async()=>{
+            settings={...defaults,stock:stockList.findIndex(s=>s.id==='hp5plus'),physicalScan:1};
+            await render();
+            return [0,1].map(k=>{
+                lab.scan(settings,k,[0,0,1,1],1200,801);
+                return canvas.toDataURL('image/webp',.93).split(',')[1];
+            });
+        }""")
+        for name,plate in zip(('tourPrint','tourNegative'),plates):
+            Path('web',name+'.webp').write_bytes(b64decode(plate))
         browser.close()
 
 if __name__=='__main__':main()

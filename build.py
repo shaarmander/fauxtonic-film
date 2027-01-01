@@ -81,7 +81,9 @@ def scanner(stock):
     jac=(read(mid+np.eye(3)[::-1]*.01)-read(mid))/.01
     neutral=read(np.ones((256,3))*np.linspace(0,4,256)[:,None])
     inv=np.linalg.inv(jac/jac.sum(axis=0))
-    return {'base':base.tolist(),'inverse':inv.ravel().tolist(),'neutral':neutral.tolist(),
+    return {'samples':dict(wavelength=m.lam_nm.tolist(),dyes=m.dye_spectra.tolist(),
+                           support=m.mask_density.tolist(),response=coeff.tolist()),
+        'base':base.tolist(),'inverse':inv.ravel().tolist(),'neutral':neutral.tolist(),
         'size':n,'volume':enc(table.astype('<f2').tobytes())}
 def build():
     wasm=Path('trace/target/wasm32-unknown-unknown/release/silver_trace.wasm')
@@ -105,19 +107,21 @@ def build():
         'worker':worker,'rng':rng,'credits':credits,'traceWorker':jsfile('web/traceWorker.js')}
     for key,file in [('rocket','Falcon 9 v1.1 - DSCOVR.jpg'),('astronaut','astronaut.png')]:
         assets[key]=enc(Path('web',file).read_bytes())
-    code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'+jsfile('web/lens.js')+'\n'+jsfile('web/pipeline.js')+'\n'+jsfile('web/film-model.js')+'\n'+jsfile('web/splash.js')+'\n'+jsfile('web/films.js')+'\n'+jsfile('web/app.js')
+    modules=('lens','pipeline','physical-scanner','hp5','film-model','splash','films',
+             'how','frame','bench','app')
+    code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'
+    code+='\n'.join(jsfile('web/'+m+'.js') for m in modules)
+    html=html.replace('<!--TOUR-->',jsfile('web/how.html')).replace('<!--BENCH-->',jsfile('web/bench.html'))
     html=html.replace('<!--FILMS-->',jsfile('web/films.html'))
     html=html.replace('<!--SPLASH-->',jsfile('web/splash.html')).replace('__digital__','data:image/jpeg;base64,'+assets['rocket'])
     html=html.replace('<!--FIELDGUIDE-->',jsfile('web/guide.html'))
-    for name in ('portra400','cinestill800t','hp5plus','daylight400','grainDetail'):
+    for name in ('digital-blocks','film-crystals','tourPrint','tourNegative','portra400','cinestill800t','hp5plus','daylight400','grainDetail'):
         html=html.replace('__'+name+'__','data:image/webp;base64,'+enc(Path('web',name+'.webp').read_bytes()))
-    html=html.replace('/*STYLE*/',jsfile('web/style.css')+'\n'+jsfile('web/films.css')+'\n'+jsfile('web/splash.css')).replace('/*SCRIPT*/',code)
+    html=html.replace('/*STYLE*/',jsfile('web/style.css')+'\n'+jsfile('web/films.css')+'\n'+jsfile('web/splash.css')+'\n'+jsfile('web/how.css')+'\n'+jsfile('web/bench.css')).replace('/*SCRIPT*/',code)
     for font in ('BarlowCondensed-SemiBold','DMSans-Regular'):
         data = enc(Path('web',font+'.ttf').read_bytes())
         html = html.replace(f'url("{font}.ttf")',f'url("data:font/ttf;base64,{data}")')
     html=html.replace('url("MobiCat-Ink.woff2")','url("data:font/woff2;base64,'+enc(Path('web/MobiCat-Ink.woff2').read_bytes())+'")')
-    for icon in ('film','camera'):
-        html=html.replace('__'+icon+'_icon__','data:image/png;base64,'+enc(Path('web',icon+'-icon.png').read_bytes()))
     # A single source for the desktop, mobile, About and offline tab artwork.
     logo='data:image/png;base64,'+enc(Path('web/mobicat.png').read_bytes())
     tab=jsfile('web/mobicat-tab.svg').replace('href="mobicat.png"',f'href="{logo}"')

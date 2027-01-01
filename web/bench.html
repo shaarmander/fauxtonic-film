@@ -1,0 +1,41 @@
+<dialog id="hpLab" aria-labelledby="hpTitle">
+ <div class="head"><div><div class="caps">Ilford HP5 Plus · Experimental</div><h2 id="hpTitle">Seven-layer physics lab</h2></div><button class="close" aria-label="Close lab" data-icon="x"></button></div>
+ <p>Trace light, grow silver and fix the film on this device. The lab starts from your original photo and uses your exposure, storage and development settings. It leaves the preview negative unchanged.</p>
+ <div class="hpLayout">
+  <div class="hpOptions">
+   <div class="segments" id="hpArea"><button data-val="0" class="on">Detail</button><button data-val="1">Whole frame</button></div>
+   <div id="hpDetail">
+    <div class="hpTarget"><canvas id="hpMap" width="480" height="320" tabindex="0" role="application" aria-label="Select region with arrow keys or tap on the image"></canvas></div>
+    <small id="hpCoord"></small>
+    <label for="hpWidth">Width on film</label>
+    <select id="hpWidth"><option value="64">64 µm</option><option selected value="128">128 µm</option><option value="256">256 µm</option><option value="512">512 µm</option></select>
+   </div>
+   <div id="hpFrame" hidden>
+    <p id="hpEstimate"></p>
+    <p>Allow hours or days. Keep this tab open and your device awake. Closing the lab stops the run.</p>
+    <label class="hpCheck"><input type="checkbox" id="hpCache">Save finished tiles on this device</label>
+    <small>Tiles contain image data. To resume, reopen the same photo with the same settings and check this box. Browser storage can be cleared or evicted.</small>
+    <button id="hpClear">Delete all saved HP5 tiles</button>
+   </div>
+   <label for="hpSamples">Light sampling</label>
+   <select id="hpSamples"><option value="1">1× · Standard</option><option value="4">4× · Finer</option><option value="16">16× · Finest</option></select>
+   <button id="hpRun" class="accent">Simulate detail</button>
+   <button id="hpStop" class="outline" hidden>Stop</button>
+   <progress id="hpProgress" value="0" max="1" hidden></progress>
+   <small id="hpStatus" role="status"></small>
+  </div>
+  <div class="hpView">
+   <div id="hpResult"><span id="hpPlaceholder">Choose a spot on the photo.<br>Simulate it to inspect the grains.</span><canvas id="hpScan" hidden></canvas></div>
+   <div id="hpViews" class="segments"><button data-val="0">Silver</button><button data-val="1">Negative</button><button data-val="2">Positive</button></div>
+   <small id="hpReadout"></small>
+   <button id="hpSave" class="outline" data-icon="download" disabled>Save PNG</button>
+  </div>
+ </div>
+ <div id="hpStats" hidden>
+  <div id="hpTotals"></div>
+  <table><thead><tr><th>Layer</th><th>Dry µm</th><th>Wet µm</th><th title="Refractive index">Index</th><th>Absorbed</th></tr></thead><tbody id="hpLayers"></tbody></table>
+  <p id="hpEnergy"></p>
+  <button id="hpReport" class="outline" data-icon="download">Save measurements</button>
+ </div>
+ <p class="hpNote">A model of HP5 Plus with estimated coatings and chemistry. The lab uses individual grain positions, three spectral bands and a numerical diffusion grid. The scan uses a square aperture. Grain scale, print controls and the fast scanner apply only to the preview.</p>
+</dialog>

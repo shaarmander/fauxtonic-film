@@ -8,7 +8,9 @@
 
 Open the local copy of [docs/index.html](docs/index.html) in Chrome or Edge with hardware acceleration enabled. Processing happens locally. The application needs no account or installation. A desktop GPU with WebGL 2 and floating-point render targets is recommended.
 
-Drag the line across the launch photograph to compare it with the Daylight 400 print. The inset marks a patch on the rocket and shows the original pixels beside a magnified scan of the same negative. Use the arrow keys, Home and End for keyboard control. The sweep stops on interaction and respects reduced motion.
+Drag the line across the launch photograph to compare it with the optical scan of the Daylight 400 print. The inset marks a patch on the rocket and shows the original pixels beside a magnified scan of the same negative. Use the arrow keys, Home and End for keyboard control. The sweep stops on interaction and respects reduced motion.
+
+[How it works](https://film.mobicat.club/#how-it-works) opens a scrollable HP5 Plus cutaway. Follow the rocket through seven material roles, development, fixing and a scan. The end plates are registered renderings from the ordinary preview negative. The drawings exaggerate the thinner coatings.
 
 Press **Let's go** to choose film. Turn the 3D cartridge by dragging, use the arrows to switch, or search all 44 stocks. **Choose photo** opens a local file. **Try a sample** loads the rocket. **Films** reopens the turntable without losing your current photo. The cartridges use custom graphics to identify profiles. They share a 35 mm display model even for formats sold in other packaging.
 
@@ -19,6 +21,18 @@ Open **Film age** to adjust years of storage before exposure, temperature and in
 The file picker reads images directly on this device. The page embeds its fonts, 3D models, WASM decoders and samples. No photo, negative or recipe is submitted to a server. A browser requests the app page when visiting a hosted copy. The only file sent to a system share target is the exported scan you choose to share. [Roadmap](ROADMAP.md)
 
 Press **G** for grain zoom, **M** to inspect a crystal, **C** to compare, and **0** to return to the full frame. Use **Save negative** to keep the developed result or **Export** for an image.
+
+## Two ways to scan a negative
+
+Choose **Optical** in the darkroom to model the aperture and finite detector area in transmitted light. It reads the same stored activation masks as **Fast**, the default for instant feedback. Slides use the fast readout. See [scanner model and tests](SCANNER.md).
+
+## HP5 physics lab
+
+Select **Ilford HP5 Plus**, load a source image, and open **HP5 physics lab**. Pick a point and run **Simulate detail**. Tap the silver view for individual grain measurements, compare negative and positive scans, and save a PNG or a JSON report. The lab starts from the decoded linear image, including any import scaling, with the current storage, exposure and development settings. The preview's grain scale and print controls do not change the lab. Reopening a preview negative or choosing a studio lens disables the lab.
+
+**Whole frame** runs the same slow solver across the entire picture. It can take hours or days. For recovery, check **Save finished tiles on this device** before starting. Reopen the same source with the same settings, seed and sampling in the same browser and origin. Check the box again and run the job to resume. Closing the tab or stopping a run discards unfinished tiles. Saved tiles contain image data and stay in local IndexedDB until you delete them or the browser evicts them. Save the finished scan separately.
+
+The [seven-role HP5 model](HP5.md) simulates three spectral bands, volumetric transport, exposure of individual grains, reaction and diffusion, fixing, washing and optical readout. Several coating and chemistry inputs are estimates. The simulator has yet to be calibrated against measured negatives.
 
 ## Film guide and sponsorship
 

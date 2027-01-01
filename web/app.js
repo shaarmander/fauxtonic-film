@@ -37,7 +37,7 @@ const controls=[
 ];
 const stops=[2.8,4,5.6,8,11,16,22];
 const lensDefaults={lens:0,aperture:5.6};
-const defaults={stock:0,seed:17461,format:36,ei:0,developer:0,...lensDefaults};
+const defaults={physicalScan:0,stock:0,seed:17461,format:36,ei:0,developer:0,...lensDefaults};
 $('chemistry').insertAdjacentHTML('beforeend','<div id="developerMode"><label for="developer">Developer</label><select id="developer"><option value="0">Balanced</option><option value="1">Fine grain</option><option value="-1">High acutance</option></select></div>');
 $('developer').onchange=e=>{settings.developer=+e.target.value;refresh();queue()};
 for(const b of $('agePresets').children)b.onclick=()=>{settings.storageTemp=+b.dataset.temp;refresh();queue()};
@@ -166,6 +166,12 @@ function refresh(){
  const s=settings,st=stockList[s.stock];
  $('after').textContent=['Virtual film',st.reversal?'Slide':'Negative','Developer','Silver'][view];
  showStorage(s,st);
+ active('scannerType',st.reversal?0:s.physicalScan);
+ $('scannerType').lastElementChild.disabled=!!st.reversal;
+ $('scanExplain').textContent=st.reversal?'Slides use the fast scanner.':s.physicalScan?
+   'Optical scan · Finite aperture and pixel area. Allow extra time for large scans.':
+   'Optical mode scans transmitted light through a finite aperture.';
+ $('hp5Open').hidden=st.id!=='hp5plus'||!!lab?.frozen||!!s.lens;
  $('lensPanel').hidden=!films.studio;
  showOptics(s);
  $('stock').value=s.stock;$('desc').textContent=st.desc;$('chip').style.setProperty('--chip',st.hue);
@@ -332,6 +338,7 @@ const stockPicker=(()=>{
  };
  return {init,describe,open};
 })();
+for(const b of $('scannerType').children)b.onclick=()=>{settings.physicalScan=+b.dataset.val;refresh();queue()};
 for(const b of $('formats').children)b.onclick=()=>{settings.format=+b.dataset.val;refresh();queue()};
 for(const b of $('views').children)b.onclick=()=>setView(+b.dataset.val);
 $('reset').onclick=()=>{if(films.active){films.setup(settings.stock);setView(0);return}settings=lab.frozen?{...settings,contrast:100,color:100,lift:0}:{...defaults};setView(0)};
@@ -549,6 +556,11 @@ function queue(){
  queued=true;
  requestAnimationFrame(()=>{queued=false;if(!busy)render().catch(fail)});
 }
+// Keep a yielding optical scan exclusive until its GPU tiles are released.
+let pendingScan=null;
+async function finishScan(){
+ if(pendingScan)await pendingScan.catch(()=>{});
+}
 async function render(){
  if(!source)return;
  const id=++token,s={...settings},st=stockList[s.stock];
@@ -556,8 +568,21 @@ async function render(){
  const cal=lab.frozen?null:await calibration(st);
  if(id!==token)return;
  stats=cal;
+ if(pendingScan)await finishScan();
+ if(id!==token)return;
  lab.setup(s,cal);
- lab.scan(s,view,viewport,screenW,screenH);histogram();frameId++;
+ if(s.physicalScan&&view<2&&!st.reversal){
+   message('Scanning transmitted light…');
+   const running=lab.scan(s,view,viewport,screenW,screenH,fraction=>{
+     if(id!==token)throw new DOMException('Interrupted','AbortError');
+     message('Optical scan · '+Math.round(fraction*100)+'%');
+   });
+   pendingScan=running;
+   try{await running}catch(err){if(err.name==='AbortError')return;throw err}
+   finally{if(pendingScan===running)pendingScan=null}
+   if(id!==token)return;
+ }else lab.scan(s,view,viewport,screenW,screenH);
+ histogram();frameId++;
  const label=['Virtual film',st.reversal?'Slide':'Negative','Developer','Silver'][view];
  if($('after').textContent!==label){$('after').textContent=label;divider(split)}
  const n=lab.nx*lab.ny*16*(st.mono?1:3);
@@ -658,13 +683,13 @@ function withProfile(s){
     stockList.findIndex(x=>x.id===s.stockId);
  if(idx<0 || (s.emulsionVersion!==undefined&&s.emulsionVersion!==1))return null;
  if(s.lensVersion!==undefined&&s.lensVersion!==1)return null;
- return {age:0,storageTemp:21,humidity:45,coating:100,ei:0,developer:0,...lensDefaults,...s,stock:idx};
+ return {physicalScan:0,age:0,storageTemp:21,humidity:45,coating:100,ei:0,developer:0,...lensDefaults,...s,stock:idx};
 }
 function savedSettings(){
  return {...safeSettings(settings),stockId:stockList[settings.stock].id,emulsionVersion:1,lensVersion:1};
 }
 function validSettings(s){
- return !!s&&[36,56,120].includes(s.format)&&Number.isInteger(s.stock)&&!!stockList[s.stock]&&meterIndices.includes(s.ei)&&[-1,0,1].includes(s.developer)&&
+ return !!s&&[0,1].includes(s.physicalScan)&&[36,56,120].includes(s.format)&&Number.isInteger(s.stock)&&!!stockList[s.stock]&&meterIndices.includes(s.ei)&&[-1,0,1].includes(s.developer)&&
     Number.isInteger(s.lens)&&!!lensList[s.lens]&&stops.includes(s.aperture)&&
     Number.isInteger(s.seed)&&s.seed>0&&s.seed<=999999&&
     controls.every(([k,,lo,hi])=>Number.isFinite(s[k])&&s[k]>=lo&&s[k]<=hi);
@@ -735,7 +760,7 @@ $('archive').onclick=async()=>{
  if(busy||!source)return;
  lock(true);message('Saving developed grains…');token++;
  try{
-   await later();await ensureNegative();
+   await later();await finishScan();await ensureNegative();
    const file=freezeNegative();
    download(file,source.name+' - '+stockList[settings.stock].name+'.silver');
    message('Saved negative · '+Math.ceil(file.size/1e6)+' MB',2700);
@@ -754,7 +779,7 @@ async function load(file){
  films.pending(reading);lock(true);selectPoint(false);token++;message(reading);
  let next;
  try{
-   await later();
+   await later();await finishScan();
    if(typeof file!=='string'&&/\.silver$/i.test(file.name)){
       next=await thaw(file);preview=next.preview;view=0;rememberOriginal(null);
    }else{
@@ -787,9 +812,9 @@ for(let id of ['rocket','astronaut']){
 }
 $('chart').prepend(document.createElement('i'));
 all('.thumb').forEach(b=>b.onclick=()=>load(b.id));
-window.ondragover=e=>{e.preventDefault();if(lab)document.body.classList.add('drag')};
+window.ondragover=e=>{e.preventDefault();if(lab&&!document.querySelector("dialog[open]"))document.body.classList.add('drag')};
 window.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('drag')};
-window.ondrop=e=>{e.preventDefault();document.body.classList.remove('drag');if(lab&&e.dataTransfer.files[0])load(e.dataTransfer.files[0])};
+window.ondrop=e=>{e.preventDefault();document.body.classList.remove('drag');if(lab&&!document.querySelector("dialog[open]")&&e.dataTransfer.files[0])load(e.dataTransfer.files[0])};
 function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
@@ -845,7 +870,11 @@ async function encodeScan(){
  lock(true);token++;
  for(const item of exportDialog.querySelectorAll('select'))item.disabled=true;
  try{
-   await later();await ensureNegative();lab.scan(settings,v,rect,w,h);
+   await later();await finishScan();await ensureNegative();
+   await lab.scan(settings,v,rect,w,h,fraction=>{
+     const text='Optical scan · '+Math.round(fraction*100)+'%';
+     if(exportDialog.open)$('shareNote').textContent=text;else message(text);
+   });
    const blob=fmt==='png'?await new Promise(r=>canvas.toBlob(r,'image/png')):
      tiff32(lab.pixels(lab.output,lab.w,lab.h),lab.w,lab.h);
    if(!blob)throw Error('Could not encode scan. Try a smaller resolution.');
@@ -1006,4 +1035,5 @@ async function start(){
    if(!picking)await load('rocket');
  }catch(e){films.failed(e);fail(e)}
 }
+initializeBench();
 welcome(start);
