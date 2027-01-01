@@ -1,6 +1,6 @@
 # From a photograph to a physical film stack
 
-**Implementation update.** The [optical scanner](SCANNER.md) is available for preview negatives. The [HP5 Plus lab](HP5.md) now models all seven material roles, with detail and whole-frame runs. Several dimensions, the 35 mm rear absorber, grain distributions and reaction constants remain hypotheses. The color reference stack and experimental validation remain open. The table below records the original preview baseline and the checks still needed.
+**Implementation update.** The [optical scanner](SCANNER.md) is the default on new preview negatives. The [HP5 Plus lab](HP5.md) now models all seven material roles, with detail and whole-frame runs. Several dimensions, the 35 mm rear absorber, grain distributions and reaction constants remain hypotheses. The [Portra 400 lab](PORTRA.md) now includes a 19-layer color model. [GPU acceleration](GPU.md) covers color projection and both labs’ scanners. Experimental validation remains open. The table below records the original preview baseline and the checks still needed.
 
 ## Preview baseline
 
@@ -16,7 +16,7 @@ The drawing is one possible black-and-white construction. This table follows the
 | Anti-curl backing | Missing | Balance stresses as gelatin absorbs water and dries. Predict curvature against humidity. Apply local defocus only if the scanner permits the film to bow. |
 | Anti-halation coat | Partial | Implement wavelength-dependent absorption in its actual location and its removal or clearing during the correct process. Measure the halo around a small bright source with the coat present and absent. |
 
-The current build integrates wavelength-dependent exposure into matrices in `film_sim/spectral.py` and `build.py`. It includes the yellow filter, support losses and one reflected path. The WebGL engine uses those matrices, a spatial blur for returning light, and fixed grain masks. Its developer diffuses sideways with a shared bath. There is no continuous through-thickness chemical transport. A depth coordinate in the microscope does not mean that a ray traversed that depth.
+The ordinary preview integrates wavelength-dependent exposure into matrices in `film_sim/spectral.py` and `build.py`. It includes the yellow filter, support losses and one reflected path. The WebGL engine uses those matrices, a spatial blur for returning light, and fixed grain masks. Its developer diffuses sideways with a shared bath. There is no continuous through-thickness chemical transport. A depth coordinate in the microscope does not mean that a ray traversed that depth.
 
 ## Why the print shows RGB speckles
 
@@ -24,7 +24,8 @@ A constant gray field produced strong red–green differences without a lens. On
 
 | Scan of the same patch | R−G spread |
 | --- | ---: |
-| Current print | 77.71 |
+| Fast print | 77.71 |
+| Optical print | 28.97 |
 | Suppress faceted core in the color view | 77.71 |
 | Set saturation to unity | 76.95 |
 | Bypass the inverse color-mixing matrix | 57.68 |
@@ -79,7 +80,7 @@ Compute differential shrinkage, bending and scanner hold-down at the scale of th
 
 ## Processing budget and persistence
 
-The current Portra 400 profile assumes 6.4 grains per µm² per record. The 35 mm simulation samples about 0.212 sites per µm² per record at default grain scale. This is roughly one representative site per 30 assumed grains. The physical density is itself an estimate.
+The ordinary Portra 400 preview assumes 6.4 grains per µm² per record. The 35 mm simulation samples about 0.212 sites per µm² per record at default grain scale. This is roughly one representative site per 30 assumed grains. The physical density is itself an estimate.
 
 A 36 × 24 mm frame at the profile density across three records implies **16.59 billion sites**. Even one activation bit per site costs 2.07 GB before chemistry. A hypothetical 16-byte site costs 265 GB. A 512 × 512 µm patch at that density contains about 5.03 million sites, or 81 MB at 16 bytes each before borders and working buffers. More color strata should subdivide the measured population, not silently multiply the same density.
 

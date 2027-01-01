@@ -92,6 +92,16 @@ const physicalScanner=(()=>{
       [2,1,0].flatMap(layer=>indices.map(i=>table.dyes[layer][i]));
    return {gain,direct};
  }
+ // Standardize the *print* grade with a simulated 18% gray exposure
+ // (print_reference.py). Finite-area transmission lowers apparent density
+ // most for small, opaque silver clumps. Never modify the measured negative.
+ const paperGrade={
+   silver400:1.373,doublex:1.067,tmax100:1.053,tmax400:1.054,trix400:1.103,
+   acros100ii:1.055,panf50:1.044,fp4plus:1.035,hp5plus:1.050,delta100:1.054,
+   delta400:1.045,delta3200:1.065,ortho80:1.046,sfx200:1.069,xp2super:1.020,
+   kentmere100:1.045,kentmere200:1.034,kentmere400:1.090,
+   fomapan100:1.058,fomapan200:1.055,fomapan400:1.081
+ };
  function sources(){
    // Reproject the existing developed masks. The color projection only has
    // dye clouds. The mono projection only has its developed clumps. No lens
@@ -212,6 +222,7 @@ void main(){
  o=vec4(value/sum,1.);
 }`;
    const output=frag+`
+uniform float grade;
 float paperValue(float d){
  return texture(cal,vec2((.5+1023.*clamp(d/4.,0.,1.))/1024.,.5)).a;
 }
@@ -224,7 +235,7 @@ void main(){
  // Invert the same spectral absorption matrix used by the detector.
  // The existing paper curve is deliberately downstream of this measurement.
  vec3 density=-log(max(T,vec3(1.e-7)))/2.302585093-gain;
- vec3 d=inverse(direct)*density;
+ vec3 d=inverse(direct)*density*grade;
  vec3 rgb=vec3(paperValue(d.r),paperValue(d.g),paperValue(d.b));
  rgb=mix(vec3(dot(rgb,vec3(.24,.68,.08))),rgb,sat);
  rgb=(rgb-.465)*contrast+.465+offset;
@@ -323,10 +334,10 @@ void main(){
        lab.pass(yPass,'psTile',{kernel:'psY',scan:'psRows'},y.params,x.n,y.n);
        g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,lab.tex.resolved);
        g.copyTexSubImage2D(g.TEXTURE_2D,0,x.i,y.i,0,0,x.n,y.n);
-       if(++done<total)yield done/total;
+       if(++done<total)yield {done,total,step};
      }
      lab.pass(output,'output',{scan:'resolved',cal:'cal'},{
-       ...optics,mode:view,contrast:s.contrast/100*(st.gamma||1),sat:st.sat*s.color/100,
+       ...optics,mode:view,grade:paperGrade[st.id]||1,contrast:s.contrast/100*(st.gamma||1),sat:st.sat*s.color/100,
        offset:s.lift*.003},w,h);
      lab.check();
    }finally{
@@ -357,18 +368,22 @@ void main(){
  }
  async function scanAsync(lab,s,view,rect,w,h,progress){
    const count=stockList[s.stock].density*lab.pitch**2/(16*stockParams(s).sizeFactor**2);
-   const batch=Math.max(1,Math.min(16,Math.floor(256/count)));
-   let submitted=0;
+   let batch=Math.max(1,Math.min(16,Math.floor(256/count)));
+   let submitted=0,tile,started=performance.now();
    progress?.(0);
-   for(const fraction of render(lab,s,view,rect,w,h)){
+   for(tile of render(lab,s,view,rect,w,h)){
      if(++submitted>=batch){
        await finishBatch(lab.g);
+       const now=performance.now(),ms=now-started;
+       if(ms<22)batch=Math.min(48,2*batch);
+       if(ms>65)batch=Math.max(1,Math.floor(batch/2));
+       started=now;
        // Throwing AbortError here also closes the generator and releases tiles.
-       progress?.(fraction);submitted=0;
+       progress?.(tile.done/tile.total,tile);submitted=0;
      }
    }
    await finishBatch(lab.g);
-   progress?.(1);
+   progress?.(1,tile?{...tile,done:tile.total}:{done:1,total:1});
  }
- return {patch,scan,scanAsync};
+ return {patch,scan,scanAsync,weights,reach,mirror};
 })();

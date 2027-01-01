@@ -29,3 +29,55 @@
 #hpLab :is(td,th):first-child{text-align:left}
 #hpLab .hpNote{border-top:1px solid var(--line);padding-top:14px;font-size:12px;margin:17px 0 0;color:#b3a6bf}
 @media(max-width:600px){.hpLayout{grid-template-columns:minmax(0,1fr);gap:16px}#hpMap{max-height:156px}#hpLab{max-height:94dvh}#hpLab label{margin-top:10px}}
+
+#scanProgress:not([hidden]){z-index:9;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:min(345px,95%);background:#1e1926f7;border:1px solid #55445e;box-shadow:0 8px 24px #08040f77;border-radius:11px;padding:11px 14px;color:var(--paper);pointer-events:none}
+#scanProgress .row{justify-content:space-between;gap:8px}
+#scanProgress b{font-weight:500;font-size:14px}
+#scanUnits{font:13px var(--mono);color:var(--accent)}
+#scanBar{height:10px;display:block;margin:5px 0;width:100%}
+#scanInfo,#scanLog{font-size:12px;color:var(--muted)}
+#stage:has(#scanProgress:not([hidden])) :is(#compareHint,#message){display:none}
+#filmGate #scanProgress{position:fixed}
+#exportDialog #scanProgress:not([hidden]){position:static;width:100%;transform:none;margin:10px 0;box-shadow:none}
+#scanLog{margin-top:10px}
+#scanLog summary{color:var(--accent);cursor:pointer}
+#scanEvents{padding-left:17px;margin:8px 0 2px}
+#scanEvents li+li{margin-top:5px}
+
+#hpTrack{margin:13px 0 4px;font-variant-numeric:tabular-nums}
+#hpTrack .row{color:var(--accent);font:12px var(--mono);justify-content:space-between}
+#hpLab #hpProgress{margin:5px 0 6px;height:12px}
+#hpWorkers{font-size:12px;line-height:1.5}
+#hpWorkers div+div{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+#hpWorkers span{display:block;color:var(--muted)}
+#hpLive{padding:5%;width:100%;text-align:left}
+#hpNow{font:600 clamp(22px,4vw,32px)/1 var(--display);color:var(--paper)}
+#hpDetailInfo{font-size:13px;color:var(--muted);margin:10px 0 16px}
+#hpStepList{font-size:13px;display:grid;gap:4px}
+#hpStepList div{padding:4px 7px;border-left:2px solid var(--line);color:var(--muted)}
+#hpStepList .current{background:#382a43;color:var(--accent);border-left-color:var(--accent)}
+#hpHistory{margin-top:18px;background:#1b171f;color:var(--muted);padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:13px}
+#hpHistory summary{cursor:pointer;color:var(--accent)}
+#hpHistoryList{margin:0;padding:0 0 0 18px;columns:2;column-gap:32px}
+#hpHistoryList li{margin:3px 0;break-inside:avoid}
+#hpLab #hpDevices{margin:8px 0}
+@media(max-width:600px){#hpHistoryList{columns:1}#hpStepList{font-size:12px}#hpLive{padding:14px}#hpDetailInfo{margin:6px 0 9px}}
+
+#hpSetup{display:none}
+#hpLab.hpRunning .hpOptions{display:flex;flex-direction:column;justify-content:center;align-self:start;min-width:0}
+#hpLab.hpRunning .hpOptions>:not(#hpStop,#hpTrack,#hpStatus,#hpSetup,#hpProcess),#hpLab.hpRunning :is(#hpIntro,#hpViews,#hpSave){display:none}
+#hpLab.hpRunning #hpSetup{display:block;font-size:16px;color:var(--paper);margin-top:6px}
+#hpLab.hpRunning #hpStop{order:2}
+#hpLab.hpRunning #hpStatus{margin-top:0}
+#hpLab.hpRunning .hpLayout{margin-top:16px}
+#hpLab.hpRunning #hpReadout:empty{display:none}
+#hpLab #hpChemistry{font-size:13px;color:var(--paper)}
+#hpLab .hpOptions label{display:block;margin:10px 0 4px}
+#hpLab .hpOptions label.hpCheck{display:flex}
+#hpLab .hpOptions select{padding-block:7px}
+#hpLab .hpOptions,#hpLab .hpView{min-width:0}
+#hpLab #hpHistoryList,#hpStatus,#hpReadout{overflow-wrap:anywhere}
+#hpLab #hpTrack{background:#17141b;border-radius:9px;padding:12px;border:1px solid var(--line)}
+#hpLab.hpRunning #hpTrack{min-height:84px}
+@media(min-width:601px){#hpLab.hpRunning .hpOptions{position:sticky;top:0}}
+@media(max-width:600px){#hpLab.hpRunning #hpProcess{display:none}#hpLab.hpRunning .hpLayout{margin-top:8px}#hpLab .hpOptions select{font-size:16px}#hpLab #hpTrack{margin-top:9px}}

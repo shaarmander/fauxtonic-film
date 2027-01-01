@@ -38,6 +38,9 @@ python test_splash.py docs/index.html
 python test_hp5.py docs/index.html
 python test_scanner.py docs/index.html
 python test_lab.py --frame
+python test_portra.py docs/index.html
+python test_reference_gpu.py docs/index.html
+python test_color_lab.py --frame
 python test_tour.py
 python test_raw.py docs/index.html
 python test_films.py docs/index.html
@@ -67,8 +70,8 @@ Run `python test_raw.py docs/index.html` for a generated Bayer DNG ramp and corr
 Add brand-inspired profiles to `film_sim/catalog.py` and record the primary reference, any explicitly reported measurements, and the inference used in [STOCKS.md](STOCKS.md). Keep original indices and identifiers stable. Generate the bundle with `python build.py --rust` when changing the Rust calibration ABI. `test_stocks.py` runs the full stock list on one exposure wedge, compares the CPU and GPU mass of a sample cell, and checks controls, picker navigation, reopening and geometry. It runs offline in Chrome.
 
 
-## Optical scanner, HP5 and walkthrough
+## Optical scanner, reference labs and walkthrough
 
 The splash and walkthrough headings use the embedded MobiCat Ink font. The pixel lettering and unrolling film strip use inline SVG in `web/splash.html`. To refresh the photo comparison or walkthrough plates, build first, run `python guide_samples.py`, then build again. The `#how-it-works` route in `web/how.*` drives the projected stack and light front in `web/tour-art.js`. The guide generator runs `guide_loupe.js` on the bundled sample to refresh `web/loupe.json`. It records a small HP5 field around one exposed grain, with silver conversion and fixing curves for the corresponding chemical control volumes. The particle paths, facets and interface drawings are explanatory.
 
-The HP5 reference solver runs locally. Read HP5.md and SCANNER.md before changing the physical constants. The whole-frame runner lives in `web/frame.js`. Bump its checkpoint schema version or HP5.version after changes that affect numerical output. The optional `--frame` test runs several real tiles and verifies local resumption in an isolated browser profile. It never starts a full production-size job.
+HP5 and Portra 400 run locally. Read HP5.md, PORTRA.md, GPU.md and SCANNER.md before changing the physical constants. The two direct sample routes are `?lab=hp5` and `?lab=portra400`. The stages in web/progress.js are driven by worker events and detector progress. Keep their explanations synchronized with web/hp5.js, web/portra.js and web/reference-gpu.js. The whole-frame runner lives in `web/frame.js`. Bump its checkpoint schema version or the affected solver version after changes that affect numerical output. The optional `--frame` test runs several real tiles and verifies local resumption in an isolated browser profile. It never starts a full production-size job.

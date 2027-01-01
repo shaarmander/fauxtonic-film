@@ -37,7 +37,7 @@ const controls=[
 ];
 const stops=[2.8,4,5.6,8,11,16,22];
 const lensDefaults={lens:0,aperture:5.6};
-const defaults={physicalScan:0,stock:0,seed:17461,format:36,ei:0,developer:0,...lensDefaults};
+const defaults={physicalScan:1,stock:0,seed:17461,format:36,ei:0,developer:0,...lensDefaults};
 $('chemistry').insertAdjacentHTML('beforeend','<div id="developerMode"><label for="developer">Developer</label><select id="developer"><option value="0">Balanced</option><option value="1">Fine grain</option><option value="-1">High acutance</option></select></div>');
 $('developer').onchange=e=>{settings.developer=+e.target.value;refresh();queue()};
 for(const b of $('agePresets').children)b.onclick=()=>{settings.storageTemp=+b.dataset.temp;refresh();queue()};
@@ -70,7 +70,8 @@ function message(msg,delay=0){
  clearTimeout(timer);$('message').textContent=msg;
  if(delay)timer=setTimeout(()=>message(''),delay);
 }
-function fail(e){console.error(e);message(e.message||String(e),8000)}
+const scanProgress=previewProgress();
+function fail(e){scanProgress.clear();console.error(e);message(e.message||String(e),8000)}
 function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
 function lock(v){busy=v;for(const id of ['archive','save','open','reset','rocket','astronaut','chart','download','loupe','restore'])$(id).disabled=v;$('scroll').inert=v;$('views').inert=v}
 function active(seg,val){for(const el of $(seg).children){let on=+el.dataset.val===val;el.classList.toggle('on',on);el.setAttribute('aria-pressed',on)}}
@@ -169,9 +170,10 @@ function refresh(){
  active('scannerType',st.reversal?0:s.physicalScan);
  $('scannerType').lastElementChild.disabled=!!st.reversal;
  $('scanExplain').textContent=st.reversal?'Slides use the fast scanner.':s.physicalScan?
-   'Optical scan · Finite aperture and pixel area. Allow extra time for large scans.':
+   'Optical preview · Reads representative grains through a finite aperture. Large formats can take minutes.':
    'Optical mode scans transmitted light through a finite aperture.';
- $('hp5Open').hidden=st.id!=='hp5plus'||!!lab?.frozen||!!s.lens;
+ $('hp5Open').hidden=!['hp5plus','portra400'].includes(st.id)||!!lab?.frozen||!!s.lens;
+ $('labLabel').textContent=(st.id==='portra400'?'Portra 400':'HP5')+' physics lab';
  $('lensPanel').hidden=!films.studio;
  showOptics(s);
  $('stock').value=s.stock;$('desc').textContent=st.desc;$('chip').style.setProperty('--chip',st.hue);
@@ -557,38 +559,46 @@ function queue(){
  requestAnimationFrame(()=>{queued=false;if(!busy)render().catch(fail)});
 }
 // Keep a yielding optical scan exclusive until its GPU tiles are released.
-let pendingScan=null;
+let pendingScan=null,displayToken=-1;
 async function finishScan(){
  if(pendingScan)await pendingScan.catch(()=>{});
 }
-async function render(){
+async function render(task){
  if(!source)return;
- const id=++token,s={...settings},st=stockList[s.stock];
- if(!lab.frozen&&!traced[st.id])message('Tracing photons…');
- const cal=lab.frozen?null:await calibration(st);
- if(id!==token)return;
- stats=cal;
- if(pendingScan)await finishScan();
- if(id!==token)return;
- lab.setup(s,cal);
- if(s.physicalScan&&view<2&&!st.reversal){
-   message('Scanning transmitted light…');
-   const running=lab.scan(s,view,viewport,screenW,screenH,fraction=>{
-     if(id!==token)throw new DOMException('Interrupted','AbortError');
-     message('Optical scan · '+Math.round(fraction*100)+'%');
-   });
-   pendingScan=running;
-   try{await running}catch(err){if(err.name==='AbortError')return;throw err}
-   finally{if(pendingScan===running)pendingScan=null}
+ task??=scanProgress.start('Preview');
+ try{
+   const id=++token,s={...settings},st=stockList[s.stock];
+   if(!lab.frozen&&!traced[st.id])task.step('Tracing photons','Calibrating the stock response on this device');
+   const cal=lab.frozen?null:await calibration(st);
    if(id!==token)return;
- }else lab.scan(s,view,viewport,screenW,screenH);
- histogram();frameId++;
- const label=['Virtual film',st.reversal?'Slide':'Negative','Developer','Silver'][view];
- if($('after').textContent!==label){$('after').textContent=label;divider(split)}
- const n=lab.nx*lab.ny*16*(st.mono?1:3);
- $('traceInfo').textContent=n.toLocaleString()+' fixed sites · '+lab.pitch.toFixed(2)+' µm per 16-site cell. Zoom, pan and export scan this same negative.';
- $('grainZoom').textContent=zoom>60?'Fit frame':'Grain zoom';
- if(!marker)message('');
+   stats=cal;
+   if(pendingScan)await finishScan();
+   if(id!==token)return;
+   const revision=lab.revisions;
+   lab.setup(s,cal,task.step);
+   if(revision===lab.revisions)task.step('Reusing developed grains',lab.frozen?'Saved negative':'Unchanged exposure and development');
+   if(s.physicalScan&&view<2&&!st.reversal){
+     const running=lab.scan(s,view,viewport,screenW,screenH,(fraction,tile)=>{
+       if(id!==token)throw new DOMException('Interrupted','AbortError');
+       task.scan(fraction,tile);
+     });
+     pendingScan=running;
+     try{await running}catch(err){if(err.name==='AbortError')return;throw err}
+     finally{if(pendingScan===running)pendingScan=null}
+     if(id!==token)return;
+   }else{
+     task.step(['Fast print','Fast negative','Developer map','Silver map'][view],'WebGL 2');
+     lab.scan(s,view,viewport,screenW,screenH);
+   }
+   histogram();frameId++;displayToken=id;
+   const label=['Virtual film',st.reversal?'Slide':'Negative','Developer','Silver'][view];
+   if($('after').textContent!==label){$('after').textContent=label;divider(split)}
+   const n=lab.nx*lab.ny*16*(st.mono?1:3);
+   $('traceInfo').textContent=n.toLocaleString()+' fixed sites · '+lab.pitch.toFixed(2)+' µm per 16-site cell. Zoom, pan and export scan this same negative.';
+   $('grainZoom').textContent=zoom>60?'Fit frame':'Grain zoom';
+   if(!marker)message('');
+   task.end();
+ }finally{task.end(false)}
 }
 function wedge(){
  const c=document.createElement('canvas');c.width=1440;c.height=900;
@@ -776,7 +786,9 @@ async function ensureNegative(){
 async function load(file){
  if(busy||!lab)return;
  const reading=isRawFile(file)?'Developing RAW on this device…':'Opening on this device…';
- films.pending(reading);lock(true);selectPoint(false);token++;message(reading);
+ films.pending(reading);lock(true);selectPoint(false);token++;message('');
+ const job=scanProgress.start('Import',true);
+ job.step(reading,'Local file · No upload');
  let next;
  try{
    await later();await finishScan();
@@ -784,6 +796,8 @@ async function load(file){
       next=await thaw(file);preview=next.preview;view=0;rememberOriginal(null);
    }else{
       next=await decode(file);
+      job.step('Preparing linear light','Resampling the image and the halo field');
+      await later();
       const img=prepare(next,1600,reference);
       const halo=resample(img.lin,img.w,img.h,3,1,720);
       const full=Math.max(next.bitmap?.width||next.w,next.bitmap?.height||next.h);
@@ -800,7 +814,7 @@ async function load(file){
    all('.thumb').forEach(b=>b.classList.toggle('on',b.id===source.sample));
    if(stage.classList.contains('compare'))compare();
    lab.layer=-1;$('silverLayer').value=-1;
-   films.accept();frozenUI();refresh();fit();await render();films.ready();
+   films.accept();frozenUI();refresh();fit();await render(job);films.ready();
  }catch(e){films.failed(e);fail(e)}finally{$('filmGate').inert=false;lock(false)}
 }
 
@@ -867,14 +881,20 @@ function shareUI(visible,note=''){
 async function encodeScan(){
  const fmt=$('encoding').value,[w,h]=$('quality').value.split('x').map(Number),v=+$('outputType').value;
  const crop=$('area').value==='crop',rect=crop?viewport.slice():[0,0,1,1];
- lock(true);token++;
+ const fresh=displayToken===token&&lab.w===screenW&&lab.h===screenH;
+ lock(true);
+ const request=++token;
+ let restoreView;
+ const task=scanProgress.start('Export',true);
+ task.step('Preparing the negative',w+' × '+h+' px');
  for(const item of exportDialog.querySelectorAll('select'))item.disabled=true;
  try{
    await later();await finishScan();await ensureNegative();
-   await lab.scan(settings,v,rect,w,h,fraction=>{
-     const text='Optical scan · '+Math.round(fraction*100)+'%';
-     if(exportDialog.open)$('shareNote').textContent=text;else message(text);
-   });
+   if(fresh&&request===token&&w*h<20e6)restoreView=lab.holdPreview();
+   task.step('Reading the negative',w+' × '+h+' px');
+   await lab.scan(settings,v,rect,w,h,task.scan);
+   task.step('Encoding '+fmt.toUpperCase(),w+' × '+h+' px · On this device');
+   await later();
    const blob=fmt==='png'?await new Promise(r=>canvas.toBlob(r,'image/png')):
      tiff32(lab.pixels(lab.output,lab.w,lab.h),lab.w,lab.h);
    if(!blob)throw Error('Could not encode scan. Try a smaller resolution.');
@@ -882,7 +902,12 @@ async function encodeScan(){
      ['print',stockList[settings.stock].reversal?'slide':'negative','developer','silver'][v]+(crop?' crop':'')+'.'+fmt;
    return new File([blob],name,{type:blob.type});
  }finally{
-   try{await render()}finally{
+   task.end();
+   try{
+     restoreView?.();
+     if(restoreView&&request===token)displayToken=request;
+     else await render();
+   }finally{
      for(const item of exportDialog.querySelectorAll('select'))item.disabled=false;
      lock(false);
    }
@@ -1032,13 +1057,14 @@ async function start(){
    lab=new Lab(canvas);
    canvas.addEventListener('webglcontextlost',()=>message('GPU context lost. Reload to restart.'));
    await $('rocket').querySelector('img').decode();
-   if(hp5Example&&picking){
-     films.show(stockList.findIndex(st=>st.id==='hp5plus'));
+   if(exampleStock&&picking){
+     films.show(stockList.findIndex(st=>st.id===exampleStock));
      await load('rocket');
      if(source?.sample==='rocket'&&!$('hp5Open').hidden)openLab(ASSETS.tourPatch.center);
    }else if(!picking)await load('rocket');
  }catch(e){films.failed(e);fail(e)}
 }
-const hp5Example=new URLSearchParams(location.search).get('lab')==='hp5';
+const exampleQuery=new URLSearchParams(location.search).get('lab');
+const exampleStock=exampleQuery==='hp5'?'hp5plus':['portra','portra400'].includes(exampleQuery)?'portra400':'';
 const openLab=initializeBench();
 welcome(start);

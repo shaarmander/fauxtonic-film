@@ -108,7 +108,7 @@ def build():
         'tourPatch':json.loads(jsfile('web/loupe.json'))}
     for key,file in [('rocket','Falcon 9 v1.1 - DSCOVR.jpg'),('astronaut','astronaut.png')]:
         assets[key]=enc(Path('web',file).read_bytes())
-    modules=('lens','pipeline','physical-scanner','hp5','film-model','splash','films',
+    modules=('lens','pipeline','physical-scanner','reference-gpu','hp5','portra','progress','film-model','splash','films',
              'tour-art','how','frame','bench','app')
     code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'
     code+='\n'.join(jsfile('web/'+m+'.js') for m in modules)

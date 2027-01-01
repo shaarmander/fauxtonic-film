@@ -24,7 +24,17 @@ Press **G** for grain zoom, **M** to inspect a crystal, **C** to compare, and **
 
 ## Two ways to scan a negative
 
-Choose **Optical** in the darkroom to model the aperture and finite detector area in transmitted light. It reads the same stored activation masks as **Fast**, the default for instant feedback. Slides use the fast readout. See [scanner model and tests](SCANNER.md).
+**Optical** is the default for new negative prints and scans. It integrates transmitted light through the virtual aperture and over each detector pixel. **Fast** reads the same preview activation masks and remains available for quicker adjustments. Slides, Silver and Developer keep their existing readouts. A saved recipe keeps its scanner setting. Older recipes without this field open in Fast. See [scanner model and tests](SCANNER.md).
+
+**Last preview steps** shows how the latest view was calculated. The scan bar counts completed tiles after the graphics device signals completion. File decoding and encoding use an indeterminate bar. The preview represents many grains with a single activation decision. Use a physics lab for independent grain exposures and depth-dependent chemistry.
+
+## Portra 400 physics lab
+
+[Open the rocket in the Portra lab](https://film.mobicat.club/?lab=portra400). Press **Simulate detail** to run the marked 32 µm patch. With your own photo, select **Kodak Portra 400**, open the photo, then choose **Portra 400 physics lab** below Scanner. The result has three views. Tap **Dye clouds** to inspect the nearest simulated grain. Switch to **Negative** or **Positive** to inspect optical readouts. Save a PNG or a JSON report including layer measurements, energy and chemical budgets, device choices and elapsed time.
+
+The [experimental Portra model](PORTRA.md) has 19 material layers, including nine sensitive coatings. It tracks grain exposure, developer transport and oxidation, dye formation, bleaching, fixing and washing. The stack is an estimate pending validation with measured film. The [GPU path](GPU.md) accelerates dye projection and optical readout. Light transport and chemistry run in CPU workers. **CPU only** is available for comparisons, and **Auto** falls back to the CPU for unsupported reference stages. The app itself requires WebGL 2.
+
+Both labs show the current step, the processing device and active region. In whole-frame mode, each worker runs the same steps for its own tile. The bar estimates work from stage weights and tile counts. Simulated bath seconds refer to the chemistry. Elapsed time and the whole-frame estimate use the device clock. **Run details** keeps a list of the stages visited and any fallback reasons.
 
 ## HP5 physics lab
 
@@ -32,7 +42,9 @@ Choose **Optical** in the darkroom to model the aperture and finite detector are
 
 Select **Ilford HP5 Plus**, load a source image, and open **HP5 physics lab**. Pick a point and run **Simulate detail**. Tap the silver view for individual grain measurements, compare negative and positive scans, and save a PNG or a JSON report. The lab starts from the decoded linear image, including any import scaling, with the current storage, exposure and development settings. The preview's grain scale and print controls do not change the lab. Reopening a preview negative or choosing a studio lens disables the lab.
 
-**Whole frame** runs the same slow solver across the entire picture. It can take hours or days. For recovery, check **Save finished tiles on this device** before starting. Reopen the same source with the same settings, seed and sampling in the same browser and origin. Check the box again and run the job to resume. Closing the tab or stopping a run discards unfinished tiles. Saved tiles contain image data and stay in local IndexedDB until you delete them or the browser evicts them. Save the finished scan separately.
+## Whole-frame processing
+
+**Whole frame** runs the selected lab solver across the entire picture. It can take days. Try a small detail first. For recovery, check **Save finished tiles on this device** before starting. Reopen the same source with the same settings, seed, sampling and computation mode in the same browser and origin. Check the box again and run the job to resume. Closing the tab or stopping a run discards unfinished tiles. Saved tiles contain image data and stay in local IndexedDB until you delete them or the browser evicts them. Save the finished scan separately.
 
 The [seven-role HP5 model](HP5.md) simulates three spectral bands, volumetric transport, exposure of individual grains, reaction and diffusion, fixing, washing and optical readout. Several coating and chemistry inputs are estimates. The simulator has yet to be calibrated against measured negatives.
 

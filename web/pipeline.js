@@ -560,7 +560,7 @@ class Lab {
    this.alloc('latent',w/2,h/2);
    this.alloc('temp',w/2,h/2);
  }
- setup(s,stats){
+ setup(s,stats,report){
    if(this.frozen)return;
    const st=stockList[s.stock],sp=spectral.bands[st.band];
    if(this.key!==s.stock){
@@ -569,6 +569,7 @@ class Lab {
    }
    const shape=st.band+'-'+s.format+'-'+this.opticalInput(s);
    if(this.cache.shape!==shape){
+     report?.('Calculating backscatter','Light reflected by the film support');
      const h=this.lightField;
      this.alloc('halo',h.w,h.h,backing(h,sp,s.format));this.cache.shape=shape;
    }
@@ -590,12 +591,14 @@ class Lab {
    const devKey=JSON.stringify([exposureKey,s.time,s.agitation,s.diffusion,solvent]);
    this.pitch=s.format*1000/long;
    if(this.cache.exposure!==exposureKey){
+     report?.('Exposing the preview',st.mono?'One silver record':'Three color records');
      this.pass(0,'sites',{img:this.imaging,halo:'halo',curve:'curve'},params,w,h);
      this.pass(5,'latent',{sites:'sites'},params,w/2,h/2);
      this.cache.exposure=exposureKey;
      this.exposures=(this.exposures||0)+1;
    }
    if(this.cache.dev!==devKey){
+     report?.('Developing the preview','10 diffusion passes · WebGL 2');
      let a='bath',b='temp',g=this.g;
      this.target(a,w/2,h/2);g.clearColor(.3,.3,.3,1);g.clear(g.COLOR_BUFFER_BIT);
      for(let i=0;i<10;i++){
@@ -622,6 +625,22 @@ class Lab {
  check(){
    const g=this.g;
    if(g.isContextLost()||g.getError()!==g.NO_ERROR)throw Error('GPU render failed. Reload the page and try a smaller scan.');
+ }
+ // Keep a completed preview while exporting a separate scan. This avoids
+ // re-integrating the entire film a second time to redisplay the same view.
+ holdPreview(){
+   const {w,h,tex,g}=this,{resolved,output}=tex;
+   if(!output||!resolved||w*h>4e6)return null;
+   delete tex.output;delete tex.resolved;
+   this.w=this.h=0;
+   return ()=>{
+     if(tex.output)g.deleteTexture(tex.output);
+     if(tex.resolved)g.deleteTexture(tex.resolved);
+     tex.output=output;tex.resolved=resolved;
+     this.canvas.width=this.w=w;this.canvas.height=this.h=h;
+     this.pass(4,null,{scan:'output'},{},w,h);
+     this.check();
+   };
  }
  scan(s,view,rect,w,h,progress=null){
    const st=stockList[s.stock],grid=[this.nx,this.ny];

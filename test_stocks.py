@@ -113,7 +113,7 @@ with sync_playwright() as pw:
        const current=stockList[settings.stock];
        window.recipe={...savedSettings(),stock:9999};
        window.legacy={...defaults,stock:0};
-       delete legacy.ei;delete legacy.coating;delete legacy.developer;
+       delete legacy.ei;delete legacy.coating;delete legacy.developer;delete legacy.physicalScan;
        window.disk=new File([freezeNegative()],'proof.silver');
        window.digest=()=>{
          const q=lab.inspect(.74,.76,1,settings,lab.pitch*6);
@@ -129,7 +129,7 @@ with sync_playwright() as pw:
     }""")
     assert p.evaluate("""lab.frozen && $('browseStocks').inert &&
       JSON.stringify(saved)===JSON.stringify(digest()) &&
-      withProfile(recipe).stock===settings.stock && validSettings(withProfile(legacy)) &&
+      withProfile(recipe).stock===settings.stock && validSettings(withProfile(legacy)) && withProfile(legacy).physicalScan===0 && defaults.physicalScan===1 &&
       !validSettings(withProfile({...recipe,stockId:'unknown'}))""")
     assert not errors,errors
     print('Stock search, grain populations, speed, chemistry, coating, profile IDs and negative round trip passed.')

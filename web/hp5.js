@@ -280,6 +280,8 @@ const HP5=(()=>{
     const indices=band.indices,scatter=band.scattering,absorb=band.absorption;
     const n0=indices[1],roulette=hash(left,top,0x5dd3cda9^mix(c));
     for(let k=0;k<reps;k++)for(let j=0;j<span;j++)for(let i=0;i<span;i++){
+     if(!i&&!j)update('Tracing light',.15+.55*(c+k/reps)/bands.length,
+       {nm:band.nm,substep:k+1,steps:reps,unit:'passes'});
      stream=mix(roulette^mix((k*span+j)*span+i));
      let x=i+((k&1)+random())*.5,y=j+(((k>>1)&1)+random())*.5;
      sx=x+left;sy=y+top;
@@ -430,7 +432,7 @@ const HP5=(()=>{
      }
      const carrier=operators(h,D.map(v=>v*(stage==='develop'?125:105)),dt,flow);
      const product=operators(h,D.map(v=>v*(stage==='develop'?195:78)),dt,flow);
-     steps.push({stage,dt,carrier,product,dil,h:h.slice()});
+     steps.push({stage,dt,t,duration,carrier,product,dil,h:h.slice()});
      // Effective rear coating is directly in contact with the bath. Its
      // dye clears by first-order dissolution from the surface inward.
      backing*=Math.exp(-.037*dt*flow/(flow+6));
@@ -475,9 +477,13 @@ const HP5=(()=>{
    const bath=120,halfRate=30,ki=8;
    const chemical=.011*stock.development*(1-.12*s.developer);
    const target=active.slice(),original=salt.slice();
-   let last='';
+   let last='',iteration=0;
+   const labels={develop:'Developing silver',fix:'Fixing silver halide',wash:'Washing gelatin'};
    for(const step of steps){
     const {stage,dt,carrier,product,h,dil}=step;
+    if(stage!==last||iteration%8===0)update(labels[stage],.70+.27*iteration/steps.length,
+      {substep:step.t,steps:step.duration,unit:'s'});
+    iteration++;
     if(stage!==last&&stage==='fix'){
      for(let k=0;k<Z;k++)for(let j=0;j<A;j++){
       profile.developer[k]+=developer[k*A+j];profile.bromide[k]+=bromide[k*A+j];
@@ -573,8 +579,8 @@ const HP5=(()=>{
   const count=(lastX-firstX+1)*(lastY-firstY+1);
   stats.tiles=count;
   let done=0;
-  function update(stage,partial){
-   progress({fraction:(done+partial)/count,stage,tile:done+1,tiles:count});
+  function update(stage,partial,info={}){
+   progress({...info,packets:stats.packets,sites:stats.sites,fraction:(done+partial)/count,stage,tile:done+1,tiles:count});
   }
   // Only batch sessions keep a bounded per-worker LRU. Each entry retains
   // the dry projected state of one solved region at full precision. Resolution
@@ -609,9 +615,7 @@ const HP5=(()=>{
      const fields={developer:float(Z),bromide:float(Z),conversion:float(Z),residual:float(Z)};
      const start=stats.packets;
      energy=float(5);layerLoss=float(7);
-     update('Tracing light',.15);
      trace(data,left,top);
-     update('Developing silver',.7);
      develop(data,fields,left,top);
      part={energy,layerLoss,fields,data:cacheable?compact(data):data,packets:stats.packets-start};
     }
@@ -624,6 +628,7 @@ const HP5=(()=>{
     for(const k of ['developer','bromide','conversion','residual']){
      for(let i=0;i<Z;i++)profile[k][i]+=part.fields[k][i];
     }
+    update('Projecting metallic silver',.97);
     project(part.data,left,top);
     done++;
    }
@@ -663,10 +668,11 @@ const HP5=(()=>{
   self.onmessage=({data})=>{
    if(data.field){source=data;return}
    try{
-    let sent=-Infinity;
+    let sent=-Infinity,lastStage;
     const result=solve({...source,...data},status=>{
      const now=performance.now();
-     if(status.fraction===1||now-sent>125){self.postMessage({status});sent=now}
+     const key=status.stage+'-'+status.nm;
+     if(key!==lastStage||now-sent>100){self.postMessage({status});sent=now;lastStage=key}
     },reuse);
     const buffers=[result.density.buffer,result.transmission.buffer];
     if(result.grains)for(const v of Object.values(result.grains))buffers.push(v.buffer);

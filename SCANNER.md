@@ -1,6 +1,6 @@
 # Optical scanner
 
-Choose **Optical** for a negative stock. The scanner takes the developed film as its input, so changing scanner mode, framing or output resolution leaves the negative untouched. The existing quick path still serves Silver, Developer and reversal stocks. Slides will need a wavelength-resolved reversal process before they can use this path.
+**Optical** is the default for new negatives. The scanner takes the developed film as its input, so changing scanner mode, framing or output resolution leaves the negative untouched. The existing quick path still serves Silver, Developer and reversal stocks. Slides will need a wavelength-resolved reversal process before they can use this path.
 
 ## What the scanner measures
 
@@ -16,6 +16,8 @@ For each point of the ordinary negative, let M be the matrix of dye absorbances 
 
 The two integration passes accumulate T in linear light. The **Negative** display encodes the three transmitted fractions as sRGB for inspection. For a **Print** the scanner first subtracts the base in log density and solves for the apparent dye densities using the same matrix. The existing paper response and print controls operate afterwards. The numerical floor at transmission 10⁻⁷ protects the logarithm. There is no additional channel denoising, empirical unmix factor, simulated camera pass or image-dependent normalization. A separate physical enlarger and paper process are still future work.
 
+For monochrome preview prints the paper grade is standardized with the built-in 18% gray wedge. Finite-area averaging of transmission lowers the apparent density of clustered silver relative to mean optical mass. Run `python print_reference.py` on an existing bundle to reproduce the fixed, stock-specific grades. This is a simulated print reference. It never measures a user photo. It changes only the mapping to virtual paper. The transmission field, negative view, Fast path and lab scans are independent of these factors.
+
 ## Diffraction and detector area
 
 For incoherent light through a square pupil the point spread function separates along the detector axes. Its one-dimensional form is proportional to `sinc²(x / (λ N))`, using normalized sinc, wavelength λ and working f-number N. The first zero on each axis is 10.4, 8.8 or 7.2 µm at the three wavelengths. See [Point Spread Functions for Rectangular and Circular Apertures](https://www.photonicsproject.org/wp-content/uploads/psf-functions-2.pdf#page=1).
@@ -30,7 +32,7 @@ The implementation integrates the central five zero crossings on either side, re
 
 The ordinary full-frame negative retains its original 16-bit activation mask per cell and record, material seed, size classes, chemistry and growth. Each bit represents far more material than a single crystal. Depositing a whole site's mass at one location causes microscopic saturation when light passes through the film.
 
-The optical path divides each site's mass among a fixed number of samples. The first uses the stored location and further locations are deterministic functions of the site ID and sample index in the same cell. Their total projected mass equals that of the parent site's normalized compact kernel. For pitch p, grain diameter multiplier S and estimated grain density ρ the count is `max(1, round(ρ p² / (16 S²)))`. The Portra 400 model gives 30 at its default 35 mm settings. The samples share their parent site's class, exposure flag and development. They represent unresolved material. **They have no independent photon histories.** Only the separate HP5 patch solver computes exposures for its explicit higher-density population. Correlated activation within these groups still contributes to color variation.
+The optical path divides each site's mass among a fixed number of samples. The first uses the stored location and further locations are deterministic functions of the site ID and sample index in the same cell. Their total projected mass equals that of the parent site's normalized compact kernel. For pitch p, grain diameter multiplier S and estimated grain density ρ the count is `max(1, round(ρ p² / (16 S²)))`. The Portra 400 model gives 30 at its default 35 mm settings. The samples share their parent site's class, exposure flag and development. They represent unresolved material. **They have no independent photon histories.** The separate [HP5](HP5.md) and [Portra 400](PORTRA.md) labs compute exposures for their explicit higher-density populations. Correlated activation within these groups still contributes to color variation.
 
 A common 2 µm film lattice is used for ordinary scans at every zoom level. The transmission field is sampled at lattice centers and integrated as finite cells. This discretization may miss the smallest deposits. The test harness can repeat the same scan at 1 and 0.5 µm through the internal `scannerStep` argument. Changes to that integration parameter leave all activation flags and material addresses fixed. Half-float GPU intermediates and phase interpolation introduce small rounding differences between aligned crops.
 

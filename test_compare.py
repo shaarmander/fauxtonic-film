@@ -103,10 +103,17 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
             reds.size===2 && reds.has(0) && reds.has(255);
     }""")
     desktop.evaluate('divider(1)')
+    wait_for_state(desktop,'!pendingScan && displayToken===token')
+    before=desktop.evaluate("""()=>{
+        window.previousOutput=lab.tex.output;
+        return checksum(lab.pixels('output',screenW,screenH));
+    }""")
     desktop.click('#save')
     assert desktop.locator('#sharePhoto').is_hidden()
     scan=download(desktop,Path(tmp)/'film.png')
     assert np.unique(scan[:,:,0]).size>10
+    assert desktop.evaluate("previousOutput===lab.tex.output && !busy && displayToken===token")
+    assert desktop.evaluate("checksum(lab.pixels('output',screenW,screenH))")==before
     identity="[lab.nx,lab.ny,lab.pitch,checksum(lab.flags(800,300,96,96)),checksum(lab.pixels('bath',lab.nx/2,lab.ny/2))]"
     negative=desktop.evaluate(identity)
     archive=Path(tmp)/'desktop.silver'
