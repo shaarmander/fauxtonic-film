@@ -7,11 +7,82 @@ Copyright 2026 MUAStudio Inc.
 https://github.com/DhaliwalX/fotufilm-engine/tree/39cdc688ab6864daeb7b58e902384a100b2ef9de/Sources/FotufilmCore/Stocks
 https://github.com/DhaliwalX/fotufilm-engine/blob/39cdc688ab6864daeb7b58e902384a100b2ef9de/licenses/FILM-PROFILES.txt
 
-The samples in exposure81.json extract the 81-point layerSensitivity arrays
-from portra400.json and hp5plus400.json. Identical HP5 Plus records share
-one column. The direct81 coefficients in the app combine those records with
-a fitted linear RGB reflectance basis under D65 and preserve existing direct
-exposure budgets. The adapted samples and coefficients retain CC BY-SA 4.0.
+Fauxtonic Film adapts the following Fotufilm profiles (stock ID, file).
+Every file is under Sources/FotufilmCore/Stocks at the revision above.
+
+  acros100ii  acros100.json
+  cinestill400d  cinestill400d.json
+  cinestill800t  cinestill800t.json
+  delta3200  delta3200.json
+  doublex  doublex5222.json
+  e100  ektachromee100.json
+  ektar100  ektar100.json
+  fp4plus  fp4plus125.json
+  gold200  gold200.json
+  hp5plus  hp5plus400.json
+  phoenix200  phoenix200.json
+  portra400  portra400.json
+  pro400h  pro400h.json
+  provia100f  provia100f.json
+  tmax100  tmax100.json
+  trix400  trix400.json
+  ultramax400  ultramax400.json
+  velvia50  velvia50.json
+  vision3200t  vision200t.json
+  vision3250d  vision250d.json
+  vision3500t  vision500t.json
+  vision350d  vision50d.json
+
+We retained the 81-point spectral.layerSensitivity values. Identical
+monochrome records share a column. The direct81 coefficients combine
+those records with a fitted linear RGB reflectance basis under D65 and
+preserve the prior direct exposure budgets. The adapted samples and
+combined coefficients retain CC BY-SA 4.0. The following profiles
+borrow a listed response as a proxy (stock ID, response ID).
+
+  daylight400  portra400
+  fine100  ektar100
+  night800t  cinestill800t
+  silver400  trix400
+  cinestill50d  vision350d
+  phoenixii200  phoenix200
+  kentmere100  fp4plus
+  kentmere200  fp4plus
+  kentmere400  hp5plus
+
+Fauxtonic also digitized numerical observations independently from
+the following technical sheets. Each link points to the source chart.
+Original publications and artwork remain with their respective owners.
+The normalization, interpolated response and assumed scale are model
+choices. No original PDF, image or graph is embedded here.
+
+  delta100
+  https://125px.com/docs/film/ilford/Delta_100-200209.pdf#page=1
+  delta400
+  https://125px.com/docs/film/ilford/Delta_400-200209.pdf#page=1
+  fomapan100
+  https://www.foma.cz/en/fomapan-100#page=1
+  fomapan200
+  https://www.foma.cz/en/fomapan-200#page=1
+  fomapan400
+  https://www.foma.cz/en/fomapan-400#page=1
+  ortho80
+  https://125px.com/docs/film/ilford/Ortho%2B-200408.pdf#page=1
+  panf50
+  https://125px.com/docs/film/ilford/PanF%2B-200407.pdf#page=1
+  portra160
+  https://kodakprofessional.com/sites/default/files/wysiwyg/pro/resources/e4051_Portra_160.pdf#page=4
+  portra800
+  https://kodakprofessional.com/sites/default/files/2025-07/e4040.pdf#page=4
+  sfx200
+  https://125px.com/docs/film/ilford/SFX200-200404.pdf#page=1
+  tmax400
+  https://kodakprofessional.com/sites/default/files/wysiwyg/pro/resources/f4043_TMax_400.pdf#page=7
+  velvia100
+  https://asset.fujifilm.com/master/emea/files/2020-10/2f3c7f90a0b0c6e605e84f98b7d489c2/films_velvia-100_datasheet_01.pdf#page=8
+  xp2super
+  https://125px.com/docs/film/ilford/XP2_Super-200101.pdf#page=2
+
 The film and manufacturer names do not imply endorsement. The upstream
 profiles are offered without warranty. The profile license does not require
 attribution or ShareAlike for photographs or videos merely processed with it.

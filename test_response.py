@@ -77,13 +77,20 @@ if __name__=='__main__':
         print(p.evaluate(TRACE,dict(worker=Path('web/traceWorker.js').read_text(encoding='utf8'),
                                     wasm=b64encode(wasm.read_bytes()).decode())),flush=True)
         old=open_app(b,sys.argv[2]) if len(sys.argv)>2 else None
-        for stock in ('portra400','hp5plus'):
+        for stock in ('portra400','hp5plus','trix400','tmax100','kentmere100','daylight400'):
             q=dict(id=stock,version=1)
             a=p.evaluate(ARCHIVE,q)
             if old:
                 legacy=old.evaluate(ARCHIVE,q)
                 assert a==legacy,(stock+' version 1 changed',a,legacy)
-            new=p.evaluate(ARCHIVE,dict(q,version=2))
-            assert a[0]!=new[0],stock+' chromatic exposure did not change'
-            print(stock,'preserved both versions, from masks to optical and fast scans',flush=True)
+            two=p.evaluate(ARCHIVE,dict(q,version=2))
+            if old:
+                assert two==old.evaluate(ARCHIVE,dict(q,version=2)),stock+' version 2 changed'
+            new=p.evaluate(ARCHIVE,dict(q,version=3))
+            if stock in ('portra400','hp5plus'):
+                assert a[0]!=two[0],stock+' chromatic exposure did not change'
+                assert two==new,stock+' existing 81-band response changed'
+            else:
+                assert new[0]!=two[0],stock+' missing version 3 exposure'
+            print(stock,'preserved three versions, from masks to optical and fast scans',flush=True)
         b.close()

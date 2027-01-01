@@ -31,14 +31,19 @@ const controls=[
  ['time','Development time',4,13,.1,8,' min','chemistry'],
  ['agitation','Agitation',0,100,1,50,'%','chemistry'],
  ['diffusion','Diffusion',0,100,1,65,'%','chemistry'],
+ ['paperEV','Enlarger exposure',-2,2,.1,0,' stops','paperTime'],
+ ['filterC','Cyan filter',0,60,1,0,' CC','paperFilters'],
+ ['filterM','Magenta filter',0,60,1,0,' CC','paperFilters'],
+ ['filterY','Yellow filter',0,60,1,0,' CC','paperFilters'],
  ['contrast','Contrast',60,150,1,100,'%','printing'],
  ['color','Saturation',0,175,1,100,'%','printing'],
  ['lift','Brightness',-50,50,1,0,'','printing']
 ];
 const stops=[2.8,4,5.6,8,11,16,22];
 const lensDefaults={lens:0,aperture:5.6};
-const defaults={emulsionVersion:2,toneVersion:1,physicalScan:1,stock:0,seed:17461,format:36,ei:0,developer:0,...lensDefaults};
+const defaults={...enlarger.settings,emulsionVersion:3,toneVersion:1,physicalScan:1,stock:0,seed:17461,format:36,ei:0,developer:0,...lensDefaults};
 $('chemistry').insertAdjacentHTML('beforeend','<div id="developerMode"><label for="developer">Developer</label><select id="developer"><option value="0">Balanced</option><option value="1">Fine grain</option><option value="-1">High acutance</option></select></div>');
+$('paper').onchange=e=>{clips.stop();settings.paper=+e.target.value;setView(0)};
 $('developer').onchange=e=>{settings.developer=+e.target.value;refresh();queue()};
 for(const b of $('agePresets').children)b.onclick=()=>{settings.storageTemp=+b.dataset.temp;refresh();queue()};
 function showStorage(s,st){
@@ -166,6 +171,12 @@ function showOptics(s){
 function refresh(){
  const s=settings,st=stockList[s.stock];
  phoneStock(st);
+ $('paperPanel').hidden=!!st.reversal;
+ $('paper').options[1].text=st.mono?ASSETS.papers.monoName:ASSETS.papers.colorName;
+ $('paper').value=s.paper;
+ $('enlargerControls').hidden=!s.paper;
+ $('paperFilters').hidden=!!st.mono;
+ $('paperExplain').textContent=(st.mono?'Grade 2 · Silver paper':'RA-4 · Color paper')+' · More exposure darkens the print.';
  $('after').textContent=['Virtual film',st.reversal?'Slide':'Negative','Developer','Silver'][view];
  showStorage(s,st);
  active('scannerType',st.reversal?0:s.physicalScan);
@@ -252,6 +263,19 @@ const stockPicker=(()=>{
      link.href=s.source;link.target='_blank';link.rel='noopener noreferrer';
      facts.append(link);
    }
+   if(settings.emulsionVersion>=3||settings.emulsionVersion===2&&spectral.bands[s.band].direct81){
+     const record=spectral.records[s.id];
+     const type={matched:'Named stock profile',digitized:'Digitized sensitivity chart',proxy:'Related stock approximation',estimated:'Estimated sensitivity'};
+     facts.append(node('strong','Daylight exposure · 81 wavelengths'));
+     const note=node('p',type[record.kind]);
+     if(record.kind==='digitized'){
+       const link=node('a',' · Source chart ↗');link.href=record.source;
+       link.target='_blank';link.rel='noopener noreferrer';note.append(link);
+     }else note.append(' · '+record.source.replace(/\.json$/,''));
+     facts.append(note);
+     if(s.id==='portra400')facts.append(node('p','Overlapping dye clouds share a finite supply of coupler.'));
+   }
+   if(settings.emulsionVersion>=3&&packetWeights[s.id])facts.append(node('p','Grain contrast fitted to Kodak at one density and a 48 \u00b5m aperture. See Calibration results.'));
    if(!m)return;
    facts.append(node('hr'),node('strong','Estimated grain populations'),
       node('p','Model defaults by crystal diameter and share of sites at 100% grain scale.'));
@@ -266,10 +290,6 @@ const stockPicker=(()=>{
      optical.append(node('dt',key),node('dd',value));
    }
    facts.append(optical);
-   if(settings.emulsionVersion===2&&spectral.bands[s.band].direct81){
-     const dye=s.id==='portra400'?' Overlapping dye clouds share a finite supply of coupler.':'';
-     facts.append(node('p','Direct exposure uses 81 wavelength samples under daylight, precomputed for RGB input.'+dye));
-   }
    facts.append(node('p','Grain populations and chemistry are estimates.'+(s.tone?' Tone calibration covers neutral density only.':'')));
  }
  function choose(i){
@@ -349,7 +369,7 @@ const stockPicker=(()=>{
 for(const b of $('scannerType').children)b.onclick=()=>{settings.physicalScan=+b.dataset.val;refresh();queue()};
 for(const b of $('formats').children)b.onclick=()=>{settings.format=+b.dataset.val;refresh();queue()};
 for(const b of $('views').children)b.onclick=()=>setView(+b.dataset.val);
-$('reset').onclick=()=>{if(films.active){films.setup(settings.stock);setView(0);return}settings=lab.frozen?{...settings,contrast:100,color:100,lift:0}:{...defaults};setView(0)};
+$('reset').onclick=()=>{if(films.active){films.setup(settings.stock);setView(0);return}settings=lab.frozen?{...settings,...enlarger.settings,contrast:100,color:100,lift:0}:{...defaults};setView(0)};
 $('shuffle').onclick=()=>{settings.seed=1+Math.floor(Math.random()*999999);refresh();queue()};
 $('credits').textContent=ASSETS.credits;
 $('studio').onclick=$('help').onclick=()=>$('about').showModal();
@@ -721,15 +741,15 @@ function withProfile(s){
  if(!s||typeof s!=='object')return null;
  const idx=s.stockId===undefined?(Number.isInteger(s.stock)&&s.stock>=0&&s.stock<4?s.stock:-1):
     stockList.findIndex(x=>x.id===s.stockId);
- if(idx<0 || (s.emulsionVersion!==undefined&&![1,2].includes(s.emulsionVersion)))return null;
+ if(idx<0 || (s.emulsionVersion!==undefined&&![1,2,3].includes(s.emulsionVersion)))return null;
  if(s.lensVersion!==undefined&&s.lensVersion!==1)return null;
- return {emulsionVersion:1,toneVersion:0,physicalScan:0,age:0,storageTemp:21,humidity:45,coating:100,ei:0,developer:0,...lensDefaults,...s,stock:idx};
+ return {...enlarger.settings,emulsionVersion:1,toneVersion:0,physicalScan:0,age:0,storageTemp:21,humidity:45,coating:100,ei:0,developer:0,...lensDefaults,...s,stock:idx};
 }
 function savedSettings(){
  return {...safeSettings(settings),stockId:stockList[settings.stock].id,lensVersion:1};
 }
 function validSettings(s){
- return !!s&&[1,2].includes(s.emulsionVersion)&&[0,1].includes(s.toneVersion)&&[0,1].includes(s.physicalScan)&&[36,56,120].includes(s.format)&&Number.isInteger(s.stock)&&!!stockList[s.stock]&&meterIndices.includes(s.ei)&&[-1,0,1].includes(s.developer)&&
+ return !!s&&[0,1].includes(s.paper)&&[1,2,3].includes(s.emulsionVersion)&&[0,1].includes(s.toneVersion)&&[0,1].includes(s.physicalScan)&&[36,56,120].includes(s.format)&&Number.isInteger(s.stock)&&!!stockList[s.stock]&&meterIndices.includes(s.ei)&&[-1,0,1].includes(s.developer)&&
     Number.isInteger(s.lens)&&!!lensList[s.lens]&&stops.includes(s.aperture)&&
     Number.isInteger(s.seed)&&s.seed>0&&s.seed<=999999&&
     controls.every(([k,,lo,hi])=>Number.isFinite(s[k])&&s[k]>=lo&&s[k]<=hi);

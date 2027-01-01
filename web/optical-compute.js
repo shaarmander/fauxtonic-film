@@ -4,6 +4,7 @@
 // The paper response stays in WebGL, shared by both backends and cached scans.
 const opticalCompute=(()=>{
  const code=`
+override eightPoint:bool=false;
 struct Params {
  grid: vec4f,   // nx, ny, pitch, step / pitch
  stock: vec4f,  // seed, spread, size factor, width factor
@@ -18,7 +19,7 @@ struct Params {
 };
 @group(0) @binding(0) var<uniform> p:Params;
 @group(0) @binding(1) var<storage,read> mask:array<vec2u>;
-@group(0) @binding(2) var<storage,read> bath:array<vec4f>;
+@group(0) @binding(2) var<storage,read> bath:array<vec2u>;
 @group(0) @binding(3) var<storage,read_write> field:array<vec2u>;
 @group(0) @binding(4) var<storage,read> weights:array<vec4f>;
 @group(0) @binding(5) var<storage,read_write> rows:array<vec2u>;
@@ -38,7 +39,7 @@ fn hash4(v:vec4u)->vec4u{
 }
 fn point(id:u32,k:u32,mirror:vec2<bool>)->vec2f{
  var pt=(vec2f(vec2u(id&65535u,id>>16u))+0.5)/65536.;
- if(p.stock.y==0.){pt=(vec2f(vec2u(k&3u,k>>2u))+pt)*.25;}
+ if(!eightPoint&&p.stock.y==0.){pt=(vec2f(vec2u(k&3u,k>>2u))+pt)*.25;}
  return select(pt,1.-pt,mirror);
 }
 fn encode(a:vec3f)->vec2u{
@@ -64,8 +65,10 @@ fn transmit(@builtin(global_invocation_id) gid:vec3u){
  let dy=step*vec4f(-.5,-.5,.5,.5);
  let grid=vec2i(p.grid.xy);
  let seeded=hash(u32(p.stock.x));
- let mono=p.mass.w>0.;
- let dyes=p.split.w>0.;
+ let mono=!eightPoint&&p.mass.w>0.;
+ let dyes=eightPoint||p.split.w>0.;
+ let cloudRadius=${dyeCloud.radiusUm}*p.stock.z/p.grid.z;
+ let cloudRadius2=clamp(cloudRadius*cloudRadius,.0001,.96);
  var volume:array<vec4f,3>;
  for(var y=lo.y;y<=hi.y;y++){
   for(var x=lo.x;x<=hi.x;x++){
@@ -73,12 +76,15 @@ fn transmit(@builtin(global_invocation_id) gid:vec3u){
    let here=q-vec2f(cell);
    let near=max(vec2f(0.),abs(here-.5)-.5-step*.5);
    let d2=dot(near,near);
-   if(d2>.96){continue;}
+   if(d2>.96 || (dyes&&d2>cloudRadius2)){continue;}
    let safe=min(max(cell,-cell-1),2*grid-1-cell);
    let mirror=safe!=cell;
    let bits=mask[u32(safe.y*grid.x+safe.x)];
    if((bits.x|(bits.y&65535u))==0u){continue;}
-   let growth=bath[u32((safe.y/2)*(grid.x/2)+(safe.x/2))].xyz;
+   let bi=u32((safe.y/2)*(grid.x/2)+(safe.x/2));
+   var growth:vec3f;
+   if(p.c0.w>0.){growth=bitcast<vec4f>(vec4u(bath[2u*bi],bath[2u*bi+1u])).rgb;}
+   else{growth=decode(bath[bi]);}
    let flags=vec3u(bits.x&65535u,bits.x>>16u,bits.y&65535u);
    let key=u32(safe.x+safe.y*8192)*64u;
    for(var ch=0u;ch<select(3u,1u,mono);ch++){
@@ -95,7 +101,7 @@ fn transmit(@builtin(global_invocation_id) gid:vec3u){
      let id=hash((base+k)^seeded);
      var mass=1.;
      var support=p.stock.w*scale;
-     if(p.stock.y>0.){
+     if(eightPoint||p.stock.y>0.){
       var j=((k^(v>>24u))*(v|1u)+(v>>10u))&15u;
       j=j^(j>>1u);
       let u=(f32(j)+f32(hash(id^0x65a831cbu)>>8u)/16777216.)/16.;
@@ -106,19 +112,18 @@ fn transmit(@builtin(global_invocation_id) gid:vec3u){
       mass=p.mass[species]*ratio*ratio;
       support=2.82842712*p.cloud[species]*p.stock.z*sqrt(ratio)*scale/p.grid.z;
      }
-     if(dyes){support=${dyeCloud.radiusUm}*p.stock.z/p.grid.z;}
-     let rr=clamp(support*support,.0001,.96);
+     let rr=select(clamp(support*support,.0001,.96),cloudRadius2,dyes);
      if(d2>rr){continue;}
      var profile=vec4f(0.);
      // Hash four neighboring population samples together, then sum in the
      // same order as the reference. Process the remainder individually.
-     let count=u32(p.cloud.w);
+     let count=select(u32(p.cloud.w),8u,eightPoint);
      var n=0u;
      for(;n+4u<=count;n+=4u){
        let indices=vec4u(n)+vec4u(0u,1u,2u,3u);
        var px:vec4f;
        var py:vec4f;
-       if(p.gain.w>0.){
+       if(eightPoint||p.gain.w>0.){
          let step2=vec2f(1.,select(-p.gain.w,p.gain.w,(id&1u)==0u))/p.cloud.w;
          px=fract((f32(id&65535u)+.5)/65536.+vec4f(indices)*step2.x);
          py=fract((f32(id>>16u)+.5)/65536.+vec4f(indices)*step2.y);
@@ -127,7 +132,7 @@ fn transmit(@builtin(global_invocation_id) gid:vec3u){
          px=(vec4f(hv&vec4u(65535u))+.5)/65536.;
          py=(vec4f(hv>>vec4u(16u))+.5)/65536.;
        }
-       if(p.stock.y==0.){
+       if(!eightPoint&&p.stock.y==0.){
          px=(f32(k&3u)+px)*.25;
          py=(f32(k>>2u)+py)*.25;
        }
@@ -143,7 +148,7 @@ fn transmit(@builtin(global_invocation_id) gid:vec3u){
      }
      for(;n<count;n++){
       var pos:vec2f;
-      if(p.gain.w>0.){
+      if(eightPoint||p.gain.w>0.){
         let step2=vec2f(1.,select(-p.gain.w,p.gain.w,(id&1u)==0u))/p.cloud.w;
         let xy=fract(point(id,k,vec2<bool>(false))+f32(n)*step2);
         pos=select(xy,1.-xy,mirror);
@@ -160,7 +165,9 @@ fn transmit(@builtin(global_invocation_id) gid:vec3u){
      }
      accumulated+=mass*profile/(rr*p.cloud.w);
     }
-    volume[ch]+=accumulated*r*r*(2.46*3./(16.*3.14159265));
+    let weight=bits.y>>16u;
+    let scaleMass=select(1.,f32(weight)/4096.,mono&&weight!=0u);
+    volume[ch]+=accumulated*scaleMass*r*r*(2.46*3./(16.*3.14159265));
    }
   }
  }
@@ -229,7 +236,11 @@ fn vertical(@builtin(global_invocation_id) gid:vec3u){
    const module=device.createShaderModule({code,label:'Optical transmission and detector'});
    const passes=await Promise.all(['transmit','horizontal','vertical'].map(entryPoint=>
      device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint},label:entryPoint})));
-   return {device,passes};
+   // Specialize the most common rank-1 lattice. The general shader still
+   // handles all formats, non-lattice profiles and the reference integrator.
+   const optimized=device.createComputePipelineAsync({layout:'auto',
+     compute:{module,entryPoint:'transmit',constants:{eightPoint:1}},label:'Portra 8-point transmission'}).catch(()=>passes[0]);
+   return {device,passes,optimized};
  }
  function start(){
    if(unavailable||!navigator.gpu)return null;
@@ -245,22 +256,43 @@ fn vertical(@builtin(global_invocation_id) gid:vec3u){
    const w=lab.nx,h=lab.ny;
    // Read the existing integer masks and half-precision bath without
    // recalculating exposure. Reuse these on every rescan of this revision.
-   const mask=storage(device,w*h*8),bath=storage(device,w*h*4);
+   const g=lab.g;
+   // Transfer the stored half-float bath directly. The shader unpacks the
+   // exact bits rather than expanding every component to float32 on the CPU.
+   lab.target('bath',w/2,h/2);
+   const wide=g.getParameter(g.IMPLEMENTATION_COLOR_READ_TYPE)!==g.HALF_FLOAT;
+   const mask=storage(device,w*h*8),bath=storage(device,w*h*(wide?4:2));
    try{
-     const band=Math.min(h,512);
-     for(let y=0;y<h;y+=band){
-       const n=Math.min(h-y,band);
-       device.queue.writeBuffer(mask,y*w*8,lab.flags(0,y,w,n));
-       device.queue.writeBuffer(bath,y*w*4,lab.pixels('bath',w/2,n/2,0,y/2));
+     const small=navigator.maxTouchPoints>0||navigator.deviceMemory<=4;
+     const band=Math.min(h,small?512:2048);
+     const scratch=new Uint16Array(w*band*4);
+     // Keep each attachment bound for its entire transfer and reuse the
+     // staging array once queue.writeBuffer has copied its contents.
+     for(const [name,buffer,bytes,divisor] of [['sites',mask,8,1],['bath',bath,wide?4:2,2]]){
+       lab.target(name,w/divisor,h/divisor);
+       const sites=name==='sites';
+       const short=g.getParameter(g.IMPLEMENTATION_COLOR_READ_TYPE)===g.UNSIGNED_SHORT;
+       for(let y=0;y<h;y+=band){
+         const n=Math.min(h-y,band);
+         const src=wide&&!sites?new Float32Array(scratch.buffer,0,w*n):scratch.subarray(0,w*n*bytes/2);
+         if(sites&&!short)src.set(lab.flags(0,y,w,n));
+         else g.readPixels(0,y/divisor,w/divisor,n/divisor,sites?g.RGBA_INTEGER:g.RGBA,
+           sites?g.UNSIGNED_SHORT:wide?g.FLOAT:g.HALF_FLOAT,src);
+         lab.check();
+         device.queue.writeBuffer(buffer,y*w*bytes,src);
+       }
      }
    }catch(e){mask.destroy();bath.destroy();throw e}
-   const entry={mask,bath,device,revision:lab.revisions};
+   const entry={mask,bath,device,wide,revision:lab.revisions};
    snapshots.set(lab,entry);
    return entry;
  }
  async function run(ctx,state,keep){
    const {lab,s,st,model,rect,w,h,parts,optics,axis,progress}=ctx;
-   const {device,passes}=state,g=lab.g;
+   const {device}=state,g=lab.g;
+   const passes=state.passes.slice();
+   if(dyeCloud.enabled(s)&&parts===8&&dyeCloud.plan(s,lab.pitch,model).stride>0)
+     passes[0]=await state.optimized;
    const queue=device.queue,buf=(size,usage)=>keep(storage(device,size,usage));
    const pitch=lab.pitch,step=2,mono=st.mono||0;
    const spanX=pitch*lab.nx,spanY=pitch*lab.ny;
@@ -271,18 +303,18 @@ fn vertical(@builtin(global_invocation_id) gid:vec3u){
    const stride=Math.max(256,device.limits.minUniformBufferOffsetAlignment);
    const data=new Float32Array(total*stride/4);
    const tiles=[];
+   const {mask,bath,wide}=negative(lab,device);
    for(const y of ay.chunks)for(const x of ax.chunks){
      data.set([lab.nx,lab.ny,pitch,step/pitch,
        s.seed,model.spread,model.sizeFactor,widthFor(s),
        ...model.popMass,mono,...model.clouds,parts,...model.fractions,Number(dyeCloud.enabled(s)),
-       ...optics.gain,dyeCloud.plan(s,pitch,model).stride,...optics.direct.slice(0,3),0,...optics.direct.slice(3,6),0,...optics.direct.slice(6),0,
+       ...optics.gain,dyeCloud.plan(s,pitch,model).stride,...optics.direct.slice(0,3),Number(wide),...optics.direct.slice(3,6),0,...optics.direct.slice(6),0,
        x.lower,y.lower,x.cells,y.cells,x.i,y.i,x.n,y.n,
        x.params.start,y.params.start,x.params.stepSample,y.params.stepSample,
        ax.width,ay.width,w,ax.samples.length/4],tiles.length*stride/4);
      tiles.push([[Math.ceil(x.cells/16),Math.ceil(y.cells/16)],
         [Math.ceil(x.n/8),Math.ceil(y.cells/8)],[Math.ceil(x.n/8),Math.ceil(y.n/8)]]);
    }
-   const {mask,bath}=negative(lab,device);
    const uniform=buf(data.byteLength,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
    queue.writeBuffer(uniform,0,data);
    const kernel=buf(ax.samples.byteLength+ay.samples.byteLength);

@@ -9,12 +9,17 @@ const dyeCloud=(()=>{
  const mass=1-(1+cut)*Math.exp(-cut);
  const amp=cut*cut/(6*mass);
  const beta=cut*Math.LOG2E;
- const enabled=s=>s.emulsionVersion===2&&stockList[s.stock]?.id==='portra400';
+ const enabled=s=>s.emulsionVersion>=2&&stockList[s.stock]?.id==='portra400';
  const couple=x=>-capacity*Math.expm1(-x/capacity);
  function plan(s,pitch,model){
    const n=Math.max(1,Math.round(stockList[s.stock].density*pitch**2/(16*model.sizeFactor**2)));
    // Every activated packet retains its full mass and stored first position.
    // Fibonacci lattice order follows packet area in units of cloud size.
+   if(s.emulsionVersion>=3 && packetWeights[stockList[s.stock].id]!==undefined && !s.dyeReference){
+     let count=3,next=5;
+     while((count+next)/2<n)[count,next]=[next,count+next];
+     return {count,stride:2*count-next};
+   }
    if(!enabled(s)||s.dyeReference||n<24)return {count:n,stride:0};
    let count=8,next=13;
    while((count+next)/2<n*8/30)[count,next]=[next,count+next];

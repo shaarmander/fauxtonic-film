@@ -10,7 +10,29 @@ from pathlib import Path
 import numpy as np
 
 DATA = Path(__file__).with_name('exposure81.json')
-RECORDS = {'portra400': (5, 6, 7), 'hp5plus': (8, 8, 8)}
+RECORDS = json.loads(DATA.read_text(encoding="utf-8"))['profiles']
+
+
+def profile_info(stock_id):
+    """Identify the source of a curve separately from stock tone calibration."""
+    profile = RECORDS[stock_id]
+    return {k: profile[k] for k in ('kind', 'source')}
+
+
+def sensitivities(stock_id):
+    """Return a non-negative (3, 81) matrix. Silver records are repeated."""
+    profile = RECORDS[stock_id]
+    if 'borrowed' in profile:
+        profile = RECORDS[profile['borrowed']]
+    if 'columns' in profile:
+        return spectral_basis()[0][:, tuple(profile['columns'])].T
+    record = np.asarray(profile['values'], dtype=float)
+    if record.shape == (1, 81):
+        record = record.repeat(3, axis=0)
+    if (record.shape != (3, 81) or not np.isfinite(record).all()
+            or record.min() < 0 or np.min(record.max(axis=1)) <= 0):
+        raise ValueError('Bad sensitivity data for ' + stock_id)
+    return record
 
 
 def _reflectances(observer):
@@ -61,8 +83,8 @@ def bake_direct(stock_id, direct):
     """
     if stock_id not in RECORDS:
         return direct
-    samples, incident = spectral_basis()
-    record = samples[:, RECORDS[stock_id]].T
+    _, incident = spectral_basis()
+    record = sensitivities(stock_id)
     response = record @ incident
     if (response.sum(axis=1) <= 0).any():
         raise ValueError('Unresponsive film record')

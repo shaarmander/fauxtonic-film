@@ -8,6 +8,23 @@
   <h1 id="resultsTitle">Calibration results</h1>
   <p class="resultIntro">How closely does our virtual negative match real film? We exposed a gray strip at different light levels and compared the simulated densities with the film makers’ published curves.</p>
   <div id="resultCharts"></div>
+  <section class="resultNotes" id="grainResults">
+   <h2>Grain at 48 µm</h2>
+   <p>How uneven is the silver in a uniformly exposed negative? These numbers show the variation in optical density through a tiny circular aperture. Higher values mean more visible grain at this scale.</p>
+   <table aria-label="Diffuse RMS granularity times 1,000">
+    <thead><tr><th style="width:37%">Film</th><th>Kodak</th><th>Before</th><th>Now</th></tr></thead>
+    <tbody>
+     <tr><th scope="row"><a href="https://www.kodakprofessional.com/sites/default/files/wysiwyg/pro/resources/f4016_TMax_100.pdf#page=8" target="_blank" rel="noopener noreferrer">T-Max 100</a></th><td>8</td><td>31.81</td><td>7.88</td></tr>
+     <tr><th scope="row"><a href="https://kodakprofessional.com/sites/default/files/wysiwyg/pro/resources/f4043_TMax_400.pdf#page=7" target="_blank" rel="noopener noreferrer">T-Max 400</a></th><td>10</td><td>42.61</td><td>9.74</td></tr>
+     <tr><th scope="row"><a href="https://www.kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf#page=7" target="_blank" rel="noopener noreferrer">Tri-X 400</a></th><td>17</td><td>82.09</td><td>15.69</td></tr>
+    </tbody>
+   </table>
+   <p>We fitted each film at one point, a density of 1.00 above base and fog. This checks grain contrast at that scale. Crystal shapes, individual sizes and other exposure levels remain estimates.</p>
+   <details><summary>How we measured the grain</summary>
+    <p>Each film name links to its Kodak data sheet. Kodak measured diffuse RMS granularity at 12× with a 48 µm aperture, using D-76 for T-Max and HC-110 dilution B for Tri-X at 20 °C.</p>
+    <p>We adjusted the silver contribution of activated sites on one test negative. We then averaged results for three fresh grain patterns, with 1,024 circular readings per pattern. The table shows the standard deviation of density multiplied by 1,000. Our 35 mm negatives use Balanced development and the Optical scanner’s green channel before printing. The developer and scanner differ from Kodak’s setup.</p>
+   </details>
+  </section>
   <section class="resultNotes">
    <h2>What the green badge means</h2>
    <p><b>Calibrated · Tone</b> means the default Optical simulation passed MobiCat’s test for how a neutral gray changes with exposure. These charts test the negative before printing. Color accuracy, grain size, shape and spacing remain unverified. Neither manufacturer has certified these profiles.</p>

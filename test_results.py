@@ -1,9 +1,14 @@
 """Check direct links, picker return, local CSV and the readings behind the chart."""
-import csv,sys
+import csv,sys,json,statistics
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from calibration.reference import approved_profiles
 records=approved_profiles()
+def grain(path):
+ rows=json.loads(Path('calibration/field/'+path+'.json').read_text(encoding='utf8'))
+ return {key:format(statistics.mean(r['rms'] for r in rows if r['stock']==key),'.2f')
+         for key in ('tmax100','tmax400','trix400')}
+prior,current=grain('baseline'),grain('held-out')
 url=sys.argv[1] if len(sys.argv)>1 else Path('docs/index.html').resolve().as_uri()
 with sync_playwright() as p:
  b=p.chromium.launch(channel='chrome')
@@ -20,6 +25,14 @@ with sync_playwright() as p:
   fits()
   page.screenshot(path=f'target/report{w}.png')
   assert page.locator('#results article').count()==2
+  rows=page.locator('#grainResults tbody tr')
+  assert rows.count()==3
+  for i,(key,target) in enumerate(zip(prior,('8','10','17'))):
+   row=rows.nth(i)
+   assert row.locator('td').all_text_contents()==[target,prior[key],current[key]]
+   assert 'kodakprofessional.com/' in row.locator('a').get_attribute('href')
+  if w==390:
+   page.locator('#grainResults').screenshot(path='target/grain-results-mobile.png')
   for key,t in records.items():
    card=page.locator(f'#results [data-stock="{key}"]')
    assert card.locator('.resultSource').get_attribute('href')==t['source']

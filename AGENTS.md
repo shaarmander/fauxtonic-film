@@ -48,6 +48,9 @@ python smoke.py docs/index.html
 python test_stocks.py docs/index.html
 python calibration/measure.py
 python test_spectral_bake.py
+python test_print_bake.py
+python test_enlarger.py
+python calibration/field/measure.py --verify
 python test_response.py
 python test_dye_cloud.py --gauges
 python test_tone.py docs/index.html

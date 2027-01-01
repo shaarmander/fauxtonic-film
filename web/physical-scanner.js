@@ -102,7 +102,10 @@ const physicalScanner=(()=>{
    kentmere100:1.045,kentmere200:1.034,kentmere400:1.090,
    fomapan100:1.058,fomapan200:1.055,fomapan400:1.081
  };
- function sources(dyes){
+ // Re-measured with print_reference.py after the v3 silver yield adjustment.
+ // Keep the original paper grades for existing negatives and recipes.
+ const silverGrade={tmax100:1.001,tmax400:1.000,trix400:1.006};
+ function sources(dyes,grid){
    // Reproject the existing developed masks. The color projection only has
    // dye clouds. The mono projection only has its developed clumps. No lens
    // pass, resampling of site activation or silver cores in the color scan.
@@ -110,7 +113,7 @@ const physicalScanner=(()=>{
      'layout(location=0) out vec4 red;',
      'layout(location=1) out vec4 green;',
      'layout(location=2) out vec4 blue;'
-   ].join('\n'))+(dyes?'\n#define C41\n'+dyeCloud.glsl:'')+`
+   ].join('\n'))+(dyes?'\n#define C41\n'+dyeCloud.glsl:grid?'\n#define SILVER_GRID\nuniform float dyeStride;\n':'')+`
 uniform vec2 rasterOrigin,cellStep;
 uniform float widthFactor,countParts;
 void main(){
@@ -168,6 +171,12 @@ void main(){
 #else
            uint extra=h(id^(0xc8ba9e25u*uint(part)));
            vec2 p=pointInCell(extra,k);
+#ifdef SILVER_GRID
+           if(dyeStride>0.){
+             vec2 offsets=vec2(1.,(id&1u)==0u?dyeStride:-dyeStride)/countParts;
+             p=fract(pointInCell(id,k)+float(part)*offsets);
+           }
+#endif
 #endif
            if(wrapped.x!=safe.x)p.x=1.-p.x;
            if(wrapped.y!=safe.y)p.y=1.-p.y;
@@ -183,7 +192,7 @@ void main(){
        }
        fieldMass+=mass*profile/(radius2*countParts);
      }
-     deposit[ch]+=fieldMass*r*r*(2.46*3./(16.*3.14159265));
+     deposit[ch]+=fieldMass*(mono>.5?packetScale(safe):1.)*r*r*(2.46*3./(16.*3.14159265));
    }
  }
  // Oxidized developer competes for couplers within each color record.
@@ -336,13 +345,15 @@ void main(){
      entry={shared:[x,y,paper].map(src=>compile(lab,src)),kernels:[]};
      resources.set(lab,entry);
    }
-   const id=entry.kernels[Number(dyes)]??=compile(lab,sources(dyes)[0]);
+   const grid=!dyes&&s.emulsionVersion>=3&&packetWeights[stockList[s.stock].id]!==undefined;
+   const id=entry.kernels[grid?2:Number(dyes)]??=compile(lab,sources(dyes,grid)[0]);
    return [id,...entry.shared];
  }
  function paperPass(lab,s,view,w,h){
    const st=stockList[s.stock];
-   lab.pass(programs(lab,s)[3],'output',{scan:'resolved',cal:'cal'},{
-     ...materials(st),mode:view,grade:paperGrade[st.id]||1,contrast:s.contrast/100*(st.gamma||1),sat:st.sat*s.color/100,
+   if(enlarger.active(s,view))enlarger.print(lab,s,w,h,materials(st));
+   else lab.pass(programs(lab,s)[3],'output',{scan:'resolved',cal:'cal'},{
+     ...materials(st),mode:view,grade:(s.emulsionVersion>=3&&silverGrade[st.id])||paperGrade[st.id]||1,contrast:s.contrast/100*(st.gamma||1),sat:st.sat*s.color/100,
      offset:s.lift*.003},w,h);
    lab.check();
  }

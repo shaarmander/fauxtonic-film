@@ -6,7 +6,8 @@ The permanent record for a photograph is still its own integer activation masks,
 
 | Quantity | Lifetime | Check |
 | --- | --- | --- |
-| Direct exposure of Portra 400 and HP5 Plus | Nine coefficients per stock, computed from the [81-band records](SPECTRAL.md) at build time | Compare against integration over the whole spectrum on 2,054 patches per stock |
+| Direct exposure of all 44 profiles | Nine coefficients per stock, computed from the [81-band records](SPECTRAL.md) at build time | Compare against integration over the whole spectrum on 2,054 patches per stock |
+| Enlarger and [reflection paper](PRINT-MEDIA.md) | Two 25³ half-float color tables and one 1,024-entry silver curve | Compare to explicit spectral integration and check that print controls preserve the negative |
 | Probability of activation by dose and crystal class | Build time, all 44 profiles | Compare 512 samples per curve to an independent run of the original WebAssembly worker in Chrome |
 | Optical aperture weights | Up to eight tables in the current browser tab, 4 MiB combined | Keyed by physical pixel width, wavelength set, integration step and support, independent of image content |
 | Portra 400 diffusion and saturation | Same analytical equations and coefficients across readers | Compare [lower-cost integration against the full calculation](DYE-CLOUD.md) |
@@ -19,9 +20,12 @@ Run `python benchmark_response.py target/pre-optics.html docs/index.html` with a
 
 | Reader | Median in a desktop Chrome WebGPU run |
 | --- | ---: |
-| Prior release, 8c4aa63 | 644 ms |
-| Updated model, full 30-point integration | 851 ms |
-| Updated model, 8-point integration | 433 ms |
+| Release 796ab0f, full 30-point integration | 840 ms |
+| Release 796ab0f, 8-point integration | 419 ms |
+| Version 3, full 30-point integration | 734 ms |
+| Version 3, 8-point integration | 312 ms |
+
+The WebGPU reader reuses transfer storage and packs development values as half floats on supported devices. It specializes the eight-point Portra kernel and skips contributions outside the support of a cell. These are timings for one computer. WebGL and phone performance can differ.
 
 This measures a new exposure through the GPU readback. It excludes file decoding, library startup, network transfer and export encoding. Results vary by device. `python test_response.py` measures the separate one-time calibration cost across all profiles. It also restores synthetic .silver files and checks the masks, bath, Fast view and Optical view. Pass a second HTML file to compare against the earlier renderer.
 

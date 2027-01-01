@@ -53,10 +53,13 @@ async function readResponse(st){
 function calibration(st){
  return traced[st.id]??=readResponse(st).catch(e=>{delete traced[st.id];throw e});
 }
+// Fraction of finite packet fluctuations retained at the calibration aperture.
+// The correction is stored inside the negative, independent of reader and zoom.
+const packetWeights={tmax100:.195,tmax400:.184,trix400:.025};
 function stockParams(s){
  const st=stockList[s.stock],m=st.model;
  return {fractions:m?.fractions||[0,0,0],popMass:m?.mass||[1,1,1],spread:m?.spread||0,
-   diameters:m?.diameters||[1,1,1],clouds:m?.clouds||[1,1,1],
+   diameters:m?.diameters||[1,1,1],clouds:s.emulsionVersion>=3&&st.id==='trix400'?m.clouds.map(x=>2.5*x):m?.clouds||[1,1,1],
    kinetics:m?.kinetics||[1,3.6,0],forward:m?.forward||[0,0,0],
    monoWeights:st.monoWeights||[.27,.63,.1],coating:m?s.coating/100:0,
    projection:m?Number(m.silver):Number(!!st.mono),slide:st.reversal?1:0,
@@ -133,7 +136,7 @@ vec2 pointInCell(uint id,int k){
 const exposeShader=frag.replace('out vec4 o;','layout(location=0) out highp uvec4 o;')+geometry+`
 uniform vec2 grid;
 uniform vec3 sensitivity,storageFog;
-uniform float useTone;
+uniform float useTone,packetWeight;
 uniform sampler2D toneGain;
 // Low-frequency coating irregularity plus sparse, strongly scattering inclusions.
 // Fixed material coordinates make changes of illumination independent of defects.
@@ -151,6 +154,8 @@ void main(){
  ivec2 cell=ivec2(gl_FragCoord.xy);
  uvec3 flags=uvec3(0u);
  float coat=spread>0.?coating*mottling(cell):0.;
+ float coatGain=(packetWeight<1.?.095:.19)*coat;
+ float activated=0.;
  // The conditional fgrain response is sampled ONCE per site.
  // No stochastic draws are made by the scanner.
  for(int ch=0;ch<3;ch++){
@@ -174,7 +179,7 @@ void main(){
        float impurity=coating*pow(random01(id^0xd72b413bu),128.);
        vec2 displacement=scatter*(1.+.38*coat+17.*impurity)*vec2(cos(phi),sin(phi));
        at+=displacement/(pitch*grid);
-       relative=r*r*exp2(.19*coat-.95*impurity);
+       relative=r*r*exp2(coatGain-.95*impurity);
        fogAt=clamp(fog*(1.+.65*coat+6.*impurity),0.,.2);
      }
      float irradiance=light(at)[ch];
@@ -198,16 +203,37 @@ void main(){
      // An independent, fixed threshold models the first storage fog event.
      // Older rolls retain previously fogged sites. A site develops only once.
      bool stored=storageFog[ch]>0. && random01(id^0x8e5b4011u)<storageFog[ch];
-     if(stored||u<p)mask|=1u<<uint(k);
+     if(stored||u<p){
+       mask|=1u<<uint(k);
+       if(packetWeight<1.){
+         float r=sizeRatio(id);
+         activated+=popMass[group-1]*r*r;
+       }
+     }
    }
    flags[ch]=mask;
  }
  if(mono>.5)flags=flags.rrr;
- o=uvec4(flags,0u);
+ // Mean cross section over the stock's entire population. Scale only the
+ // silver represented by occupied sites. Empty sites remain empty.
+ uint weight=0u;
+ if(packetWeight<1. && activated>0.){
+   float dose=light((vec2(cell)+.5)/grid).r*sensitivity.r*exp2(coatGain);
+   float t=clamp((log2(max(dose,.00003052))+15.)/21.,0.,1.);
+   float base=mix(fog,1.,storageFog.r);
+   float expectation=16.*mix(base,1.,textureLod(curve,vec2((t*511.+.5)/512.,.5),0.).r);
+   float scale=mix(expectation/activated,1.,packetWeight);
+   weight=uint(clamp(round(scale*4096.),1.,65535.));
+ }
+ o=uvec4(flags,weight);
 }`;
 const packed=frag+geometry+`
 uniform highp usampler2D sites;
 uniform vec2 grid;
+float packetScale(ivec2 p){
+ uint v=texelFetch(sites,p,0).a;
+ return v==0u?1.:float(v)/4096.;
+}
 // SWAR population count for three packed uint16 layers on WebGL 2.
 vec3 counts(ivec2 p){
  uvec3 a=texelFetch(sites,p,0).rgb;
@@ -222,7 +248,7 @@ vec3 counts(ivec2 p){
        sum[ch]+=popMass[species(id,p,k,ch)]*r*r;
      }
    }
-   return mono>.5?sum.rrr:sum;
+   return mono>.5?sum.rrr*packetScale(p):sum;
  }
  a-=((a>>1u)&0x5555u);
  a=(a&0x3333u)+((a>>2u)&0x3333u);
@@ -375,6 +401,7 @@ void main(){
         if(spread>0.)density+=mass*mix(b*b/extent2,core*3.14159265/(3.*area*coreWidth*coreWidth),mixCore);
         else density+=mix(b*b,core*3.14159265*w2/(3.*area*coreWidth*coreWidth),mixCore);
       }
+      if(spread>0.&&mono>.5)density*=packetScale(safe);
       sum[ch]+=density*r*r*(2.46*3./(16.*3.14159265))/(spread>0.?1.:w2);
     }
  }
@@ -492,7 +519,7 @@ class Lab {
    // Submit all links first. Avoid serializing every shader on a status read.
    const vs=g.createShader(g.VERTEX_SHADER);
    g.shaderSource(vs,vert);g.compileShader(vs);
-   this.programs=[exposeShader,chemistryShader,densityShader,printShader,displayShader,countShader,rescanShader,classic,lensShader,lensReduceShader].map(source=>{
+   this.programs=[exposeShader,chemistryShader,densityShader,printShader,displayShader,countShader,rescanShader,classic,lensShader,lensReduceShader,frag+enlarger.glsl].map(source=>{
      const p=g.createProgram(),fs=g.createShader(g.FRAGMENT_SHADER);
      g.shaderSource(fs,source);g.compileShader(fs);
      g.attachShader(p,vs);g.attachShader(p,fs);g.linkProgram(p);g.deleteShader(fs);
@@ -521,7 +548,7 @@ class Lab {
    if(depth)g.texImage3D(t,0,g.RGB16F,w,h,depth,0,g.RGB,g.HALF_FLOAT,data);
    else{
      const rgb=data?.length===w*h*3;
-     g.texImage2D(t,0,rgb?g.RGB16F:g.RGBA16F,w,h,0,rgb?g.RGB:g.RGBA,g.FLOAT,data);
+     g.texImage2D(t,0,rgb?g.RGB16F:g.RGBA16F,w,h,0,rgb?g.RGB:g.RGBA,data instanceof Uint16Array?g.HALF_FLOAT:g.FLOAT,data);
    }
    if(g.getError()!==g.NO_ERROR)throw Error('GPU allocation failed. Try a smaller scan.');
  }
@@ -539,7 +566,7 @@ class Lab {
    for(const [key,loc] of Object.entries(u)){
      if(key in inputs){
        g.activeTexture(g.TEXTURE0+i);
-       g.bindTexture(key==='spectrum'?g.TEXTURE_3D:g.TEXTURE_2D,this.tex[inputs[key]]);
+       g.bindTexture(['spectrum','paperLight','paperColor'].includes(key)?g.TEXTURE_3D:g.TEXTURE_2D,this.tex[inputs[key]]);
        g.uniform1i(loc,i++);continue;
      }
      const v=params[key];
@@ -616,7 +643,7 @@ class Lab {
  setup(s,stats,report){
    if(this.frozen)return;
    const st=stockList[s.stock],sp=spectral.bands[st.band];
-   const legacy=s.emulsionVersion!==2;
+   const legacy=!(s.emulsionVersion>=2);
    const tone=legacy?st.legacyTone:st.tone;
    if(this.key!==s.stock||this.legacy!==legacy||this.toneRecord!==tone){
      this.legacy=legacy;this.toneRecord=tone;
@@ -640,8 +667,9 @@ class Lab {
    const meter=st.model&&s.ei?st.iso/s.ei:1;
    const gain=st.bal.map((x,i)=>x*[temp,1,1/temp][i]*2**s.ev*meter);
    const {sensitivity,ageFog}=storageEffects(st,s);
-   const params={...stockParams(s),pitch:s.format*1000/long,direct:(!legacy&&sp.direct81)||sp.direct,bounce:sp.bounce,amount:s.halo/100,gain,mono:st.mono||0,
+   const params={...stockParams(s),pitch:s.format*1000/long,direct:s.emulsionVersion>=3?spectral.records[st.id].direct81:(!legacy&&sp.direct81)||sp.direct,bounce:sp.bounce,amount:s.halo/100,gain,mono:st.mono||0,
       useTone:tone&&s.toneVersion===1?1:0,
+      packetWeight:s.emulsionVersion>=3?(packetWeights[st.id]??1):1,
       sensitivity,storageFog:ageFog.map(d=>-Math.expm1(-d)),
       seed:s.seed,cloud:(s.grain/100)**2*.19,fog:sp.fog,grid:[w,h]};
    const exposureKey=JSON.stringify([shape,s.stock,legacy,params]);
@@ -723,7 +751,8 @@ class Lab {
    const {count:dyeParts,stride:dyeStride}=dyeCloud.enabled(s)?dyeCloud.plan(s,this.pitch,model):{count:0,stride:0};
    this.pass(st.model?6:7,'resolved',{scan:'mass',tank:'bath',sites:'sites'},
       {...model,dyeParts,dyeStride,pitch:this.pitch,grid,origin,span,footprint,seed:s.seed,mono,mode:view,habit:st.habit,widthFactor:widthFor(s)},w,h);
-   this.pass(3,'output',{scan:'resolved',cal:'cal',spectrum:scannerFor(st)===spectral?'spectrum':'clear'},
+   if(enlarger.active(s,view))enlarger.print(this,s,w,h);
+   else this.pass(3,'output',{scan:'resolved',cal:'cal',spectrum:scannerFor(st)===spectral?'spectrum':'clear'},
      {mode:view,mono,slide:st.reversal?1:0,selectedLayer:mono?-1:(this.layer??-1),unmix:scannerFor(st).inverse,contrast:s.contrast/100*(st.gamma||1),
        sat:st.sat*s.color/100,offset:s.lift*.003},w,h);
    this.pass(4,null,{scan:'output'},{},w,h);
@@ -768,7 +797,10 @@ class Lab {
        let id=siteId(i,j,k,channel,s.seed),f=siteXY(id,k,st.model),px=i+f[0]-ox,py=j+f[1]-oy;
        if(px<0||py<0||px>=field||py>=field)continue;
        const on=(mask>>k)&1;n+=on;
-       grains.push({...properties(st,s,id,this.pitch,channel,i,j,k),id,x:px/field,y:py/field,z:hash(id^0x5de78b7a)/4294967296*depth,
+       const info=properties(st,s,id,this.pitch,channel,i,j,k);
+       const weight=bits[((j-y0)*(x1-x0)+i-x0)*4+3];
+       if(weight&&st.mono)info.mass*=weight/4096;
+       grains.push({...info,id,x:px/field,y:py/field,z:hash(id^0x5de78b7a)/4294967296*depth,
         on,growth,cell:[i,j,k],r:widthFor(s)*(.67+.33*growth)/field});
      }
    }
@@ -809,7 +841,7 @@ function properties(st,s,id,pitch,channel,x,y,k){
  const row=j=>noise(ix,j)*(1-u0)+noise(ix+1,j)*u0;
  const coat=s.coating/100*(row(iy)*(1-u1)+row(iy+1)*u1-.5);
  return {population:j,diameter,core:diameter/(2*pitch),impurity,
-   mass:m.mass[j]*ratio*ratio,cloud:m.clouds[j]*scale*Math.sqrt(ratio),
+   mass:m.mass[j]*ratio*ratio,cloud:m.clouds[j]*scale*Math.sqrt(ratio)*(s.emulsionVersion>=3&&st.id==='trix400'?2.5:1),
    deflection:Math.sqrt(-2*Math.log(((ray&65535)+.5)/65536))*m.forward[channel]*
     Math.sqrt(.24+1.52*rand(0x5de78b7a))*(1+.38*coat+17*impurity)};
 }
