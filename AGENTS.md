@@ -7,7 +7,7 @@ This is a static, offline-capable WebGL 2 app. Run commands from the repository 
 - Open `docs/index.html` directly in a recent Chrome or Edge with GPU acceleration. The file contains the worker code, WASM modules, samples and spectral data.
 - For local HTTP preview run `python -m http.server 8000 --bind 127.0.0.1 --directory docs` and open http://127.0.0.1:8000/.
 - To deploy, serve **only the contents of docs/** from the target path as static files. Set the publish directory to `docs` and leave the build command empty. Serve `index.html` as UTF-8 HTML. The bundle supports a subdirectory and needs no backend, environment variables, remote APIs or database.
-- The repository is private. GitHub Pages is off. Keep builds local unless the owner requests publication.
+- The public repository contains the app and its source. GitHub Pages is off. The live app is hosted separately at https://film.mobicat.club/.
 - A host that adds a restrictive content security policy can block the inline JavaScript, inline styles, WebAssembly, blob workers or data images. Test the deployed page with browser developer tools. Leave the in-page policy intact.
 - Verify the URL returns HTML, the rocket comparison and magnified detail appear, and **Let's go** opens the film picker. Select a stock and click **Try a sample**. Check that the negative develops and the split view appears. Pinch or scroll to zoom, try both scanner modes, export a PNG and save and reopen a negative. If the app cannot make a floating-point framebuffer, check browser GPU acceleration, WebGL 2 and EXT_color_buffer_float.
 
