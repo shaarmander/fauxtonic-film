@@ -2,6 +2,10 @@
 
 Fauxtonic offers four original profiles and 40 independent interpretations of commercial films. The links below lead to manufacturer literature. They describe the reference films, including some historical versions. Manufacturers have neither supplied these profiles nor endorsed the app.
 
+## Calibrated tone
+
+The Portra 400 and HP5 Plus profiles use digitized manufacturer curves to correct neutral exposure response. Tap the green label on either 3D cartridge screen to see the reference and withheld measurements. The [test method and limitations](calibration/README.md) explain how we obtain those results. The label does not apply to grain distributions.
+
 ## First comparisons to try
 
 Keep the same scene, format, seed and exposure settings. Use a neutral print grade so that differences in the film profiles are easier to see.

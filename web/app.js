@@ -37,7 +37,7 @@ const controls=[
 ];
 const stops=[2.8,4,5.6,8,11,16,22];
 const lensDefaults={lens:0,aperture:5.6};
-const defaults={physicalScan:1,stock:0,seed:17461,format:36,ei:0,developer:0,...lensDefaults};
+const defaults={toneVersion:1,physicalScan:1,stock:0,seed:17461,format:36,ei:0,developer:0,...lensDefaults};
 $('chemistry').insertAdjacentHTML('beforeend','<div id="developerMode"><label for="developer">Developer</label><select id="developer"><option value="0">Balanced</option><option value="1">Fine grain</option><option value="-1">High acutance</option></select></div>');
 $('developer').onchange=e=>{settings.developer=+e.target.value;refresh();queue()};
 for(const b of $('agePresets').children)b.onclick=()=>{settings.storageTemp=+b.dataset.temp;refresh();queue()};
@@ -219,7 +219,7 @@ const stockPicker=(()=>{
  function speed(s){return s.speedLabel||'ISO '+s.iso}
  let picking=false;
  const cards=stockList.map((s,i)=>{
-   const terms=[s.brand,s.name,s.type,s.grain,s.process,s.desc,speed(s),
+   const terms=[s.brand,s.name,s.type,s.grain,s.process,s.desc,speed(s),s.tone?'calibrated tone':'',
      s.mono?'monochrome black and white bw':s.reversal?'slide reversal':''];
    const face=node('button','','stockChoice');
    face.type='button';face.dataset.stock=i;
@@ -230,6 +230,7 @@ const stockPicker=(()=>{
    const process=s.process==='Color'||s.process==='B&W'?'':s.process;
    const summary=[s.type,process,s.grain].filter(Boolean).join(' · ');
    copy.append(maker,node('strong',s.name),node('span',summary,'stockKind'),node('small',s.desc));
+   if(s.tone)copy.append(node('span','✓ Calibrated · Tone','toneMark'));
    face.append(roll,copy);
    face.onclick=()=>{dialog.close();if(picking)films.show(i);else choose(i)};
    return {s,i,face,maker,terms:terms.map(t=>normalize(t||''))};
@@ -266,7 +267,7 @@ const stockPicker=(()=>{
  }
  function choose(i){
    if(busy||lab?.frozen||!stockList[i]){select.value=settings.stock;return}
-   settings.stock=i;refresh();queue();
+   settings.stock=i;settings.toneVersion=defaults.toneVersion;refresh();queue();
  }
  function results(){
    const words=search.value.trim().split(/\s+/).map(normalize).filter(Boolean);
@@ -673,13 +674,13 @@ function withProfile(s){
     stockList.findIndex(x=>x.id===s.stockId);
  if(idx<0 || (s.emulsionVersion!==undefined&&s.emulsionVersion!==1))return null;
  if(s.lensVersion!==undefined&&s.lensVersion!==1)return null;
- return {physicalScan:0,age:0,storageTemp:21,humidity:45,coating:100,ei:0,developer:0,...lensDefaults,...s,stock:idx};
+ return {toneVersion:0,physicalScan:0,age:0,storageTemp:21,humidity:45,coating:100,ei:0,developer:0,...lensDefaults,...s,stock:idx};
 }
 function savedSettings(){
  return {...safeSettings(settings),stockId:stockList[settings.stock].id,emulsionVersion:1,lensVersion:1};
 }
 function validSettings(s){
- return !!s&&[0,1].includes(s.physicalScan)&&[36,56,120].includes(s.format)&&Number.isInteger(s.stock)&&!!stockList[s.stock]&&meterIndices.includes(s.ei)&&[-1,0,1].includes(s.developer)&&
+ return !!s&&[0,1].includes(s.toneVersion)&&[0,1].includes(s.physicalScan)&&[36,56,120].includes(s.format)&&Number.isInteger(s.stock)&&!!stockList[s.stock]&&meterIndices.includes(s.ei)&&[-1,0,1].includes(s.developer)&&
     Number.isInteger(s.lens)&&!!lensList[s.lens]&&stops.includes(s.aperture)&&
     Number.isInteger(s.seed)&&s.seed>0&&s.seed<=999999&&
     controls.every(([k,,lo,hi])=>Number.isFinite(s[k])&&s[k]>=lo&&s[k]<=hi);

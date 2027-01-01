@@ -82,3 +82,26 @@ body.drag #filmGate{box-shadow:inset 0 0 0 3px var(--accent)}
  .gateBottom{padding:6px 0 12px;gap:12px}
  .gateBottom #localNote,.gateBottom button{font-size:12px}
 }
+
+/* Calibration applies to the neutral curve. Keep the scope visible at all sizes. */
+.toneLine{height:32px;margin:10px auto 0;display:flex;align-items:center;justify-content:center}
+#toneEstimate{font-size:13px;color:#b4a9bd}
+#toneBadge[hidden],#toneBadge:not([hidden])+#toneEstimate{display:none}
+#toneBadge{display:inline-flex;align-items:center;gap:6px;background:#17372e;border:1px solid #367657;color:#a4efc6;line-height:1.1;font-size:13px;font-weight:600;min-height:30px;padding:6px 10px;border-radius:7px}
+#toneBadge:hover,#toneBadge:focus-visible{background:#215140;border-color:#a4efc6}
+#toneBadge svg{width:15px;height:15px}
+#toneBadge svg:last-child{margin-left:3px;opacity:.82}
+.toneMark{color:#9eeac0;font-size:12px;font-weight:600}
+#toneDetail{background:#1e1b24;width:min(455px,94vw);padding:clamp(16px,4vw,26px)}
+#toneDetail .head{justify-content:space-between;margin:0 0 7px}
+#toneDetail .caps{color:#9eeac0}
+#toneDetail h2{margin:0;font-size:28px}
+#toneDetail p{font-size:14px;line-height:1.45;margin:10px 0 14px;color:#ddd6e4}
+#toneDetail a{display:inline-block;color:var(--accent);font-size:14px;text-underline-offset:3px}
+#toneDetail figure{margin:0;background:#16141b;border-radius:11px;padding:13px 14px;color:#ede8f2;font-size:13px}
+#toneCurve{width:100%;display:block;margin:3px 0 9px;fill:#c9c1d1;font-size:12px}
+.toneKey{display:flex;gap:14px;flex-wrap:wrap;font-size:12px}
+.toneKey span{display:flex;align-items:center;gap:6px}
+.toneKey span::before{content:"";height:3px;width:15px;background:#d9b7f0;border-radius:6px}
+.toneKey span+span::before{width:8px;height:8px;background:#92e6b7}
+@media(max-height:740px){.toneLine{margin-top:5px}#filmGate #filmModel{max-width:32dvh}}

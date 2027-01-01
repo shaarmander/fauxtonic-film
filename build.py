@@ -15,6 +15,8 @@ def jsval(x):return json.dumps(x,separators=(',',':')).replace('</','<\\/')
 def catalog():
     # Expose numeric population parameters to the solver and the stock information panel.
     rows=[]
+    from calibration.reference import approved_profiles
+    calibrated=approved_profiles()
     for st in CATALOG:
         stock=CATALOG_STOCKS[st['band']]
         layer=stock.layers[1]
@@ -49,7 +51,10 @@ def catalog():
             clouds=[p.cloud_sigma_um for p in pops],
             gelatin=min(.1,max(.017,.052*scatter)),silver=silver,
             kinetics=[st['development'],consumption,restraint])
-        rows.append(dict(st,model=model))
+        row=dict(st,model=model)
+        if st['id'] in calibrated:
+            row['tone']=calibrated[st['id']]
+        rows.append(row)
     return rows
 
 def profiles():

@@ -1,0 +1,87 @@
+{
+  "id": "hp5plus",
+  "source": "https://www.ilfordphoto.com/amfile/file/download/file/1903/product/691/#page=5",
+  "mirror": "https://www.polagraph.cz/wp-content/uploads/2024/09/ILFORD-HP5-Plus-400135-36-Data-sheet.pdf#page=5",
+  "sourceSha256": "f06f383d714bc9d13033f9e30a6aedf29d9b9f4d25c4a353d69e6526cb2f037f",
+  "date": "2018-11",
+  "page": 5,
+  "developer": "ILFOTEC HC",
+  "dilution": "1+31",
+  "temperatureC": 20,
+  "timeSeconds": 390,
+  "agitation": "intermittent",
+  "x": "log10 relative exposure, arbitrary origin",
+  "y": "density as plotted, including baseline",
+  "readoutAllowanceOD": 0.025,
+  "notes": "Estimate of chart reading error only. No manufacturer tolerance, no absolute exposure calibration and no crystal measurements.",
+  "points": [
+    [
+      0.0,
+      0.178
+    ],
+    [
+      0.25,
+      0.178
+    ],
+    [
+      0.5,
+      0.178
+    ],
+    [
+      0.75,
+      0.202
+    ],
+    [
+      1.0,
+      0.253
+    ],
+    [
+      1.25,
+      0.338
+    ],
+    [
+      1.5,
+      0.463
+    ],
+    [
+      1.75,
+      0.62
+    ],
+    [
+      2.0,
+      0.788
+    ],
+    [
+      2.25,
+      0.949
+    ],
+    [
+      2.5,
+      1.112
+    ],
+    [
+      2.75,
+      1.275
+    ],
+    [
+      3.0,
+      1.436
+    ],
+    [
+      3.25,
+      1.597
+    ],
+    [
+      3.5,
+      1.758
+    ],
+    [
+      3.75,
+      1.921
+    ],
+    [
+      4.0,
+      2.083
+    ]
+  ]
+}

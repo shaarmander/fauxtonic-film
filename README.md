@@ -58,6 +58,8 @@ Open **Film guide** from the film picker to compare three prints of the same lau
 
 ## Explore 44 film stocks
 
+**Calibrated · Tone** opens the [neutral response measurements](calibration/README.md) in the picker for Portra 400 and HP5 Plus. Type **calibrated** in the film search to find both profiles. The badge covers the shape of the default Optical negative’s neutral response. Crystal dimensions, spacing and shape proportions remain estimates.
+
 Open **Browse all** to search by stock, brand, process or speed. There are four original MobiCat profiles and 40 profiles inspired by Kodak, Fujifilm, CineStill, Harman, Ilford, Foma and Kentmere. Open **Stock details** to compare public manufacturer information with the model’s estimated grain populations and optical parameters. See the [stock guide](STOCKS.md) for the reference sheets and modeling limits.
 
 Try a midtone in Portra 160 and Portra 800, a brightly lit edge in Vision3 500T and CineStill 800T, or a red subject in Ortho Plus and SFX 200. Auto metering gives each profile its reference exposure. To compare the same light level, choose the same manual exposure index for both stocks. Raising EI by one stop halves the exposure. **Coating variation** adjusts uneven sensitivity, fog and localized light scatter. Zero leaves the baseline gelatin and backing scatter in place.

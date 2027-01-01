@@ -16,6 +16,12 @@
    <h2 id="gateName"></h2>
    <p id="gateSpec"></p>
   </div>
+  <div class="toneLine">
+  <button hidden id="toneBadge" aria-haspopup="dialog" aria-controls="toneDetail">
+   <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10l4 4 8-9"/></svg>Calibrated · Tone<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-9v.8"/></svg>
+  </button>
+  <span id="toneEstimate">Estimated tone curve</span>
+  </div>
   <button id="filmBrowse" aria-haspopup="dialog" aria-controls="stockDialog" data-icon="catalog">Browse all films</button>
   <div class="gateActions">
    <button class="accent" id="filmFile" aria-describedby="fileSupport"><svg viewBox="0 0 24 24"><path d="M3 19V5q0-2 2-2h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2Zm0-3 5-5 4 4 3-3 6 6"/><circle cx="15" cy="8" r="1.5"/></svg><span>Choose photo</span></button>
@@ -27,3 +33,16 @@
  <div class="sponsorLine" hidden></div>
  <div class="gateBottom"><div id="localNote"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg>Your photos stay on this device</div><button id="openGuide" aria-haspopup="dialog" aria-controls="fieldGuide">Film guide</button></div>
 </div>
+<dialog id="toneDetail" aria-labelledby="toneHeading">
+ <div class="head"><span class="caps">Tone calibration</span><button class="close" data-icon="x" aria-label="Close calibration details"></button></div>
+ <h2 id="toneHeading"></h2>
+ <p id="toneReference"></p>
+ <figure>
+  <figcaption>Relative negative density</figcaption>
+  <svg id="toneCurve" viewBox="0 0 340 160" role="img" aria-label="Published curve and simulated neutral tones at exposures reserved for testing"></svg>
+  <div class="toneKey"><span>Published curve</span><span>Optical scan</span></div>
+ </figure>
+ <p id="toneChecks"></p>
+ <p>Applies to the default Optical setup. Crystal sizes, shapes and spacing are estimates. This is a MobiCat check. The manufacturer hasn’t certified the profile.</p>
+ <a id="toneSource" target="_blank" rel="noopener noreferrer">View manufacturer data ↗</a>
+</dialog>

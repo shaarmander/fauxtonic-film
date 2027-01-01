@@ -135,6 +135,8 @@ vec2 pointInCell(uint id,int k){
 const exposeShader=frag.replace('out vec4 o;','layout(location=0) out highp uvec4 o;')+geometry+`
 uniform vec2 grid;
 uniform vec3 sensitivity,storageFog;
+uniform float useTone;
+uniform sampler2D toneGain;
 // Low-frequency coating irregularity plus sparse, strongly scattering inclusions.
 // Fixed material coordinates make changes of illumination independent of defects.
 float structure(ivec2 c){
@@ -177,7 +179,14 @@ void main(){
        relative=r*r*exp2(.19*coat-.95*impurity);
        fogAt=clamp(fog*(1.+.65*coat+6.*impurity),0.,.2);
      }
-     float dose=light(at)[ch]*relative*sensitivity[ch];
+     float irradiance=light(at)[ch];
+     float dose=irradiance*relative*sensitivity[ch];
+     if(useTone>0.){
+       // The neutral characteristic curve changes exposure probability at
+       // each site, before its individual cross section and before development.
+       float logDose=clamp((log2(max(irradiance*sensitivity[ch],exp2(-15.)))+15.)/21.,0.,1.);
+       dose*=textureLod(toneGain,vec2((logDose*511.+.5)/512.,.5),0.)[ch];
+     }
      float t=clamp((log2(max(dose,.00003052))+15.)/21.,0.,1.);
      float p=mix(fogAt,1.,textureLod(curve,vec2((t*511.+.5)/512.,.5),0.)[group]);
      // A keyed permutation assigns each of 16 sites one threshold stratum.
@@ -430,6 +439,24 @@ function paper(response,fog,model,scanner){
  }
  return lut;
 }
+// Piecewise-linear log-dose calibration. The end correction stays fixed
+// outside the tested interval. Stock balance is already included in light().
+function doseTable(st){
+ const table=new Float32Array(512*3).fill(1);
+ if(!st.tone)return table;
+ const {stops,offsets}=st.tone;
+ for(let c=0;c<3;c++){
+   const middle=Math.log2(.18*(st.mono?1:st.bal[c]));
+   for(let i=0;i<512;i++){
+     const ev=-15+21*i/511-middle;
+     let j=1;
+     while(j<stops.length-1&&ev>stops[j])j++;
+     const t=Math.max(0,Math.min(1,(ev-stops[j-1])/(stops[j]-stops[j-1])));
+     table[3*i+c]=2**(offsets[j-1]*(1-t)+offsets[j]*t);
+   }
+ }
+ return table;
+}
 class Lab {
  constructor(canvas){
    this.canvas=canvas;
@@ -565,6 +592,7 @@ class Lab {
    const st=stockList[s.stock],sp=spectral.bands[st.band];
    if(this.key!==s.stock){
      this.alloc('curve',512,1,stats.response);
+     this.alloc('toneGain',512,1,doseTable(st));
      this.paperTable=paper(stats.response,sp.fog,st.model,scannerFor(st));this.alloc('cal',1024,1,this.paperTable);this.key=s.stock;
    }
    const shape=st.band+'-'+s.format+'-'+this.opticalInput(s);
@@ -584,6 +612,7 @@ class Lab {
    const gain=st.bal.map((x,i)=>x*[temp,1,1/temp][i]*2**s.ev*meter);
    const {sensitivity,ageFog}=storageEffects(st,s);
    const params={...stockParams(s),pitch:s.format*1000/long,direct:sp.direct,bounce:sp.bounce,amount:s.halo/100,gain,mono:st.mono||0,
+      useTone:st.tone&&s.toneVersion===1?1:0,
       sensitivity,storageFog:ageFog.map(d=>-Math.expm1(-d)),
       seed:s.seed,cloud:(s.grain/100)**2*.19,fog:sp.fog,grid:[w,h]};
    const exposureKey=JSON.stringify([shape,s.stock,params]);
@@ -592,7 +621,7 @@ class Lab {
    this.pitch=s.format*1000/long;
    if(this.cache.exposure!==exposureKey){
      report?.('Exposing the preview',st.mono?'One silver record':'Three color records');
-     this.pass(0,'sites',{img:this.imaging,halo:'halo',curve:'curve'},params,w,h);
+     this.pass(0,'sites',{img:this.imaging,halo:'halo',curve:'curve',toneGain:'toneGain'},params,w,h);
      this.pass(5,'latent',{sites:'sites'},params,w/2,h/2);
      this.cache.exposure=exposureKey;
      this.exposures=(this.exposures||0)+1;
