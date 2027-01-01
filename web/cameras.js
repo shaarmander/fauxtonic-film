@@ -82,7 +82,27 @@ function initCameras(){
    $('meterNote').textContent='ISO '+iso+(iso!==metered?' · Meter limited to '+metered:'')+
     (Math.abs(raw)>4?' · At simulation limit':a.disabled?' · Automatic aperture':s.disabled?' · Automatic shutter':' · Adjust both dials to change the light');
  }
+ // Self-contained direct sponsorship. No ad SDK, pixels or user identifiers.
+ const partner=/*SPONSOR*/null;
+ function sponsorship(){
+   const today=new Date().toISOString().slice(0,10);
+   const live=partner&&location.origin===partner.site&&today>=partner.start&&today<partner.end;
+   for(const el of all('.sponsorLine')){
+     el.hidden=!live;
+     if(!live){el.replaceChildren();continue}
+     const a=document.createElement('a');
+     a.href=partner.url;a.target='_blank';a.rel='sponsored noopener noreferrer';a.referrerPolicy='no-referrer';
+     a.textContent=partner.name+' ↗';
+     el.replaceChildren('Sponsored by ',a);
+   }
+ }
  function init(){
+   $('openGuide').onclick=()=>{$('fieldGuide').showModal();$('fieldGuide').scrollTop=0};
+   if(partner){
+     sponsorship();
+     document.addEventListener('visibilitychange',sponsorship);
+     setInterval(sponsorship,60000);
+   }
    profiles.forEach((c,i)=>{
     const dot=document.createElement('button');dot.ariaLabel=c.name;
     dot.onclick=()=>show(i);$('cameraDots').append(dot);
@@ -105,7 +125,9 @@ function initCameras(){
     if(e.key==='Escape'&&source)$('gateEscape').click();
    };
    if(new URLSearchParams(location.search).get('studio')==='1'){close();return false}
-   open();return true;
+   open();
+   if(location.hash==='#guide')$('openGuide').click();
+   return true;
  }
  function pending(){
    fromPicker=!gate.hidden;

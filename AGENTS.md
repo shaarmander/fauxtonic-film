@@ -33,6 +33,7 @@ python test_lenses.py docs/index.html
 python test_lens_ui.py docs/index.html
 python test_compare.py docs/index.html
 python test_cameras.py docs/index.html
+python test_sponsor.py
 ```
 
 - Commit the regenerated `docs/index.html` with changes to the app. If only documentation changed, the existing bundle is sufficient. The test runs offline after opening the file. It checks exposure, persistence, zoom overlap, microscopic projection, controls, TIFF and PNG export and image import. To include a local RAW test, add its path after `docs/index.html`.
@@ -40,6 +41,10 @@ python test_cameras.py docs/index.html
 - Include the source, license and upstream notices when redistributing. See [COPYING](COPYING) and [SOURCES.md](SOURCES.md).
 
 
+
+## Guide and sponsor builds
+
+Use `python guide_samples.py` with an existing build to regenerate the three sample scans. Rebuild to embed the result. Keep `docs/` and offline releases clean. [Direct sponsorship](SPONSORSHIP.md) uses separate staging and a time-limited, exact-origin configuration.
 
 ## Comparison and phone export
 

@@ -22,6 +22,10 @@ The file picker reads images directly on this device. The page embeds its fonts,
 
 Press **G** for grain zoom, **M** to inspect a crystal, **C** to compare, and **0** to return to the full frame. Use **Save negative** to keep the developed result or **Export** for an image.
 
+## Film guide and sponsorship
+
+[Compare three prints](https://shaarmander.github.io/fauxtonic-film/#guide) made from the same launch photograph. The public build and offline release contain no active campaign, advertising scripts or trackers. Operators can stage a [direct sponsor](SPONSORSHIP.md) for a separate hosted copy.
+
 ## Explore 44 film stocks
 
 Open **Browse all** to search by stock, brand, process or speed. There are four original MobiCat profiles and 40 profiles inspired by Kodak, Fujifilm, CineStill, Harman, Ilford, Foma and Kentmere. Open **Stock details** to compare public manufacturer information with the model’s estimated grain populations and optical parameters. See the [stock guide](STOCKS.md) for the reference sheets and modeling limits.

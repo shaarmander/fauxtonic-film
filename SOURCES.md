@@ -31,3 +31,7 @@ The MobiCat Studios emblem in `web/mobicat.png` is the original 2048 × 2048 tra
 ## Studio typography
 
 The app follows [MobiCat Studios](https://mobicat.club/). The bundled [Barlow Condensed SemiBold](https://mobicat.club/projects-media/BarlowCondensed-SemiBold.ttf) and [DM Sans Regular](https://mobicat.club/projects-media/DMSans-Regular.ttf) are embedded for offline use. Each typeface is provided under the SIL Open Font License 1.1. See [Barlow](licenses/barlowcondensed-OFL.txt) and [DM Sans](licenses/dmsans-OFL.txt).
+
+## Film guide
+
+The three guide prints in `web/*.webp` are generated from the same public-domain Falcon 9 DSCOVR photograph as the rocket sample using `guide_samples.py`. The camera bodies are original procedural illustrations. Sources for exposure controls are in the [camera table](README.md).

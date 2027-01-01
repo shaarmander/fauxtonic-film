@@ -106,6 +106,9 @@ def build():
         assets[key]=enc(Path('web',file).read_bytes())
     code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'+jsfile('web/lens.js')+'\n'+jsfile('web/pipeline.js')+'\n'+jsfile('web/camera-model.js')+'\n'+jsfile('web/cameras.js')+'\n'+jsfile('web/app.js')
     html=html.replace('<!--CAMERAS-->',jsfile('web/cameras.html')).replace('<!--DIALS-->',jsfile('web/dials.html'))
+    html=html.replace('<!--FIELDGUIDE-->',jsfile('web/guide.html'))
+    for name in ('portra400','cinestill800t','hp5plus'):
+        html=html.replace('__'+name+'__','data:image/webp;base64,'+enc(Path('web',name+'.webp').read_bytes()))
     html=html.replace('/*STYLE*/',jsfile('web/style.css')+'\n'+jsfile('web/cameras.css')).replace('/*SCRIPT*/',code)
     for font in ('BarlowCondensed-SemiBold','DMSans-Regular'):
         data = enc(Path('web',font+'.ttf').read_bytes())
