@@ -10,11 +10,15 @@ const icons={
  bath:'M8 3h8M10 3v7l-6 9q-.8 2 2 2h12q2.8 0 2-2l-6-9V3M8 14h8',
  sliders:'M3 6h8m4 0h6M3 12h3m4 0h11M3 18h11m4 0h3M11 4v4M8 10v4m8 2v4',
  film:'M3 4h18v16H3zM7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4',
+ iris:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M4.2 5.8h11.3 M19.8 18.2H8.5 M13.5 2.2l5.7 9.9 M10.5 21.8 4.8 12 M21.3 8.2l-5.7 10 M2.7 15.8l5.7-10',
  catalog:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  shuffle:'M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3',x:'M6 6l12 12M6 18 18 6'
 };
 for(let el of all('[data-icon]'))el.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[el.dataset.icon]+'"/></svg>');
 const controls=[
+ ['focus','Focus offset',-300,300,1,0,' µm','lensParams','lensFocus'],
+ ['dispersion','Dispersion',0,200,1,100,'%','lensParams'],
+ ['polish','Surface scatter',0,200,1,100,'%','lensParams'],
  ['ev','Exposure',-4,4,.1,0,' EV','exposure'],
  ['warmth','Warmth',-100,100,1,0,'','exposure'],
  ['halo','Halation',0,300,1,100,'%','exposure'],
@@ -27,18 +31,21 @@ const controls=[
  ['color','Saturation',0,175,1,100,'%','printing'],
  ['lift','Brightness',-50,50,1,0,'','printing']
 ];
-const defaults={stock:0,seed:17461,format:36,ei:0,developer:0};
+const stops=[2.8,4,5.6,8,11,16,22];
+const lensDefaults={lens:0,aperture:5.6};
+const defaults={stock:0,seed:17461,format:36,ei:0,developer:0,...lensDefaults};
 $('chemistry').insertAdjacentHTML('beforeend','<div id="developerMode"><label for="developer">Developer</label><select id="developer"><option value="0">Balanced</option><option value="1">Fine grain</option><option value="-1">High acutance</option></select></div>');
 $('developer').onchange=e=>{settings.developer=+e.target.value;refresh();queue()};
 const meterIndices=[0,12,25,32,40,50,64,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,6400];
 $('exposure').insertAdjacentHTML('beforeend','<div id="metering"><label for="ei">Meter at</label><select id="ei" title="Auto matches box speed. A higher exposure index gives the film less light."></select></div>');
 for(const n of meterIndices)$('ei').add(new Option(n?'EI '+n:'Auto',n));
 $('ei').onchange=e=>{settings.ei=+e.target.value;refresh();queue()};
-for(const [id,name,min,max,step,value,unit,group] of controls){
- defaults[id]=value;
+for(const [key,name,min,max,step,value,unit,group,id=key] of controls){
+ defaults[key]=value;
+ if(group==='lensParams')lensDefaults[key]=value;
  $(group).insertAdjacentHTML('beforeend','<div class="param" id="row-'+id+'"><label for="'+id+'" title="Double-click to reset">'+name+'</label><output for="'+id+'" id="'+id+'-value"></output><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'"></div>');
- $(id).oninput=e=>{settings[id]=+e.target.value;refresh();queue()};
- $('row-'+id).querySelector('label').ondblclick=()=>{settings[id]=value;refresh();queue()};
+ $(id).oninput=e=>{settings[key]=+e.target.value;refresh();queue()};
+ $('row-'+id).querySelector('label').ondblclick=()=>{settings[key]=value;refresh();queue()};
 }
 const stage=$('stage'),frame=$('frame'),orig=$('original'),canvas=$('image');
 let lab,settings={...defaults},view=0,source,stats,preview,zoom=1,dx=0,dy=0,split=.5,fitScale=1;
@@ -51,8 +58,97 @@ function fail(e){console.error(e);message(e.message||String(e),8000)}
 function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
 function lock(v){busy=v;for(const id of ['archive','save','open','reset','rocket','astronaut','chart','download','loupe','restore'])$(id).disabled=v;$('scroll').inert=v;$('views').inert=v}
 function active(seg,val){for(const el of $(seg).children){let on=+el.dataset.val===val;el.classList.toggle('on',on);el.setAttribute('aria-pressed',on)}}
+// Draw a meridional section of the same pairs of spherical surfaces used by
+// the tracer. Positive radii have their centre of curvature on the right.
+function lensSection(info){
+ const {surfaces}=info;
+ const paths=[];
+ const sag=(surface,y)=>surface.z+surface.radius-Math.sign(surface.radius)*
+   Math.sqrt(Math.max(0,surface.radius**2-y**2));
+ for(let i=0;i<surfaces.length;i+=2){
+   const a=surfaces[i],b=surfaces[i+1],h=Math.min(a.clear,b.clear),points=[];
+   for(let j=-18;j<=18;j++){const y=j*h/18;points.push([sag(a,y),y])}
+   for(let j=18;j>=-18;j--){const y=j*h/18;points.push([sag(b,y),y])}
+   paths.push(points);
+ }
+ const points=paths.flat(),x=points.map(p=>p[0]),lo=Math.min(...x),hi=Math.max(...x);
+ const scale=Math.min(124/(hi-lo),34/Math.max(...points.map(p=>p[1])));
+ const glass=$('lensGlass'),rays=$('lensRays');
+ glass.replaceChildren();rays.replaceChildren();
+ function draw(group,path,end){
+   const el=document.createElementNS('http://www.w3.org/2000/svg','path');
+   const coords=path.map(([x,y])=>[72+(x-(lo+hi)/2)*scale,42+y*scale].map(v=>v.toFixed(2)).join(' '));
+   el.setAttribute('d','M'+coords.join('L')+end);group.append(el);
+ }
+ for(const path of paths)draw(glass,path,'Z');
+ // Parallel incident rays at the center wavelength. The diagram clips the
+ // outgoing bundle at its frame edge, leaving room to show the glass shapes.
+ for(const ratio of [-.90,-.42,.42,.90]){
+   const h=ratio*info.pupil/2,path=[[(lo+hi)/2-68/scale,h]];
+   const ray=opticsModel.trace(info,0,h,0,1,path);
+   if(ray)draw(rays,[...path,[info.film,ray.x]],'');
+ }
+}
+function lensSpots(info){
+ // Plot the sampled RGB kernels in the same micrometers per pixel. Remove
+ // each field's mean image shift, keeping all lateral color differences.
+ const fields=[info.on,info.off].map(bands=>{
+   const shift=bands.reduce((a,b)=>a+b.centroid*b.transmission,0)/bands.reduce((a,b)=>a+b.transmission,0);
+   return bands.flatMap((b,c)=>b.spots.filter(p=>p.w>0).map(p=>
+     ({x:1000*(p.x-shift),y:1000*p.y,weight:p.w/b.transmission,channel:c})));
+ });
+ const across=10*Math.ceil(.3*Math.max(1,...fields.flat().map(p=>Math.hypot(p.x,p.y))));
+ $('spotScale').textContent='Both plots · '+across+' µm across';
+ for(const [i,points] of fields.entries()){
+   const g=$(i?'spotEdge':'spotCenter').getContext('2d');
+   const w=g.canvas.width,h=g.canvas.height;
+   g.clearRect(0,0,w,h);g.save();g.translate(w/2,h/2);
+   g.strokeStyle='#403848';g.beginPath();g.moveTo(-w/2,0);g.lineTo(w/2,0);g.moveTo(0,-h/2);g.lineTo(0,h/2);g.stroke();
+   g.globalCompositeOperation='screen';
+   for(const p of points){
+     g.fillStyle=['#ff594d','#4aff88','#6591ff'][p.channel];
+     g.globalAlpha=Math.min(1,p.weight*16);
+     g.beginPath();g.arc(p.x*w/across,-p.y*w/across,2.65,0,2*Math.PI);g.fill();
+   }
+   g.restore();
+ }
+}
+for(const [i,lens] of lensList.entries())$('lens').add(new Option(lens.name,i));
+for(const value of stops)$('aperture').add(new Option('f/'+value,value));
+for(const key of ['lens','aperture'])$(key).onchange=e=>{
+ settings[key]=+e.target.value;refresh();queue();
+};
+$('lensReset').onclick=()=>{
+ const lens=settings.lens;Object.assign(settings,lensDefaults,{lens});refresh();queue();
+};
+$('lensMore').onclick=()=>{
+ const notes=$('lensNotes');
+ notes.hidden=!notes.hidden;
+ $('lensMore').setAttribute('aria-expanded',String(!notes.hidden));
+ if(!notes.hidden)lensSpots(lensSummary(settings,lab?.aspect));
+};
+let lensReadoutKey='';
+function showOptics(s){
+ const key=opticsModel.select(s)+'/'+lab?.aspect;
+ if(key===lensReadoutKey)return;
+ $('lens').value=s.lens;$('aperture').value=s.aperture;
+ $('lensBody').hidden=!s.lens;
+ if(s.lens){
+   const info=lensSummary(s,lab?.aspect);
+   $('lensDesc').textContent=lensList[s.lens].desc;
+   $('lensElements').textContent=info.elements;
+   $('lensPupil').textContent=info.pupil.toFixed(1)+' mm';
+   $('lensLight').textContent=(info.transmission*100).toFixed(1)+'%';
+   $('lensCenter').textContent=info.center.toFixed(1)+' µm';
+   $('lensEdge').textContent=info.edge.toFixed(1)+' µm';
+   lensSection(info);
+   if(!$('lensNotes').hidden)lensSpots(info);
+ }
+ lensReadoutKey=key;
+}
 function refresh(){
  const s=settings,st=stockList[s.stock];
+ showOptics(s);
  $('stock').value=s.stock;$('desc').textContent=st.desc;$('chip').style.setProperty('--chip',st.hue);
  stockPicker.describe(st);
  $('metering').hidden=$('row-coating').hidden=!st.model;
@@ -72,8 +168,8 @@ function refresh(){
  active('formats',s.format);active('views',view);stage.classList.toggle('bath',view===2);
  $('silverLayer').hidden=view!==3||!!st.mono;
  $('row-color').style.display=st.mono?'none':'';
- for(let [id,,min,max,step,base,unit] of controls){
-   let v=s[id],el=$(id);el.value=v;
+ for(let [key,,min,max,step,base,unit,,id=key] of controls){
+   let v=s[key],el=$(id);el.value=v;
    let pos=(v-min)/(max-min)*100,zero=min<0?100*(-min)/(max-min):0;
    el.style.setProperty('--min',Math.min(pos,zero)+'%');el.style.setProperty('--max',Math.max(pos,zero)+'%');
    $('row-'+id).classList.toggle('changed',v!==base);
@@ -424,13 +520,15 @@ function withProfile(s){
  const idx=s.stockId===undefined?(Number.isInteger(s.stock)&&s.stock>=0&&s.stock<4?s.stock:-1):
     stockList.findIndex(x=>x.id===s.stockId);
  if(idx<0 || (s.emulsionVersion!==undefined&&s.emulsionVersion!==1))return null;
- return {coating:100,ei:0,developer:0,...s,stock:idx};
+ if(s.lensVersion!==undefined&&s.lensVersion!==1)return null;
+ return {coating:100,ei:0,developer:0,...lensDefaults,...s,stock:idx};
 }
 function savedSettings(){
- return {...safeSettings(settings),stockId:stockList[settings.stock].id,emulsionVersion:1};
+ return {...safeSettings(settings),stockId:stockList[settings.stock].id,emulsionVersion:1,lensVersion:1};
 }
 function validSettings(s){
  return !!s&&[36,56,120].includes(s.format)&&Number.isInteger(s.stock)&&!!stockList[s.stock]&&meterIndices.includes(s.ei)&&[-1,0,1].includes(s.developer)&&
+    Number.isInteger(s.lens)&&!!lensList[s.lens]&&stops.includes(s.aperture)&&
     Number.isInteger(s.seed)&&s.seed>0&&s.seed<=999999&&
     controls.every(([k,,lo,hi])=>Number.isFinite(s[k])&&s[k]>=lo&&s[k]<=hi);
 }
@@ -438,7 +536,7 @@ function safeSettings(s){return Object.fromEntries(Object.keys(defaults).map(k=>
 function frozenUI(){
  const frozen=lab.frozen;
  $('lockedNote').hidden=!frozen;
- for(const el of [$('stock'),$('browseStocks'),$('formats'),$('exposure'),$('chemistry'),$('shuffle'),$('restore')]){
+ for(const el of [$('stock'),$('browseStocks'),$('lens'),$('lensStop'),$('lensParams'),$('lensReset'),$('formats'),$('exposure'),$('chemistry'),$('shuffle'),$('restore')]){
    el.inert=frozen;el.classList.toggle('dim',frozen);
  }
  $('reset').title=frozen?'Reset print controls':'Reset all controls';

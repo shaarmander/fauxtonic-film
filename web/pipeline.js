@@ -418,7 +418,7 @@ class Lab {
    // Specialize the original one-population kernel to keep its arithmetic
    // and avoid per-grain model branches when inspecting existing negatives.
    const classic=rescanShader.replace('uniform float spread,','const float spread=0.; uniform float ');
-   this.programs=[exposeShader,chemistryShader,densityShader,printShader,displayShader,countShader,rescanShader,classic].map(source=>{
+   this.programs=[exposeShader,chemistryShader,densityShader,printShader,displayShader,countShader,rescanShader,classic,lensShader,lensReduceShader].map(source=>{
      let p=g.createProgram();
      for(let [kind,src] of [[g.VERTEX_SHADER,vert],[g.FRAGMENT_SHADER,source]]){
        const s=g.createShader(kind);g.shaderSource(s,src);g.compileShader(s);
@@ -478,8 +478,51 @@ class Lab {
  }
  setSource({lin,w,h},field){
    this.frozen=false;
+   this.sourceSize=Math.max(w,h);
+   this.releaseLens();
    this.alloc('img',w,h,lin);this.field=field;
    this.cache={};this.aspect=w/h;
+ }
+ releaseLens(){
+   for(const k of ['lensAtlas','veil','optical','lensField']){
+     if(this.tex[k])this.g.deleteTexture(this.tex[k]);
+     delete this.tex[k];
+   }
+   this.lightField=null;
+   delete this.cache.optical;
+ }
+ opticalInput(s){
+   const key=s.lens?opticsModel.select(s):'direct';
+   if(this.cache.optical===key)return key;
+   if(!s.lens){
+     this.releaseLens();
+     this.imaging='img';this.lightField=this.field;
+   }else{
+     // The source image is a rectilinear angular field. Apply lens losses
+     // and the spatially varying PSF once, before sampling any crystal.
+     const table=opticsModel.bake(s,this.aspect),g=this.g;
+     const {w,h}=this.field;
+     this.alloc('lensAtlas',table.w,table.h,table.data);
+     if(!this.tex.veil)this.alloc('veil',w,h,lensVeil(this.field));
+     const side=clamp(this.sourceSize,1280,3840);
+     const extent=[Math.min(1,this.aspect),Math.min(1,1/this.aspect)];
+     const [ow,oh]=extent.map(q=>Math.max(1,Math.round(q*side)));
+     this.alloc('optical',ow,oh);
+     this.pass(8,'optical',{img:'img',lensAtlas:'lensAtlas',veil:'veil'},
+        {frame:extent.map(q=>q*s.format),edge:table.edge},ow,oh);
+     // The lower-resolution backing calculation must see the same
+     // projected optical field, including focus, clipping and falloff.
+     g.bindFramebuffer(g.FRAMEBUFFER,null);
+     g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,this.tex.optical);
+     g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
+     g.generateMipmap(g.TEXTURE_2D);
+     if(!this.tex.lensField)this.alloc('lensField',w,h);
+     this.pass(9,'lensField',{img:'optical'},{},w,h);
+     const pixels=this.pixels('lensField',w,h),lin=new Float32Array(w*h*3);
+     for(let i=0;i<w*h;i++)for(let c=0;c<3;c++)lin[3*i+c]=pixels[4*i+c];
+     this.imaging='optical';this.lightField={w,h,lin};
+   }
+   this.cache.optical=key;return key;
  }
  allocateSites(w,h,data=null){
    const g=this.g;
@@ -501,9 +544,9 @@ class Lab {
      this.alloc('curve',512,1,stats.response);
      this.paperTable=paper(stats.response,sp.fog,st.model,scannerFor(st));this.alloc('cal',1024,1,this.paperTable);this.key=s.stock;
    }
-   const shape=st.band+'-'+s.format;
+   const shape=st.band+'-'+s.format+'-'+this.opticalInput(s);
    if(this.cache.shape!==shape){
-     const h=this.field;
+     const h=this.lightField;
      this.alloc('halo',h.w,h.h,backing(h,sp,s.format));this.cache.shape=shape;
    }
    // Grid is fixed in film coordinates. Rendering resolution never enters here.
@@ -522,7 +565,7 @@ class Lab {
    const devKey=JSON.stringify([exposureKey,s.time,s.agitation,s.diffusion,solvent]);
    this.pitch=s.format*1000/long;
    if(this.cache.exposure!==exposureKey){
-     this.pass(0,'sites',{img:'img',halo:'halo',curve:'curve'},params,w,h);
+     this.pass(0,'sites',{img:this.imaging,halo:'halo',curve:'curve'},params,w,h);
      this.pass(5,'latent',{sites:'sites'},params,w/2,h/2);
      this.cache.exposure=exposureKey;
      this.exposures=(this.exposures||0)+1;
@@ -586,6 +629,8 @@ class Lab {
  }
  restore(meta,flags,bath){
    this.frozen=true;
+   this.aspect=meta.width/meta.height;
+   this.releaseLens();
    this.allocateSites(meta.nx,meta.ny,flags);
    this.alloc('bath',meta.nx/2,meta.ny/2,bath);
    this.pitch=meta.settings.format*1000/Math.max(meta.nx,meta.ny);

@@ -63,7 +63,7 @@
  <aside>
   <div class="head"><h2>Darkroom</h2><div class="spread"></div><button data-icon="reset" id="reset">Reset</button></div>
   <div id="scroll">
-   <p id="lockedNote" hidden>Saved negative · Exposure and development are fixed. You can still adjust the print or scan any area.</p>
+   <p id="lockedNote" hidden>Saved negative · Lens, exposure and development are fixed. You can still adjust the print or scan any area.</p>
    <div class="hist"><canvas id="hist" width="580" height="112"></canvas></div>
    <div class="stockbox">
     <div class="row"><span class="caps">Film stock</span><button id="browseStocks" data-icon="catalog" aria-haspopup="dialog" aria-controls="stockDialog">Browse all</button></div>
@@ -74,6 +74,54 @@
      <div id="stockFacts"></div>
     </details>
    </div>
+   <section id="lensPanel">
+    <div class="lensRow">
+     <h3 data-icon="iris"><label for="lens">Lens</label></h3>
+     <select id="lens" aria-controls="lensBody" title="Optional optics before exposure"></select>
+    </div>
+    <div id="lensBody" hidden>
+     <p id="lensDesc"></p>
+     <div class="lensPlate">
+      <svg id="lensDiagram" viewBox="0 0 144 84" role="img" aria-label="Lens cross-section, from scene at left to film at right">
+       <defs>
+        <linearGradient id="glassTint" x2="0" y2="1">
+         <stop stop-color="#c5edff" stop-opacity=".68"/>
+         <stop offset=".4" stop-color="#96ccee" stop-opacity=".1"/>
+         <stop offset="1" stop-color="#c997f3" stop-opacity=".57"/>
+        </linearGradient>
+       </defs>
+       <path d="M4 42H140" stroke="#766d84" stroke-dasharray="4 3"/>
+       <g id="lensRays" fill="none" stroke="#e5b8ff" stroke-width=".92" opacity=".85"></g>
+       <g id="lensGlass" fill="url(#glassTint)" stroke="#c1d9f1" stroke-width="1"></g>
+      </svg>
+      <dl>
+       <dt>Elements</dt><dd id="lensElements"></dd>
+       <dt title="Entrance pupil diameter for this film format">Pupil</dt><dd id="lensPupil"></dd>
+       <dt title="On-axis light transmitted by the glass">Transmission</dt><dd id="lensLight"></dd>
+      </dl>
+     </div>
+     <div class="lensRow" id="lensStop">
+      <label for="aperture">Aperture</label>
+      <select id="aperture" aria-describedby="lensMeter"></select>
+     </div>
+     <small id="lensMeter">Auto metering compensates for aperture.</small>
+     <div id="lensParams"></div>
+     <div class="lensRow">
+      <button id="lensMore" aria-controls="lensNotes" aria-expanded="false">Optical details</button>
+      <button id="lensReset" data-icon="reset" title="Reset the current lens controls">Reset lens</button>
+     </div>
+     <div id="lensNotes" hidden>
+      <div class="lensSpots">
+       <div><canvas id="spotCenter" width="240" height="180" aria-label="Point spread at the center"></canvas>Center <output id="lensCenter"></output></div>
+       <div><canvas id="spotEdge" width="240" height="180" aria-label="Point spread at the edge"></canvas>Edge <output id="lensEdge"></output></div>
+      </div>
+      <p id="spotScale"></p>
+      <p>Each plot shows where red, green and blue light from one point lands on film. A smaller RMS spot radius preserves finer detail.</p>
+      <p>Positive focus offset moves the film farther from the lens. Dispersion controls how differently colors bend. Surface scatter adds stray light.</p>
+      <p>Focal lengths are 35 mm equivalents. Pupil diameter scales with film format. These model lenses focus the whole photo on one plane.</p>
+     </div>
+    </div>
+   </section>
    <section>
     <h3 data-icon="sun">Exposure</h3>
     <div class="row"><span>Film format</span><div class="segments" id="formats"><button data-val="36">35 mm</button><button data-val="56">120</button><button data-val="120">4×5</button></div></div>
@@ -128,6 +176,7 @@
  <p>Open a JPEG, PNG, WebP or compatible camera RAW. Everything runs locally. Give a photo more light with Exposure, or extend development to grow more silver. The developer view maps the chemical bath left after ten steps.</p>
  <p>Hold <kbd>Space</kbd> for the original, use <kbd>C</kbd> for a movable split, <kbd>M</kbd> to sample crystals, or <kbd>0</kbd> to fit. Scroll over the photo to zoom and drag to pan. Double-click a slider label to reset it.</p>
  <h3>Inside the simulation</h3>
+ <p>Choose a Lens in the darkroom to shape light before it reaches the emulsion. Try a wide aperture and adjust focus offset while zoomed in. No lens bypasses the optics. The presets keep the existing framing of a flat photo.</p>
  <p>Press <kbd>G</kbd> for grain zoom. Silver shows the metal deposits before bleaching. In the microscope, move over a grain to read its permanent identifier. The right end of Focus depth shows every depth in the selected layer.</p>
  <p>fgrain traces a reference patch to calibrate photon absorption for each grain class. Fauxtonic Film exposes individual crystals across the frame once and stores the results. Film-Sim supplies the spectral model, Halide the sampling tools and Filmulator the developer equations. At wide scales the scanner averages the stored deposits. Up close it resolves individual silver shapes and dye clouds.</p>
  <p>Exposure and development controls change the negative. Print adjustments only affect the print. Save negative writes a .silver file with the full frame, development field and comparison preview. Use Open to scan it later. Brand-inspired stocks use estimated grain populations. Open Stock details for manufacturer references. The three counters in the microscope show exposed sites out of all sites in each size class. Auto metering follows the film speed, while a higher manual exposure index gives the film less light. Coating variation controls uneven sensitivity, scatter and fog.</p>

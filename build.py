@@ -104,7 +104,7 @@ def build():
         'worker':worker,'rng':rng,'credits':credits,'traceWorker':jsfile('web/traceWorker.js')}
     for key,file in [('rocket','Falcon 9 v1.1 - DSCOVR.jpg'),('astronaut','astronaut.png')]:
         assets[key]=enc(Path('web',file).read_bytes())
-    code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'+jsfile('web/pipeline.js')+'\n'+jsfile('web/app.js')
+    code='const ASSETS='+jsval(assets)+';\n'+helpers.replace('export ','')+'\n'+jsfile('web/lens.js')+'\n'+jsfile('web/pipeline.js')+'\n'+jsfile('web/app.js')
     html=html.replace('/*STYLE*/',jsfile('web/style.css')).replace('/*SCRIPT*/',code)
     for font in ('BarlowCondensed-SemiBold','DMSans-Regular'):
         data = enc(Path('web',font+'.ttf').read_bytes())

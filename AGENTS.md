@@ -13,7 +13,7 @@ This is a static, offline-capable WebGL 2 app. Run commands from the repository 
 
 ## Modify and test
 
-- Edit the template in `web/index.html`, styles in `web/style.css`, interaction in `web/app.js`, GPU passes in `web/pipeline.js`, calibration in `trace/src` and stock inputs in `film_sim`. The generated HTML is overwritten during a build. Provenance and decoder rebuild instructions are in [SOURCES.md](SOURCES.md).
+- Edit the template in `web/index.html`, styles in `web/style.css`, interaction in `web/app.js`, lens prescriptions and ray tracing in `web/lens.js`, GPU passes in `web/pipeline.js`, calibration in `trace/src` and stock inputs in `film_sim`. The generated HTML is overwritten during a build. Provenance and decoder rebuild instructions are in [SOURCES.md](SOURCES.md).
 - For a clean build use Python 3.11 or 3.12, Rust stable with the 2024 edition, Cargo, rustup, and an installed Chrome for smoke tests. Activate a Python virtual environment. Dependencies are needed only for development.
 
 ```sh
@@ -23,6 +23,8 @@ cargo test --locked --manifest-path trace/Cargo.toml
 python build.py --rust
 python smoke.py docs/index.html
 python test_stocks.py docs/index.html
+python test_lenses.py docs/index.html
+python test_lens_ui.py docs/index.html
 ```
 
 - Commit the regenerated `docs/index.html` with changes to the app. If only documentation changed, the existing bundle is sufficient. The test runs offline after opening the file. It checks exposure, persistence, zoom overlap, microscopic projection, controls, TIFF and PNG export and image import. To include a local RAW test, add its path after `docs/index.html`.

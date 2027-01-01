@@ -18,6 +18,15 @@ Try a midtone in Portra 160 and Portra 800, a brightly lit edge in Vision3 500T 
 
 For silver-based black-and-white stocks, try **Balanced**, **Fine grain** or **High acutance**. These vary spatial inhibition and developer exchange while keeping the exposed sites fixed. XP2 uses a monochrome dye model. A slide profile replaces the negative view with a positive transparency on clear support. Exposure settings and time refer to a virtual darkroom. They cannot be used to process real film.
 
+## Try a lens before exposure
+
+**No lens** sends the photo straight to the emulsion. To add optics, select **Standard 50 mm**, **Portrait 85 mm** or **Wide 35 mm** in the Lens row. These are illustrative spherical triplets. Their names give 35 mm equivalent focal lengths. Each design scales with the selected film format and keeps the existing composition. A flat photograph supplies no scene depth, so changing focus affects the whole image.
+
+1. Zoom in on a bright edge near a corner. Compare f/2.8, f/5.6 and f/16. The meter compensates for changes in aperture area, so use Exposure to adjust brightness.
+2. Try **Focus offset** at +150 µm to move the film away from the rear element. A negative value moves it closer. **Dispersion** controls how differently the glass bends different colors. **Surface scatter** controls stray light from imperfect surfaces. Both are relative to the model at 100%.
+3. The diagram shows four rays passing through the modeled glass surfaces. **Pupil** is the entrance diameter for this film format. **Transmission** estimates how much on-axis light passes through the glass. Open **Optical details** to compare the center and edge at the same scale. Each dot represents a weighted sample of the red, green or blue spot. A smaller RMS radius preserves finer detail. The spot calculation excludes the broad scatter veil.
+4. **Reset lens** keeps the selected lens and returns its controls to f/5.6, zero offset and 100% dispersion and scatter. Switch to **No lens** to bypass it without losing the adjustments. Changing lens settings re-exposes the frame. Zooming into a saved negative reads the effects already recorded on film.
+
 ## See the same grains at every scale
 
 1. Open a photo, drag a file onto the page or choose a sample. JPEG, PNG, WebP and compatible RAW files are supported. RAW uses the camera white balance, demosaicing and metering.
@@ -26,7 +35,7 @@ For silver-based black-and-white stocks, try **Balanced**, **Fine grain** or **H
 4. Click Grain zoom or press G to see the current centre at grain scale. Scroll to zoom around the pointer, drag to pan and press 0 to fit. Switch to Silver to see projected metal deposits before bleaching. Use the layer menu over the photograph to inspect a single emulsion. Print and Negative show the corresponding dye clouds on colour stocks.
 5. Click Microscope or press M and click on the image. Change the light-sensitive layer and point to a grain or tap it for its persistent ID. Brand-inspired profiles also show its estimated size and ray displacement. Three counters show the number of activated sites out of the total in each size class. The far right of the focus slider shows all depths. Other positions show a 2 µm slice. Counts refer to all depths within the selected layer. Zoom to silver centres the scanner on this area and selects the same layer, projected through its full depth. Neighbouring grains can overlap the patch edges.
 6. Hold Space for the reference preview or press C and drag the comparison divider. A saved negative contains this preview, so it can reveal the original scene. It does not contain the full source file.
-7. Save negative downloads the entire developed frame as a .silver file, including when you are zoomed in. Reopen it with Open or drag it into the app. Exposure and chemistry are locked on a saved negative. You can adjust print controls and rescan it indefinitely. To redevelop, open the source photo and load your saved recipe. A recipe stores only the controls and seed. Save before closing the page or switching photos.
+7. Save negative downloads the entire developed frame as a .silver file, including when you are zoomed in. Reopen it with Open or drag it into the app. Lens, exposure and chemistry are locked on a saved negative. You can adjust print controls and rescan it indefinitely. To redevelop, open the source photo and load your saved recipe. A recipe stores only the controls and seed. Save before closing the page or switching photos.
 8. Export saves a PNG or float TIFF scan. Choose Entire negative or Visible area. The default when zoomed in is the visible area. Dimensions up to 8192 pixels on the long side and 36 MP depend on GPU memory. Output dimensions change scan sampling, never crystal identities. TIFF stores displayed tones in 32-bit RGB containers with half-float GPU intermediates. Large scans can use substantial memory.
 
 ## What is persistent
@@ -46,7 +55,7 @@ The little-endian SILVER2 file starts with a 4096-byte header containing the sig
 - RGBA8 source comparison preview at up to 1600 pixels on the long side
 - 1024 × 4 float32 paper calibration table
 
-The header records the generation parameters, source dimensions, name and CRC32 of each array. New saves and recipes include a stable stock ID and emulsion version. Original four-stock files still open. The decoder checks these blocks and rebuilds the optical mass pyramid without exposing or developing again. Grain geometry is encoded by the versioned seed and fixed coordinates. Keep this version of Fauxtonic Film with negatives you want to archive.
+The header records the generation parameters, source dimensions, name and CRC32 of each array. New saves and recipes include a stable stock ID, emulsion version, lens version and lens controls. Original four-stock files still open. Files saved before lens support default to No lens. The decoder checks these blocks and rebuilds the optical mass pyramid without exposing or developing again. Grain geometry is encoded by the versioned seed and fixed coordinates. Keep this version of Fauxtonic Film with negatives you want to archive.
 
 ## Physical model and limits
 
